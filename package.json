@@ -13,11 +13,11 @@
     "@pinia/nuxt": "1.0.3",
     "@vueuse/nuxt": "15.0.0",
     "echarts": "^6.1.0",
-    "nuxt": "^4.6.2",
+    "nuxt": "^4.6.4",
     "nuxt-echarts": "1.1.0",
     "pinia": "^4.1.0",
-    "vue": "^3.5.44",
-    "vue-echarts": "^8.3.0",
-    "vue-router": "^5.4.0"
+    "vue": "^3.5.45",
+    "vue-echarts": "^8.3.2",
+    "vue-router": "^5.5.0"
   }
 }
