@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@pinia/nuxt": "1.0.3",
-    "@vueuse/nuxt": "15.0.0",
+    "@vueuse/nuxt": "15.1.0",
     "echarts": "^6.1.0",
     "nitro": "^3.0.261103-rc",
     "nuxt": "^4.7.0",
