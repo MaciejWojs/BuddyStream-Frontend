@@ -23,7 +23,10 @@
     },
     {
       "label": "check for outdated dependencies",
-      "command": "bun outdated",
+      "command": "bun",
+      "args": [
+        "outdated"
+      ],
       "type": "shell",
       "presentation": {
         "reveal": "always"
@@ -37,7 +40,10 @@
     },
     {
       "label": "check for vulnerabilities",
-      "command": "bun audit",
+      "command": "bun",
+      "args": [
+        "audit"
+      ],
       "type": "shell",
       "presentation": {
         "reveal": "always"
@@ -54,7 +60,11 @@
     },
     {
       "label": "cleanup",
-      "command": "rm -rf dist",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "dist"
+      ],
       "type": "shell",
       "presentation": {
         "reveal": "always"
