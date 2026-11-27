@@ -3,7 +3,15 @@
   "tasks": [
     {
       "label": "install frontend dependencies",
-      "command": "bun install --frozen-lockfile --ignore-scripts",
+      "command": "bun",
+      "args": [
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
       "type": "shell",
       "presentation": {
         "reveal": "always"
