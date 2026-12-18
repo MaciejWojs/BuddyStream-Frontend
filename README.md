@@ -22,7 +22,11 @@ bun install
 
 ## Development Server
 
-Start the development server on `http://localhost:3000`:
+Start the backend first (it listens on `http://localhost:3000` by default). The browser calls it directly,
+so it has to allow `http://localhost:3001` in CORS, with credentials. To use another address, copy
+`.env.example` to `.env` and change `NUXT_PUBLIC_API_BASE`.
+
+Start the development server on `http://localhost:3001`:
 
 ```bash
 # npm
@@ -36,6 +40,12 @@ yarn dev
 
 # bun
 bun run dev
+```
+
+## Type checking
+
+```bash
+bun run typecheck
 ```
 
 ## Production
