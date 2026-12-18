@@ -4,6 +4,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   nitro: { minify: true },
   devtools: { enabled: true },
+  // The component gallery is only for development.
+  $production: { ignore: ['app/pages/components.vue'] },
   devServer: { port: 3001 },
   runtimeConfig: {
     public: {
