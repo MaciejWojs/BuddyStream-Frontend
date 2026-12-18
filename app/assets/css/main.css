@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#f2f3f5, #15171b);
+  --color-surface: light-dark(#ffffff, #1f2227);
+  --color-raised: light-dark(#e3e6eb, #2c3038);
+  --color-line: light-dark(#c9ced6, #3c414b);
+  /* Stronger than --color-line: a field needs 3:1 against the page to be recognisable. */
+  --color-field-line: light-dark(#7f8794, #737a87);
+  --color-text: light-dark(#16181d, #f4f5f7);
+  --color-text-muted: light-dark(#555c68, #aab0bb);
+
+  /* Blue is for things you can click, red only for errors. */
+  --color-brand: light-dark(#1f57e0, #2b66f6);
+  --color-brand-hover: light-dark(#1a4ac0, #1f57e0);
+  --color-on-brand: #ffffff;
+  --color-brand-text: light-dark(#1d4fcb, #8fb3ff);
+  --color-error: light-dark(#c62f35, #d4373d);
+  --color-error-text: light-dark(#b3262c, #ff9494);
+  --color-success: light-dark(#146b47, #7fdcb0);
+
+  --font-heading: 'Rubik', sans-serif;
+  --font-body: 'Figtree', sans-serif;
+
+  --radius: 0.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 400 1rem/1.5 var(--font-body);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: 700 2.25rem/1.17 var(--font-heading);
+  text-wrap: balance;
+}
+
+a {
+  color: var(--color-brand-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
