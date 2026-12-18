@@ -1,34 +1,30 @@
 <template>
   <article>
-    <StreamThumbnail :thumbnail-key :placeholder>
-      <StatusBadge :live :label="duration" />
+    <StreamThumbnail :thumbnail-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder">
+      <StatusBadge v-if="'viewers' in item" live />
+      <StatusBadge v-else :label="formatDuration(item.duration)" />
     </StreamThumbnail>
     <div class="details">
-      <UserAvatar :name="username" :avatar-key />
+      <UserAvatar
+        :name="item.owner.username"
+        :avatar-key="item.owner.avatar_key"
+        :placeholder="item.owner.avatar_placeholder"
+      />
       <div>
         <!-- The link covers the whole card, but its name is only the title. -->
-        <NuxtLink :to class="title">{{ title }}</NuxtLink>
-        <p class="username">{{ username }}</p>
-        <p class="note" :class="{ live }">{{ note }}</p>
+        <NuxtLink :to="`/${'viewers' in item ? 'streams' : 'recordings'}/${item.id}`" class="title">
+          {{ item.title }}
+        </NuxtLink>
+        <p class="username">{{ item.owner.username }}</p>
+        <p v-if="'viewers' in item" class="note live">{{ formatViewers(item.viewers) }}</p>
+        <p v-else class="note"><RelativeTime :datetime="item.recordedAt" /></p>
       </div>
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  to: string
-  title: string
-  username: string
-  avatarKey?: string | null
-  thumbnailKey?: string | null
-  placeholder?: string | null
-  live?: boolean
-  /** Length of a recording, such as `1:12:09`. */
-  duration?: string
-  /** Number of viewers, or when it was recorded. */
-  note: string
-}>()
+defineProps<{ item: StreamSummary | Recording }>()
 </script>
 
 <style scoped>

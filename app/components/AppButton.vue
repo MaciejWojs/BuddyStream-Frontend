@@ -12,7 +12,7 @@
 <script setup lang="ts">
 const { type = 'button', variant = 'primary', pending = false } = defineProps<{
   type?: 'button' | 'submit'
-  variant?: 'primary' | 'secondary' | 'outline'
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger'
   /** Name of an icon, such as `lucide:radio`. */
   icon?: string
   /** Renders a link that looks like a button. */
@@ -56,6 +56,15 @@ const { type = 'button', variant = 'primary', pending = false } = defineProps<{
 
 .primary:hover {
   background: var(--color-brand-hover);
+}
+
+.danger {
+  background: var(--color-error);
+  color: var(--color-on-brand);
+}
+
+.danger:hover {
+  filter: brightness(1.1);
 }
 
 .secondary {

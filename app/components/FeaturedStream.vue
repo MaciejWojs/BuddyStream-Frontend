@@ -1,0 +1,46 @@
+<template>
+  <section class="featured">
+    <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder">
+      <StatusBadge live />
+    </StreamThumbnail>
+    <div class="details">
+      <slot />
+      <AppButton :to="`/streams/${stream.id}`" :variant icon="lucide:play">{{ action }}</AppButton>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+/** One stream shown large. The slot says what it is. */
+const { variant = 'primary' } = defineProps<{
+  stream: StreamSummary
+  action: string
+  variant?: 'primary' | 'secondary'
+}>()
+</script>
+
+<style scoped>
+.featured {
+  display: grid;
+  grid-template-columns: 2fr minmax(18rem, 1fr);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.thumbnail {
+  border-radius: 0;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.details > .button {
+  margin-top: auto;
+}
+</style>

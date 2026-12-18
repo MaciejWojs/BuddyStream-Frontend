@@ -8,6 +8,7 @@
         <AppButton icon="lucide:radio">Główny</AppButton>
         <AppButton variant="secondary" icon="lucide:upload">Drugi</AppButton>
         <AppButton variant="outline" icon="lucide:log-out">Z ramką</AppButton>
+        <AppButton variant="danger">Koniec</AppButton>
         <AppButton pending>W toku</AppButton>
       </div>
     </AppPanel>
@@ -31,22 +32,18 @@
     <section>
       <h2>Karty transmisji</h2>
       <div class="cards">
-        <StreamCard to="/components" title="backend streamow, poprawiam testy" username="maciek" live note="3 widzów" />
-        <StreamCard to="/components" title="Untitled Stream" username="kasia_w" duration="0:00:41" note="Wczoraj" />
-        <StreamCard
-          to="/components"
-          title="testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac"
-          username="nazwa_uzytkownika_ktora_jest_naprawde_dluga"
-          duration="1:12:09"
-          note="3 dni temu"
-        />
+        <StreamCard :item="streams[1]!" />
+        <StreamCard :item="{ ...streams[0]!, owner: plainUser, title: 'Untitled Stream', thumbnail_key: null, viewers: 1 }" />
+        <StreamCard :item="recordings[0]!" />
+        <StreamCard :item="{ ...recordings[1]!, owner: plainUser, title: longTitle, thumbnail_key: null }" />
       </div>
+      <p>Pozostałe stany: <NuxtLink to="/streams/koniec">transmisja po zakończeniu</NuxtLink>, <NuxtLink to="/studio/live">studio na żywo</NuxtLink>.</p>
     </section>
 
     <AppPanel title="Obserwowane kanały">
       <div class="narrow">
-        <ChannelRow to="/components" username="kasia_w" stream-title="Untitled Stream" :viewers="1284" />
-        <ChannelRow to="/components" username="bartek99" />
+        <ChannelRow :owner="streams[0]!.owner" :stream="streams[0]" />
+        <ChannelRow :owner="plainUser" />
       </div>
     </AppPanel>
 
@@ -65,7 +62,12 @@
 </template>
 
 <script setup lang="ts">
+import { recordings, streams } from '~/mocks/data'
+
 useHead({ title: 'Komponenty' })
+
+const plainUser = { id: 'plain', username: 'nazwa_uzytkownika_ktora_jest_naprawde_dluga', avatar_key: null, avatar_placeholder: null }
+const longTitle = 'testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac'
 
 const createdAt = '2026-12-18T19:14:00.000Z'
 </script>

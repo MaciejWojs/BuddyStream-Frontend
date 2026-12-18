@@ -1,24 +1,26 @@
 <template>
-  <NuxtLink :to class="row">
-    <UserAvatar :name="username" :avatar-key :size="2.25" />
+  <NuxtLink :to="stream ? `/streams/${stream.id}` : `/channels/${owner.username}`" class="row" :title="owner.username">
+    <UserAvatar
+      :name="owner.username"
+      :avatar-key="owner.avatar_key"
+      :placeholder="owner.avatar_placeholder"
+      :size="2.25"
+    />
     <span class="text">
-      <span class="name">{{ username }}</span>
-      <span class="title">{{ streamTitle ?? 'Poza anteną' }}</span>
+      <span class="name">{{ owner.username }}</span>
+      <span class="title">{{ stream?.title ?? 'Poza anteną' }}</span>
     </span>
-    <span v-if="streamTitle" class="viewers">
-      {{ viewers?.toLocaleString('pl') }}<span class="visually-hidden"> oglądających</span>
+    <span v-if="stream" class="viewers">
+      {{ formatNumber(stream.viewers) }}<span class="visually-hidden"> oglądających</span>
     </span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
 defineProps<{
-  to: string
-  username: string
-  avatarKey?: string | null
+  owner: UserSummary
   /** Set only while the channel is live. */
-  streamTitle?: string | null
-  viewers?: number
+  stream?: StreamSummary | null
 }>()
 </script>
 
