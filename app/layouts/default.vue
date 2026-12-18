@@ -4,10 +4,12 @@
 
     <header>
       <AppLogo />
+      <SearchBox />
       <div class="account">
         <template v-if="user">
           <AppButton to="/studio" icon="lucide:radio">Nadawaj</AppButton>
-          <NuxtLink to="/settings" class="profile" aria-label="Ustawienia konta" title="Ustawienia konta">
+          <NotificationsMenu />
+          <NuxtLink :to="`/channels/${user.username}`" class="profile" aria-label="Twój kanał" title="Twój kanał">
             <UserAvatar :name="user.username" :avatar-key="user.avatar_key" :placeholder="user.avatar_placeholder" />
           </NuxtLink>
         </template>
@@ -23,6 +25,12 @@
         <Icon :name="link.icon" size="1.5rem" aria-hidden="true" />
         <span>{{ link.label }}</span>
       </NuxtLink>
+
+      <section v-if="user">
+        <h2>Obserwujesz</h2>
+        <ChannelRow v-for="{ owner } in following" :key="owner.id" :owner :stream="getStream(owner)" />
+        <p v-if="!following.length">Nikogo jeszcze nie obserwujesz.</p>
+      </section>
     </nav>
 
     <main id="main" tabindex="-1">
@@ -33,6 +41,12 @@
 
 <script setup lang="ts">
 const { user } = storeToRefs(useUserStore())
+const { items: following } = storeToRefs(useFollowingStore())
+const { data: streams } = await useAsyncData('streams', useStreams())
+
+function getStream(owner: UserSummary) {
+  return streams.value?.find(stream => stream.owner.id === owner.id)
+}
 
 const links = computed(() => [
   { to: '/', label: 'Główna', icon: 'lucide:house' },
@@ -72,10 +86,11 @@ header {
   position: sticky;
   z-index: 1;
   top: 0;
-  display: flex;
+  display: grid;
   grid-column: 1 / -1;
+  grid-template-columns: 1fr minmax(12rem, 27.5rem) 1fr;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.5rem;
   padding: 0 1.5rem;
   border-bottom: 1px solid var(--color-line);
   background: var(--color-background);
@@ -84,7 +99,9 @@ header {
 .account {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  justify-content: flex-end;
+  gap: 1rem;
+  white-space: nowrap;
 }
 
 .profile {
@@ -104,11 +121,13 @@ nav {
   align-self: start;
   gap: 0.25rem;
   height: calc(100vh - var(--header-height));
+  overflow-y: auto;
   padding: 1rem;
   border-right: 1px solid var(--color-line);
 }
 
-nav a {
+nav > a {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -119,13 +138,13 @@ nav a {
   font-size: 0.875rem;
 }
 
-nav a:hover,
-nav .router-link-exact-active {
+nav > a:hover,
+nav > .router-link-exact-active {
   background: var(--color-raised);
   text-decoration: none;
 }
 
-nav .router-link-exact-active :deep(svg) {
+nav > .router-link-exact-active :deep(svg) {
   color: var(--color-brand-text);
 }
 
@@ -133,7 +152,50 @@ nav .router-link-exact-active :deep(svg) {
   padding: 1rem 0.75rem;
 }
 
-.compact nav span {
+nav section {
+  margin: 1rem -0.25rem 0;
+}
+
+nav h2,
+nav section p {
+  padding: 0 0.5rem 0.5rem;
+  color: var(--color-text-muted);
+  font: 600 0.8125rem/1.4 var(--font-body);
+}
+
+nav section p {
+  font-weight: 400;
+}
+
+.compact nav section {
+  margin: 0.5rem -0.5rem 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.compact nav section :deep(a) {
+  position: relative;
+  justify-content: center;
+}
+
+/* Only the dot that says somebody is live is left of the row. */
+.compact nav section :deep(.viewers) {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.375rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 2px solid var(--color-background);
+  background: var(--color-live);
+  font-size: 0;
+  border-radius: 50%;
+}
+
+.compact nav section :deep(.text),
+.compact nav h2,
+.compact nav section p,
+.compact nav > a span {
   position: absolute;
   width: 1px;
   height: 1px;
