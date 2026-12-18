@@ -89,3 +89,21 @@ bun run preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+
+## Docker image
+
+The image runs the production build on Bun, as a non-root user, on port 3001:
+
+```bash
+docker build -t buddy-stream-frontend .
+
+docker run --rm -p 3001:3001 \
+  -e NUXT_API_BASE=http://host.docker.internal:3000/api/v1 \
+  -e NUXT_PUBLIC_API_BASE=http://localhost:3000/api/v1 \
+  -e NUXT_PUBLIC_ASSETS_BASE=http://localhost:4566/platforma-local \
+  buddy-stream-frontend
+```
+
+Addresses are read at start, so one image works in every environment. `NUXT_PUBLIC_API_BASE` is for the
+browser. `NUXT_API_BASE` is for the server during SSR, and is needed only when the container cannot reach
+the public address, as above, where `localhost` would be the container itself.
