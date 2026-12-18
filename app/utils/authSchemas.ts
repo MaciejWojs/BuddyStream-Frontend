@@ -31,5 +31,8 @@ export const registerSchema = z.object({
       'To hasło łatwo odgadnąć. Dodaj kolejne słowa.')
 })
 
+export const usernameSchema = registerSchema.pick({ username: true })
+export const emailSchema = registerSchema.pick({ email: true })
+
 export type LoginBody = z.output<typeof loginSchema>
 export type RegisterBody = z.output<typeof registerSchema>
