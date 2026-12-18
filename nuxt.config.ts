@@ -8,6 +8,9 @@ export default defineNuxtConfig({
   $production: { ignore: ['app/pages/components.vue'] },
   devServer: { port: 3001 },
   runtimeConfig: {
+    // The backend as the server reaches it during SSR, when that differs from the public address.
+    // Override with NUXT_API_BASE.
+    apiBase: '',
     public: {
       // Override with NUXT_PUBLIC_API_BASE.
       apiBase: 'http://localhost:3000/api/v1',
