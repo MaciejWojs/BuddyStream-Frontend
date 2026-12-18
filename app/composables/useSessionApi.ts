@@ -1,5 +1,7 @@
 /** `useApi` for signed-in users in the browser. Renews an expired access token and sends the request again. */
 export function useSessionApi() {
+  if (useRuntimeConfig().public.mocks) return useApi()
+
   const refresh = useRefresh()
 
   return useApi().create({

@@ -7,6 +7,11 @@ export interface ChatMessage {
   body: string
   createdAt: string
   updatedAt?: string
+  /** MOCK from here on: the backend sends none of these yet. */
+  author?: UserSummary
+  moderator?: boolean
+  /** In a recording, the second it was written in. */
+  at?: number
 }
 
 interface ChatError {

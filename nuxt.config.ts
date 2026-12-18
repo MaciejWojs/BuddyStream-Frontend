@@ -11,6 +11,8 @@ export default defineNuxtConfig({
     public: {
       // Override with NUXT_PUBLIC_API_BASE.
       apiBase: 'http://localhost:3000/api/v1',
+      // Answers for the backend and signs in a sample user. Set by `bun run dev:mock`.
+      mocks: false,
       // Public address of the bucket with avatars and thumbnails. Override with NUXT_PUBLIC_ASSETS_BASE.
       assetsBase: 'http://localhost:4566/platforma-local'
     }
