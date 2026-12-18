@@ -28,10 +28,29 @@
         </form>
       </AppPanel>
 
-      <StreamThumbnail
-        :thumbnail-key="draft.thumbnail?.thumbnail_key"
-        :placeholder="draft.thumbnail?.thumbnail_placeholder"
-      />
+      <div class="column">
+        <StreamThumbnail
+          v-if="draft.thumbnail || !draft.stream"
+          :thumbnail-key="draft.thumbnail?.thumbnail_key"
+          :placeholder="draft.thumbnail?.thumbnail_placeholder"
+        />
+        <EmptyState
+          v-if="draft.stream"
+          icon="lucide:radio"
+          title="Czekamy na obraz z programu nadawczego"
+          text="Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat."
+        >
+          <AppButton to="/studio/live" variant="secondary">Zobacz panel na żywo</AppButton>
+        </EmptyState>
+        <!-- MOCK: the backend does not give out the address and the key yet. -->
+        <AppPanel title="Połącz program nadawczy">
+          <div class="fields">
+            <CopyField label="Adres serwera" value="rtmps://ingest.buddystream.example/app" />
+            <CopyField label="Klucz transmisji" value="przykladowy-klucz-transmisji" secret />
+            <p class="description">Nie pokazuj klucza na wizji. Kto go zna, może nadawać na twoim kanale.</p>
+          </div>
+        </AppPanel>
+      </div>
     </div>
   </div>
 </template>
@@ -92,6 +111,12 @@ async function uploadThumbnail(image: File) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
+  gap: 1.5rem;
+}
+
+.column,
+.fields {
+  display: grid;
   gap: 1.5rem;
 }
 

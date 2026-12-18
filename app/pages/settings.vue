@@ -45,9 +45,14 @@
         </AppPanel>
       </div>
 
-      <AppPanel title="To urządzenie">
-        <AppButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</AppButton>
-      </AppPanel>
+      <div class="column">
+        <ModeratorsPanel title="Moderatorzy na twoim czacie">
+          <p class="note">Mogą usuwać wiadomości podczas twoich transmisji.</p>
+        </ModeratorsPanel>
+        <AppPanel title="To urządzenie">
+          <AppButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</AppButton>
+        </AppPanel>
+      </div>
     </div>
   </div>
 </template>
@@ -96,7 +101,8 @@ h1 {
   gap: 1.25rem;
 }
 
-.picture p {
+.picture p,
+.note {
   margin-bottom: 0.75rem;
   color: var(--color-text-muted);
 }
