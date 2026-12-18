@@ -45,8 +45,9 @@ bun run dev
 To see every screen without the backend, with a signed-in sample user, run `bun run dev:mock`.
 
 Some screens use sample data from `app/mocks` even with the backend, because it has no endpoints for them
-yet: streams, recordings, channels, search, notifications, following, moderators and reactions. Each
+yet: streams, recordings, channels, search, following, moderators and reactions. Each
 composable names the endpoint it expects; to connect it, replace the body of the composable.
+Notifications come from `GET /events`. The backend does not store them, so they are gone after a reload.
 
 ## Type checking
 

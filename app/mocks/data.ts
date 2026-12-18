@@ -102,6 +102,11 @@ export const notifications: UserNotification[] = [
   id: `notification-${id}`, read: !!read, createdAt: ago(Number(minutes)), stream: streams.find(stream => stream.id === id)!
 }))
 
+/** Arrives while the app is open. */
+export const lateNotification: Omit<UserNotification, 'createdAt'> = {
+  id: 'notification-gulasz', read: false, stream: streams.find(({ id }) => id === 'gulasz')!
+}
+
 function message(author: UserSummary, body: string, minutes: number, rest: Partial<ChatMessage> = {}): ChatMessage {
   return { id: `message-${author.username}-${minutes}`, authorId: author.id, author, streamId: 'mock', body, createdAt: ago(minutes), ...rest }
 }

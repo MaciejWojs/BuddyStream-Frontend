@@ -12,33 +12,34 @@
       <h2>Powiadomienia</h2>
       <ul v-if="items.length">
         <li v-for="{ id, read, createdAt, stream } in items" :key="id">
-          <NuxtLink :to="`/streams/${stream.id}`" :class="{ unread: !read }" @click="menu?.hidePopover()">
-            <UserAvatar
-              :name="stream.owner.username"
-              :avatar-key="stream.owner.avatar_key"
-              :placeholder="stream.owner.avatar_placeholder"
-            />
-            <span>
-              <strong>{{ stream.owner.username }} jest na żywo</strong>
-              <span class="title">{{ stream.title }}</span>
-              <RelativeTime :datetime="createdAt" />
-            </span>
-          </NuxtLink>
+          <NotificationLink :stream :created-at :class="{ unread: !read }" @click="menu?.hidePopover()" />
         </li>
       </ul>
       <p v-else>Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.</p>
     </section>
+
+    <div role="status">
+      <div v-if="shown && latest" class="toast">
+        <NotificationLink :key="latest.id" :stream="latest.stream" :created-at="latest.createdAt" @click="hide" />
+        <IconButton icon="lucide:x" label="Zamknij" @click="hide" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-const { items, unread, markAllRead } = useNotifications()
+const { items, unread, latest, markAllRead } = useNotifications()
 const menu = useTemplateRef('menu')
 
 // They stay marked as new for as long as the list is open.
 function onToggle(event: ToggleEvent) {
-  if (event.newState === 'closed') markAllRead()
+  if (event.newState === 'open') hide()
+  else markAllRead()
 }
+
+// The message also stays in the list, so nothing is lost when it disappears.
+const { isPending: shown, start: show, stop: hide } = useTimeoutFn(() => {}, 8000, { immediate: false })
+watch(latest, show)
 </script>
 
 <style scoped>
@@ -81,21 +82,9 @@ ul {
   list-style: none;
 }
 
-a {
-  position: relative;
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-a:hover,
 .unread {
+  position: relative;
   background: var(--color-raised);
-  text-decoration: none;
 }
 
 .unread::after {
@@ -109,15 +98,19 @@ a:hover,
   content: '';
 }
 
-strong {
-  display: block;
-  color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.title {
-  display: block;
-  font-size: 0.9375rem;
+/* On the left, because on the right it would cover the form of the chat. */
+.toast {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: start;
+  width: 22rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+  white-space: normal;
 }
 </style>
