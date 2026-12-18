@@ -38,5 +38,6 @@ main {
 
 .content :deep(h1) {
   margin: 1.5rem 0;
+  font-size: 2.25rem;
 }
 </style>

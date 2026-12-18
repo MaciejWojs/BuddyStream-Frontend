@@ -4,7 +4,8 @@
     <p v-if="hint" :id="`${name}-hint`" class="hint">{{ hint }}</p>
 
     <div class="control">
-      <input
+      <component
+        :is="multiline ? 'textarea' : 'input'"
         v-bind="$attrs"
         :id="name"
         :value
@@ -14,7 +15,7 @@
         :aria-describedby="describedBy"
         @input="handleChange($event, !!errorMessage)"
         @blur="onBlur"
-      >
+      />
       <slot name="action" />
     </div>
 
@@ -26,6 +27,7 @@
         </svg>
         {{ errorMessage }}
       </template>
+      <span v-if="limit" class="count">{{ value?.length ?? 0 }} z {{ limit }} znaków</span>
     </p>
   </div>
 </template>
@@ -35,7 +37,14 @@ import { useField } from 'vee-validate'
 
 defineOptions({ inheritAttrs: false })
 
-const { name, label, hint } = defineProps<{ name: string, label: string, hint?: string }>()
+const { name, label, hint, multiline = false, limit } = defineProps<{
+  name: string
+  label: string
+  hint?: string
+  multiline?: boolean
+  /** Shows how many of the allowed characters are used. The schema is what enforces it. */
+  limit?: number
+}>()
 
 // Typing only updates an error that is already shown. A new one waits until the user leaves the field.
 const { value, errorMessage, meta, handleChange, validate } = useField<string>(
@@ -75,7 +84,8 @@ label {
   position: relative;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   height: 3rem;
   padding: 0 1rem;
@@ -86,11 +96,19 @@ input {
   font: inherit;
 }
 
-input:focus-visible {
+textarea {
+  display: block;
+  height: 9rem;
+  padding: 0.75rem 1rem;
+  resize: vertical;
+}
+
+input:focus-visible,
+textarea:focus-visible {
   outline-offset: -1px;
 }
 
-input[aria-invalid='true'] {
+[aria-invalid='true'] {
   border-color: var(--color-error);
   box-shadow: inset 0 0 0 1px var(--color-error);
 }
@@ -118,5 +136,10 @@ input:autofill:focus-visible {
 
 .error svg {
   flex: none;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--color-text-muted);
 }
 </style>
