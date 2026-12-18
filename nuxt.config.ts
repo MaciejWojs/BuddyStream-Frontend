@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/fonts', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
+  modules: ['@nuxt/fonts', '@nuxt/icon', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
   compatibilityDate: '2025-07-15',
   nitro: { minify: true },
   devtools: { enabled: true },
@@ -8,7 +8,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       // Override with NUXT_PUBLIC_API_BASE.
-      apiBase: 'http://localhost:3000/api/v1'
+      apiBase: 'http://localhost:3000/api/v1',
+      // Public address of the bucket with avatars and thumbnails. Override with NUXT_PUBLIC_ASSETS_BASE.
+      assetsBase: 'http://localhost:4566/platforma-local'
     }
   },
   // Pages depend on who is signed in, so browsers must not reuse an old one.
@@ -20,6 +22,8 @@ export default defineNuxtConfig({
       meta: [{ name: 'color-scheme', content: 'light dark' }]
     }
   },
+  // Icons are part of the bundle, so they never wait for a request.
+  icon: { mode: 'svg', provider: 'none', clientBundle: { scan: true } },
   fonts: {
     defaults: { subsets: ['latin', 'latin-ext'] },
     families: [
