@@ -13,7 +13,7 @@ defineProps<{ live?: boolean, label?: string }>()
   gap: 0.375rem;
   padding: 0.25rem 0.5rem;
   border-radius: 0.5rem;
-  background: var(--color-raised);
+  background: var(--badge-background, var(--color-raised));
   color: var(--color-text);
   font-size: 0.8125rem;
   font-weight: 600;

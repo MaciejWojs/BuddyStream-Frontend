@@ -87,7 +87,7 @@ article {
   font-weight: 600;
 }
 
-.live {
+.note.live {
   color: var(--color-live-text);
 }
 </style>

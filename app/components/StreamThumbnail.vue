@@ -23,6 +23,8 @@ defineProps<{ thumbnailKey?: string | null, placeholder?: string | null }>()
 }
 
 .badge {
+  --badge-background: var(--color-background);
+
   position: absolute;
   top: 0.625rem;
   left: 0.625rem;

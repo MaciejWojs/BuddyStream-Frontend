@@ -21,7 +21,7 @@ const { size = 2.5 } = defineProps<{
   display: inline-grid;
   flex: none;
   width: calc(v-bind(size) * 1rem);
-  aspect-ratio: 1;
+  height: calc(v-bind(size) * 1rem);
   overflow: hidden;
   place-items: center;
   border-radius: 50%;

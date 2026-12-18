@@ -29,7 +29,7 @@ const notices = {
 /* Fills the area next to the navigation, without the padding of the page. */
 .stream {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 21.5rem;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 21.5rem;
   height: calc(100vh - var(--header-height));
   margin: -2rem;
 }
