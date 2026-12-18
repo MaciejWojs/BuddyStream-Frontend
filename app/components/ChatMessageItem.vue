@@ -3,8 +3,10 @@
     <UserAvatar :name="author" :avatar-key :placeholder :size="1.75" />
     <div class="content">
       <p class="meta">
-        <span class="author">{{ author }}</span>
-        <time :datetime="message.createdAt">{{ time }}</time>
+        <span class="author" :class="{ moderator: message.moderator }">{{ author }}</span>
+        <Icon v-if="message.moderator" name="lucide:shield-check" size="1rem" class="moderator" role="img" aria-label="Moderator" />
+        <span v-if="message.at !== undefined">{{ formatDuration(message.at) }}</span>
+        <time v-else :datetime="message.createdAt">{{ time }}</time>
         <span v-if="message.updatedAt">edytowano</span>
       </p>
       <p class="body">{{ message.body }}</p>
@@ -17,7 +19,7 @@
 
 <script setup lang="ts">
 const { message } = defineProps<{
-  message: Pick<ChatMessage, 'body' | 'createdAt' | 'updatedAt'>
+  message: Pick<ChatMessage, 'body' | 'createdAt' | 'updatedAt' | 'moderator' | 'at'>
   author: string
   avatarKey?: string | null
   placeholder?: string | null
@@ -61,6 +63,11 @@ li:focus-within {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.meta .moderator {
+  flex: none;
+  color: var(--color-brand-text);
 }
 
 .body {

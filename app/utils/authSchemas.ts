@@ -34,5 +34,7 @@ export const registerSchema = z.object({
 export const usernameSchema = registerSchema.pick({ username: true })
 export const emailSchema = registerSchema.pick({ email: true })
 
+export const moderatorSchema = z.object({ moderator: z.string().trim().min(1, 'Wpisz nazwę użytkownika.') })
+
 export type LoginBody = z.output<typeof loginSchema>
 export type RegisterBody = z.output<typeof registerSchema>

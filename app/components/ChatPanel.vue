@@ -1,6 +1,13 @@
 <template>
-  <section class="chat" aria-label="Czat">
-    <h2>Czat</h2>
+  <section class="chat" :class="{ large: settings.large, timeless: !settings.times }" :aria-label="title">
+    <div class="heading">
+      <h2>{{ title }}</h2>
+      <IconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
+      <div id="chat-settings" popover>
+        <label><input v-model="settings.times" type="checkbox"> Pokazuj czas wiadomości</label>
+        <label><input v-model="settings.large" type="checkbox"> Większy tekst</label>
+      </div>
+    </div>
 
     <div class="scroll">
       <ol v-if="status === 'joined' && messages.length" role="log" aria-label="Wiadomości">
@@ -8,7 +15,8 @@
           v-for="message in messages"
           :key="message.id"
           :message
-          v-bind="getAuthor(message.authorId)"
+          v-bind="getAuthor(message)"
+          :removable="!closedNote && !!remove && (moderate || message.authorId === user?.id)"
           @remove="removeMessage(message.id)"
         />
       </ol>
@@ -20,7 +28,10 @@
       </div>
     </div>
 
-    <form novalidate @submit.prevent="submit">
+    <p v-if="closedNote" class="footer">{{ closedNote }}</p>
+    <p v-else-if="!user" class="footer"><NuxtLink to="/login">Zaloguj się</NuxtLink>, żeby pisać na czacie.</p>
+    <form v-else class="footer" novalidate @submit.prevent="submit">
+      <ChatReactions v-if="status === 'joined'" />
       <div class="control">
         <input
           v-model="body"
@@ -50,15 +61,21 @@ import { useForm } from 'vee-validate'
 
 type Chat = ReturnType<typeof useChat>
 
-const { messages, status, send, remove } = defineProps<{
+const { title = 'Czat', messages, status, send, remove, moderate = false } = defineProps<{
+  title?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
-  send: Chat['send']
-  remove: Chat['remove']
+  send?: Chat['send']
+  remove?: Chat['remove']
+  /** Lets the user remove the messages of others. */
+  moderate?: boolean
+  /** Shown in place of the form once nobody can write any more. */
+  closedNote?: string
 }>()
 const emit = defineEmits<{ retry: [] }>()
 
 const { user } = storeToRefs(useUserStore())
+const settings = useLocalStorage('chat-settings', { times: true, large: false }, { initOnMounted: true })
 
 const notices = {
   connecting: 'Łączymy z czatem…',
@@ -68,11 +85,12 @@ const notices = {
   failed: 'Nie udało się połączyć z czatem.'
 }
 
-// Messages carry only the id of their author, and the backend has no way yet to look up a name.
-function getAuthor(id: string) {
-  return id === user.value?.id
-    ? { author: user.value.username, avatarKey: user.value.avatar_key, placeholder: user.value.avatar_placeholder, removable: true }
-    : { author: `Widz ${id.slice(-4)}` }
+// Real messages carry only the id of their author, and the backend has no way yet to look up a name.
+function getAuthor({ author, authorId }: ChatMessage) {
+  const known = author ?? (authorId === user.value?.id ? user.value : null)
+  return known
+    ? { author: known.username, avatarKey: known.avatar_key, placeholder: known.avatar_placeholder }
+    : { author: `Widz ${authorId.slice(-4)}` }
 }
 
 const { handleSubmit, defineField, errors, isSubmitting, resetForm } = useForm({
@@ -92,7 +110,7 @@ function describe(error: unknown) {
 
 const submit = handleSubmit(async (values) => {
   try {
-    await send(values.body)
+    await send!(values.body)
     resetForm()
   } catch (error) {
     sendFailure.value = describe(error)
@@ -101,7 +119,7 @@ const submit = handleSubmit(async (values) => {
 
 async function removeMessage(id: string) {
   try {
-    await remove(id)
+    await remove!(id)
   } catch (error) {
     sendFailure.value = describe(error)
   }
@@ -116,9 +134,45 @@ async function removeMessage(id: string) {
   background: var(--color-surface);
 }
 
-h2 {
-  padding: 1rem;
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  padding: 0 0.5rem 0 1rem;
   border-bottom: 1px solid var(--color-line);
+}
+
+[popover] {
+  inset: 8.5rem 1rem auto auto;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+[popover] label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+[popover] input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+.large ol :deep(.body) {
+  font-size: 1.125rem;
+}
+
+.timeless ol :deep(time) {
+  display: none;
 }
 
 /* Reversed, so that the browser keeps it scrolled to the newest message. */
@@ -146,16 +200,21 @@ ol {
   text-align: center;
 }
 
-form {
+.footer {
   padding: 1rem;
   border-top: 1px solid var(--color-line);
+}
+
+p.footer {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 .control {
   position: relative;
 }
 
-input {
+.control input {
   width: 100%;
   height: 3rem;
   padding: 0 3.25rem 0 1rem;
@@ -166,12 +225,12 @@ input {
   font: inherit;
 }
 
-input::placeholder {
+.control input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
 }
 
-input[aria-invalid='true'] {
+.control input[aria-invalid='true'] {
   border-color: var(--color-error);
 }
 
@@ -188,7 +247,7 @@ input[aria-invalid='true'] {
   cursor: pointer;
 }
 
-input:disabled,
+.control input:disabled,
 .control button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
