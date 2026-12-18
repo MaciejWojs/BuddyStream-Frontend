@@ -1,0 +1,95 @@
+<template>
+  <dialog ref="dialog" aria-labelledby="block-title" closedby="any">
+    <h2 id="block-title">Zablokować {{ name }}?</h2>
+    <p>Ta osoba będzie mogła czytać czat, ale nie pisać. Dotyczy to też twoich następnych transmisji.</p>
+    <form method="dialog" @submit="emit('confirm', seconds)">
+      <fieldset>
+        <legend>Na jak długo</legend>
+        <label v-for="option in options" :key="option.seconds">
+          <input v-model="seconds" type="radio" name="seconds" :value="option.seconds"> {{ option.label }}
+        </label>
+      </fieldset>
+      <div class="actions">
+        <AppButton variant="outline" @click="dialog?.close()">Anuluj</AppButton>
+        <AppButton type="submit" variant="danger">Zablokuj</AppButton>
+      </div>
+    </form>
+  </dialog>
+</template>
+
+<script setup lang="ts">
+defineProps<{ name: string }>()
+const emit = defineEmits<{ confirm: [seconds: number] }>()
+
+const MINUTE = 60
+const DAY = 24 * 60 * MINUTE
+const options = [
+  { label: '1 minuta', seconds: MINUTE },
+  { label: '10 minut', seconds: 10 * MINUTE },
+  { label: '1 godzina', seconds: 60 * MINUTE },
+  { label: '1 dzień', seconds: DAY },
+  { label: '7 dni', seconds: 7 * DAY }
+]
+
+const dialog = useTemplateRef('dialog')
+const seconds = ref(10 * MINUTE)
+
+defineExpose({ open: () => dialog.value?.showModal() })
+</script>
+
+<style scoped>
+dialog {
+  width: 28rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+h2 {
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0.75rem 0 1.25rem;
+  color: var(--color-text-muted);
+}
+
+fieldset {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+</style>

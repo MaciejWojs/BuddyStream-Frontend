@@ -2,6 +2,7 @@
   <section class="chat" :class="{ large: settings.large, timeless: !settings.times }" :aria-label="title">
     <div class="heading">
       <h2>{{ title }}</h2>
+      <ChatModeration v-if="canModerate && moderation" :moderation :get-name />
       <IconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
       <div id="chat-settings" popover>
         <label><input v-model="settings.times" type="checkbox"> Pokazuj czas wiadomości</label>
@@ -16,8 +17,10 @@
           :key="message.id"
           :message
           v-bind="getAuthor(message)"
-          :removable="!closedNote && !!remove && (moderate || message.authorId === user?.id)"
+          :removable="!closedNote && !!remove && (canModerate || message.authorId === user?.id)"
+          :blockable="!closedNote && canModerate && message.authorId !== user?.id"
           @remove="removeMessage(message.id)"
+          @block="askToBlock(message.authorId)"
         />
       </ol>
       <div v-else class="notice" role="status">
@@ -28,8 +31,18 @@
       </div>
     </div>
 
+    <div role="status">
+      <p v-if="undoable && undo" class="undo">
+        <span>{{ undo.text }}</span>
+        <AppButton variant="secondary" @click="revert">Cofnij</AppButton>
+      </p>
+    </div>
+
     <p v-if="closedNote" class="footer">{{ closedNote }}</p>
     <p v-else-if="!user" class="footer"><NuxtLink to="/login">Zaloguj się</NuxtLink>, żeby pisać na czacie.</p>
+    <p v-else-if="blockedUntil" class="footer" role="status">
+      Moderator zablokował ci pisanie do {{ formatBlockEnd(blockedUntil) }}. Czat możesz dalej czytać.
+    </p>
     <form v-else class="footer" novalidate @submit.prevent="submit">
       <ChatReactions v-if="status === 'joined'" />
       <div class="control">
@@ -53,6 +66,8 @@
         <span>{{ body.length }} z {{ CHAT_MESSAGE_LIMIT }} znaków</span>
       </p>
     </form>
+
+    <ChatBlockDialog v-if="canModerate" ref="blockDialog" :name="getName(blockTarget)" @confirm="block" />
   </section>
 </template>
 
@@ -61,14 +76,16 @@ import { useForm } from 'vee-validate'
 
 type Chat = ReturnType<typeof useChat>
 
-const { title = 'Czat', messages, status, send, remove, moderate = false } = defineProps<{
+const { title = 'Czat', messages, status, send, remove, canModerate = false, moderation } = defineProps<{
   title?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
   send?: Chat['send']
   remove?: Chat['remove']
-  /** Lets the user remove the messages of others. */
-  moderate?: boolean
+  /** Lets the user remove the messages of others and block them. */
+  canModerate?: boolean
+  moderation?: Chat['moderation']
+  blockedUntil?: string | null
   /** Shown in place of the form once nobody can write any more. */
   closedNote?: string
 }>()
@@ -86,11 +103,16 @@ const notices = {
 }
 
 // Real messages carry only the id of their author, and the backend has no way yet to look up a name.
-function getAuthor({ author, authorId }: ChatMessage) {
+function getAuthor({ author, authorId }: Pick<ChatMessage, 'author' | 'authorId'>) {
   const known = author ?? (authorId === user.value?.id ? user.value : null)
   return known
     ? { author: known.username, avatarKey: known.avatar_key, placeholder: known.avatar_placeholder }
     : { author: `Widz ${authorId.slice(-4)}` }
+}
+
+/** Somebody in the moderation list may have written nothing that is still here. */
+function getName(userId: string) {
+  return getAuthor(messages.find(({ authorId }) => authorId === userId) ?? { authorId: userId }).author
 }
 
 const { handleSubmit, defineField, errors, isSubmitting, resetForm } = useForm({
@@ -102,28 +124,50 @@ const sendFailure = ref('')
 const failure = computed(() => errors.value.body || sendFailure.value)
 watch(body, () => { sendFailure.value = '' })
 
-function describe(error: unknown) {
-  return (error as { code?: string }).code === 'chat.rate_limited'
-    ? 'Piszesz za szybko. Odczekaj chwilę.'
-    : 'Nie udało się. Spróbuj ponownie.'
-}
-
 const submit = handleSubmit(async (values) => {
   try {
     await send!(values.body)
     resetForm()
   } catch (error) {
-    sendFailure.value = describe(error)
+    sendFailure.value = describeChatError(error)
   }
 })
 
-async function removeMessage(id: string) {
+// The last decision of a moderator can be undone for a moment here, and later from `ChatModeration`.
+const undo = shallowRef<{ text: string, action: () => Promise<void> }>()
+const { isPending: undoable, start: offerUndo, stop: withdrawUndo } = useTimeoutFn(() => {}, 8000, { immediate: false })
+
+async function attempt(action: () => Promise<typeof undo.value | void>) {
+  sendFailure.value = ''
+  withdrawUndo()
   try {
-    await remove!(id)
+    undo.value = await action() ?? undefined
+    if (undo.value) offerUndo()
   } catch (error) {
-    sendFailure.value = describe(error)
+    sendFailure.value = describeChatError(error)
   }
 }
+
+const removeMessage = (id: string) => attempt(async () => {
+  await remove!(id)
+  if (canModerate) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
+})
+
+const blockDialog = useTemplateRef('blockDialog')
+const blockTarget = ref('')
+
+function askToBlock(userId: string) {
+  blockTarget.value = userId
+  blockDialog.value?.open()
+}
+
+const block = (seconds: number) => attempt(async () => {
+  const userId = blockTarget.value
+  const end = await moderation!.block(userId, seconds)
+  return { text: `${getName(userId)}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(userId) }
+})
+
+const revert = () => attempt(() => undo.value!.action())
 </script>
 
 <style scoped>
@@ -137,10 +181,13 @@ async function removeMessage(id: string) {
 .heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   min-height: 3.75rem;
   padding: 0 0.5rem 0 1rem;
   border-bottom: 1px solid var(--color-line);
+}
+
+h2 {
+  margin-right: auto;
 }
 
 [popover] {
@@ -198,6 +245,22 @@ ol {
   padding: 1rem;
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-raised);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.undo .button {
+  flex: none;
+  background: var(--color-surface);
 }
 
 .footer {

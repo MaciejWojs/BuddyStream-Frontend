@@ -26,6 +26,9 @@
         :status
         :send
         :remove
+        :can-moderate
+        :blocked-until
+        :moderation
         :closed-note="stream?.status === 'ended' ? 'Czat zamknięto razem z transmisją.' : undefined"
         @retry="join"
       />
@@ -45,7 +48,8 @@ if (!stream.value && !useUserStore().isLoggedIn) await navigateTo('/login')
 
 useHead({ title: stream.value?.title ?? 'Transmisja' })
 
-const { messages, status, join, send, remove } = stream.value ? useMockChat(stream.value) : useChat(id)
+const { messages, status, canModerate, blockedUntil, join, send, remove, moderation }
+  = stream.value ? useMockChat(stream.value) : useChat(id)
 
 const notices = {
   connecting: 'Sprawdzamy transmisję…',

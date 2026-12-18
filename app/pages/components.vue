@@ -52,6 +52,7 @@
         <ChatMessageItem author="kasia_w" :message="{ body: 'jest, wycisz i odcisz', createdAt }" />
         <ChatMessageItem author="bartek99" :message="{ body: 'a'.repeat(60), createdAt, updatedAt: createdAt }" />
         <ChatMessageItem author="maciek" :message="{ body: 'moja wiadomość', createdAt }" removable />
+        <ChatMessageItem author="zosia_noca" :message="{ body: 'cudza, gdy moderujesz', createdAt }" removable blockable />
       </ul>
     </AppPanel>
 

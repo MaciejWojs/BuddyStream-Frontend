@@ -11,9 +11,14 @@
       </p>
       <p class="body">{{ message.body }}</p>
     </div>
-    <button v-if="removable" type="button" aria-label="Usuń wiadomość" title="Usuń wiadomość" @click="emit('remove')">
-      <Icon name="lucide:trash-2" size="1.125rem" aria-hidden="true" />
-    </button>
+    <div v-if="removable || blockable" class="tools">
+      <button v-if="blockable" type="button" :aria-label="`Zablokuj: ${author}`" :title="`Zablokuj: ${author}`" @click="emit('block')">
+        <Icon name="lucide:ban" size="1.125rem" aria-hidden="true" />
+      </button>
+      <button v-if="removable" type="button" aria-label="Usuń wiadomość" title="Usuń wiadomość" @click="emit('remove')">
+        <Icon name="lucide:trash-2" size="1.125rem" aria-hidden="true" />
+      </button>
+    </div>
   </li>
 </template>
 
@@ -24,8 +29,9 @@ const { message } = defineProps<{
   avatarKey?: string | null
   placeholder?: string | null
   removable?: boolean
+  blockable?: boolean
 }>()
-const emit = defineEmits<{ remove: [] }>()
+const emit = defineEmits<{ remove: [], block: [] }>()
 
 const time = computed(() =>
   new Date(message.createdAt).toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit' })
@@ -75,24 +81,30 @@ li:focus-within {
   overflow-wrap: anywhere;
 }
 
-button {
+.tools {
   position: absolute;
   top: 0.25rem;
   right: 0.25rem;
+  display: flex;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  opacity: 0;
+}
+
+button {
   display: grid;
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
   border: 0;
   border-radius: 0.5rem;
-  background: var(--color-surface);
+  background: none;
   color: var(--color-error-text);
   cursor: pointer;
-  opacity: 0;
 }
 
-li:hover button,
-button:focus-visible {
+li:hover .tools,
+.tools:focus-within {
   opacity: 1;
 }
 </style>

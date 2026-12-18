@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <ChatPanel :messages :status :send :remove moderate />
+    <ChatPanel :messages :status :send :remove :can-moderate :moderation />
 
     <dialog ref="dialog" aria-labelledby="end-title" closedby="any">
       <h2 id="end-title">Zakończyć transmisję?</h2>
@@ -54,7 +54,7 @@ const dialog = useTemplateRef('dialog')
 
 // MOCK: the backend never marks a stream as live yet, so this page always shows the sample one.
 const stream = useState('own-stream', () => createOwnStream(user.value!))
-const { messages, status, send, remove } = useMockChat(stream.value)
+const { messages, status, canModerate, send, remove, moderation } = useMockChat(stream.value)
 
 async function changeThumbnail(image: File) {
   stream.value.thumbnail_key = URL.createObjectURL(image)

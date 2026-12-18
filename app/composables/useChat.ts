@@ -14,6 +14,17 @@ export interface ChatMessage {
   at?: number
 }
 
+export interface RemovedMessage extends ChatMessage {
+  deletedAt: string
+  deletedBy: string
+}
+
+export interface ChatBlock {
+  userId: string
+  blockedBy: string
+  expiresAt: string
+}
+
 interface ChatError {
   code: string
   message: string
@@ -25,13 +36,26 @@ interface ServerEvents {
   'chat:message': (message: ChatMessage) => void
   'chat:edit': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
   'chat:delete': (message: Pick<ChatMessage, 'id'>) => void
+  'chat:restore': (message: ChatMessage) => void
+  'chat:block': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
+  'chat:unblock': (block: Pick<ChatBlock, 'userId'>) => void
+}
+
+interface ChatJoined {
+  messages: ChatMessage[]
+  canModerate: boolean
+  blockedUntil: string | null
 }
 
 // Always send these with an ack: it is the only answer to a payload that the backend rejects.
 interface ClientEvents {
-  'chat:join': (data: { streamId: string }, ack: Ack<{ messages: ChatMessage[] }>) => void
+  'chat:join': (data: { streamId: string }, ack: Ack<ChatJoined>) => void
   'chat:send': (data: { streamId: string, body: string }, ack: Ack<{ id: string }>) => void
   'chat:delete': (data: { streamId: string, messageId: string }, ack: Ack<{ id: string }>) => void
+  'chat:restore': (data: { streamId: string, messageId: string }, ack: Ack<ChatMessage>) => void
+  'chat:block': (data: { streamId: string, userId: string, seconds: number }, ack: Ack<{ expiresAt: string }>) => void
+  'chat:unblock': (data: { streamId: string, userId: string }, ack: Ack<{ userId: string }>) => void
+  'chat:moderation': (data: { streamId: string }, ack: Ack<{ messages: RemovedMessage[], blocks: ChatBlock[] }>) => void
 }
 
 /** The chat of one stream, connected for as long as the component is mounted. */
@@ -40,6 +64,9 @@ export function useChat(streamId: string) {
   const refresh = useRefresh()
 
   const messages = ref<ChatMessage[]>([])
+  const canModerate = ref(false)
+  /** Until then the user can only read. */
+  const blockedUntil = ref<string | null>(null)
   const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
 
   const socket: Socket<ServerEvents, ClientEvents> = io(new URL(useRuntimeConfig().public.apiBase).origin, {
@@ -58,6 +85,8 @@ export function useChat(streamId: string) {
             : 'failed'
       } else {
         messages.value = result.messages
+        canModerate.value = result.canModerate
+        setBlockedUntil(result.blockedUntil)
         status.value = 'joined'
       }
     } catch {
@@ -78,6 +107,42 @@ export function useChat(streamId: string) {
     drop(messageId)
   }
 
+  const { start: unblockLater, stop: keepBlocked } = useTimeoutFn(
+    () => { blockedUntil.value = null },
+    () => Math.max(0, Date.parse(blockedUntil.value!) - Date.now()),
+    { immediate: false }
+  )
+
+  function setBlockedUntil(expiresAt: string | null) {
+    blockedUntil.value = expiresAt
+    if (expiresAt) unblockLater()
+    else keepBlocked()
+  }
+
+  /** Refused unless `canModerate`. */
+  const moderation = {
+    async restore(messageId: string) {
+      const result = await socket.timeout(5000).emitWithAck('chat:restore', { streamId, messageId })
+      if ('code' in result) throw result
+      insertChatMessage(messages.value, result)
+    },
+    async block(userId: string, seconds: number) {
+      const result = await socket.timeout(5000).emitWithAck('chat:block', { streamId, userId, seconds })
+      if ('code' in result) throw result
+      return result.expiresAt
+    },
+    async unblock(userId: string) {
+      const result = await socket.timeout(5000).emitWithAck('chat:unblock', { streamId, userId })
+      if ('code' in result) throw result
+    },
+    /** What can still be undone. */
+    async list() {
+      const result = await socket.timeout(5000).emitWithAck('chat:moderation', { streamId })
+      if ('code' in result) throw result
+      return result
+    }
+  }
+
   function drop(messageId: string) {
     messages.value = messages.value.filter(({ id }) => id !== messageId)
   }
@@ -89,6 +154,10 @@ export function useChat(streamId: string) {
     if (message) Object.assign(message, { body, updatedAt })
   })
   socket.on('chat:delete', ({ id }) => drop(id))
+  socket.on('chat:restore', message => insertChatMessage(messages.value, message))
+  // The whole room hears about every block.
+  socket.on('chat:block', ({ userId, expiresAt }) => { if (userId === user.value?.id) setBlockedUntil(expiresAt) })
+  socket.on('chat:unblock', ({ userId }) => { if (userId === user.value?.id) setBlockedUntil(null) })
 
   // The backend disconnects the socket when the access token expires, and then refuses the old token.
   socket.on('disconnect', (reason) => {
@@ -110,5 +179,5 @@ export function useChat(streamId: string) {
   onMounted(() => socket.connect())
   onBeforeUnmount(() => socket.disconnect())
 
-  return { messages, status, join, send, remove }
+  return { messages, status, canModerate, blockedUntil, join, send, remove, moderation }
 }
