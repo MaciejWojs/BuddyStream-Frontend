@@ -27,7 +27,8 @@
         </svg>
         {{ errorMessage }}
       </template>
-      <span v-if="limit" class="count">{{ value?.length ?? 0 }} z {{ limit }} znaków</span>
+      <!-- The browser may have restored a value that the server did not know. -->
+      <span v-if="limit" class="count" data-allow-mismatch="text">{{ value?.length ?? 0 }} z {{ limit }} znaków</span>
     </p>
   </div>
 </template>
