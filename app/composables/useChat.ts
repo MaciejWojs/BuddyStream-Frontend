@@ -33,12 +33,12 @@ interface ChatError {
 type Ack<Result> = (result: Result | ChatError) => void
 
 interface ServerEvents {
-  'chat:message': (message: ChatMessage) => void
-  'chat:edit': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
-  'chat:delete': (message: Pick<ChatMessage, 'id'>) => void
-  'chat:restore': (message: ChatMessage) => void
-  'chat:block': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
-  'chat:unblock': (block: Pick<ChatBlock, 'userId'>) => void
+  'chat.message.sent': (message: ChatMessage) => void
+  'chat.message.edited': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
+  'chat.message.deleted': (message: Pick<ChatMessage, 'id'>) => void
+  'chat.message.restored': (message: ChatMessage) => void
+  'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
+  'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
 }
 
 interface ChatJoined {
@@ -148,16 +148,16 @@ export function useChat(streamId: string) {
   }
 
   socket.on('connect', join)
-  socket.on('chat:message', message => messages.value.push(message))
-  socket.on('chat:edit', ({ id, body, updatedAt }) => {
+  socket.on('chat.message.sent', message => messages.value.push(message))
+  socket.on('chat.message.edited', ({ id, body, updatedAt }) => {
     const message = messages.value.find(message => message.id === id)
     if (message) Object.assign(message, { body, updatedAt })
   })
-  socket.on('chat:delete', ({ id }) => drop(id))
-  socket.on('chat:restore', message => insertChatMessage(messages.value, message))
+  socket.on('chat.message.deleted', ({ id }) => drop(id))
+  socket.on('chat.message.restored', message => insertChatMessage(messages.value, message))
   // The whole room hears about every block.
-  socket.on('chat:block', ({ userId, expiresAt }) => { if (userId === user.value?.id) setBlockedUntil(expiresAt) })
-  socket.on('chat:unblock', ({ userId }) => { if (userId === user.value?.id) setBlockedUntil(null) })
+  socket.on('chat.block.placed', ({ userId, expiresAt }) => { if (userId === user.value?.id) setBlockedUntil(expiresAt) })
+  socket.on('chat.block.lifted', ({ userId }) => { if (userId === user.value?.id) setBlockedUntil(null) })
 
   // The backend disconnects the socket when the access token expires, and then refuses the old token.
   socket.on('disconnect', (reason) => {
