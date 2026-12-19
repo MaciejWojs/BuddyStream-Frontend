@@ -41,9 +41,14 @@ interface ServerEvents {
   'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
 }
 
-interface ChatJoined {
+export interface ChatPermissions {
+  canDelete: boolean
+  canRestore: boolean
+  canBlock: boolean
+}
+
+interface ChatJoined extends ChatPermissions {
   messages: ChatMessage[]
-  canModerate: boolean
   blockedUntil: string | null
 }
 
@@ -64,7 +69,7 @@ export function useChat(streamId: string) {
   const refresh = useRefresh()
 
   const messages = ref<ChatMessage[]>([])
-  const canModerate = ref(false)
+  const permissions = ref<ChatPermissions>()
   /** Until then the user can only read. */
   const blockedUntil = ref<string | null>(null)
   const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
@@ -85,7 +90,7 @@ export function useChat(streamId: string) {
             : 'failed'
       } else {
         messages.value = result.messages
-        canModerate.value = result.canModerate
+        permissions.value = result
         setBlockedUntil(result.blockedUntil)
         status.value = 'joined'
       }
@@ -119,7 +124,7 @@ export function useChat(streamId: string) {
     else keepBlocked()
   }
 
-  /** Refused unless `canModerate`. */
+  /** Refused without the matching one of `permissions`. */
   const moderation = {
     async restore(messageId: string) {
       const result = await socket.timeout(5000).emitWithAck('chat:restore', { streamId, messageId })
@@ -179,5 +184,5 @@ export function useChat(streamId: string) {
   onMounted(() => socket.connect())
   onBeforeUnmount(() => socket.disconnect())
 
-  return { messages, status, canModerate, blockedUntil, join, send, remove, moderation }
+  return { messages, status, permissions, blockedUntil, join, send, remove, moderation }
 }

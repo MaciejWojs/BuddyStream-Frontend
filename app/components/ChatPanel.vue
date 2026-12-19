@@ -2,7 +2,12 @@
   <section class="chat" :class="{ large: settings.large, timeless: !settings.times }" :aria-label="title">
     <div class="heading">
       <h2>{{ title }}</h2>
-      <ChatModeration v-if="canModerate && moderation" :moderation :get-name />
+      <ChatModeration
+        v-if="moderation && (permissions?.canRestore || permissions?.canBlock)"
+        :moderation
+        :permissions
+        :get-name
+      />
       <IconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
       <div id="chat-settings" popover>
         <label><input v-model="settings.times" type="checkbox"> Pokazuj czas wiadomości</label>
@@ -17,8 +22,8 @@
           :key="message.id"
           :message
           v-bind="getAuthor(message)"
-          :removable="!closedNote && !!remove && (canModerate || message.authorId === user?.id)"
-          :blockable="!closedNote && canModerate && message.authorId !== user?.id"
+          :removable="!closedNote && !!remove && (permissions?.canDelete || message.authorId === user?.id)"
+          :blockable="!closedNote && permissions?.canBlock && message.authorId !== user?.id"
           @remove="removeMessage(message.id)"
           @block="askToBlock(message.authorId)"
         />
@@ -67,7 +72,7 @@
       </p>
     </form>
 
-    <ChatBlockDialog v-if="canModerate" ref="blockDialog" :name="getName(blockTarget)" @confirm="block" />
+    <ChatBlockDialog v-if="permissions?.canBlock" ref="blockDialog" :name="getName(blockTarget)" @confirm="block" />
   </section>
 </template>
 
@@ -76,14 +81,14 @@ import { useForm } from 'vee-validate'
 
 type Chat = ReturnType<typeof useChat>
 
-const { title = 'Czat', messages, status, send, remove, canModerate = false, moderation } = defineProps<{
+const { title = 'Czat', messages, status, send, remove, permissions, moderation } = defineProps<{
   title?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
   send?: Chat['send']
   remove?: Chat['remove']
-  /** Lets the user remove the messages of others and block them. */
-  canModerate?: boolean
+  /** What the user may do to others. */
+  permissions?: ChatPermissions
   moderation?: Chat['moderation']
   blockedUntil?: string | null
   /** Shown in place of the form once nobody can write any more. */
@@ -150,7 +155,7 @@ async function attempt(action: () => Promise<typeof undo.value | void>) {
 
 const removeMessage = (id: string) => attempt(async () => {
   await remove!(id)
-  if (canModerate) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
+  if (permissions?.canRestore) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
 })
 
 const blockDialog = useTemplateRef('blockDialog')

@@ -3,29 +3,34 @@
   <section id="chat-moderation" popover aria-label="Moderacja" @toggle="onToggle">
     <p v-if="failure" role="alert" class="failure">{{ failure }}</p>
 
-    <h3>Zablokowani</h3>
-    <ul v-if="blocks.length">
-      <li v-for="{ userId, expiresAt } in blocks" :key="userId">
-        <p><strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}</p>
-        <AppButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">Odblokuj</AppButton>
-      </li>
-    </ul>
-    <p v-else class="empty">Nikt nie jest teraz zablokowany.</p>
+    <template v-if="permissions.canBlock">
+      <h3>Zablokowani</h3>
+      <ul v-if="blocks.length">
+        <li v-for="{ userId, expiresAt } in blocks" :key="userId">
+          <p><strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}</p>
+          <AppButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">Odblokuj</AppButton>
+        </li>
+      </ul>
+      <p v-else class="empty">Nikt nie jest teraz zablokowany.</p>
+    </template>
 
-    <h3>Usunięte wiadomości</h3>
-    <ul v-if="messages.length">
-      <li v-for="{ id, body, authorId } in messages" :key="id">
-        <p><strong>{{ getName(authorId) }}</strong> {{ body }}</p>
-        <AppButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</AppButton>
-      </li>
-    </ul>
-    <p v-else class="empty">Nie ma czego przywracać. Wiadomości usuniętych przez autorów tu nie widać.</p>
+    <template v-if="permissions.canRestore">
+      <h3>Usunięte wiadomości</h3>
+      <ul v-if="messages.length">
+        <li v-for="{ id, body, authorId } in messages" :key="id">
+          <p><strong>{{ getName(authorId) }}</strong> {{ body }}</p>
+          <AppButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</AppButton>
+        </li>
+      </ul>
+      <p v-else class="empty">Nie ma czego przywracać. Wiadomości usuniętych przez autorów tu nie widać.</p>
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 /** Deleted messages and blocks that a moderator can still undo. Read again each time it opens. */
 const { moderation } = defineProps<{
+  permissions: ChatPermissions
   moderation: ReturnType<typeof useChat>['moderation']
   getName: (userId: string) => string
 }>()
