@@ -47,6 +47,7 @@ const { data: stream } = await useAsyncData(`stream-${id}`, () => getStream(id))
 if (!stream.value && !useUserStore().isLoggedIn) await navigateTo('/login')
 
 useHead({ title: stream.value?.title ?? 'Transmisja' })
+if (stream.value?.description) useSeoMeta({ description: stream.value.description })
 
 const { messages, status, permissions, blockedUntil, join, send, remove, moderation }
   = stream.value ? useMockChat(stream.value) : useChat(id)
