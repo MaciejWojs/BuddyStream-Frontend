@@ -165,4 +165,20 @@ dialog form {
   justify-content: flex-end;
   gap: 0.75rem;
 }
+
+@media (width < 60rem) {
+  .studio {
+    grid-template: auto 36rem / minmax(0, 1fr);
+    height: auto;
+  }
+
+  header {
+    flex-wrap: wrap;
+  }
+
+  .overview,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

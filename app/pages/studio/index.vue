@@ -153,4 +153,10 @@ h3 {
   color: var(--color-error-text);
   font-size: 0.875rem;
 }
+
+@media (width < 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

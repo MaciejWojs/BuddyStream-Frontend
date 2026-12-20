@@ -106,4 +106,10 @@ h1 {
   margin-bottom: 0.75rem;
   color: var(--color-text-muted);
 }
+
+@media (width < 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

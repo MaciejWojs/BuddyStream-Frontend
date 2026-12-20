@@ -82,4 +82,14 @@ h2 {
 p {
   color: var(--color-text-muted);
 }
+
+@media (width < 48rem) {
+  header {
+    flex-wrap: wrap;
+  }
+
+  header > div {
+    flex-basis: 14rem;
+  }
+}
 </style>
