@@ -45,7 +45,7 @@ const submit = handleSubmit(async (body) => {
   failure.value = ''
   try {
     await userStore.login(body)
-    await navigateTo('/')
+    await navigateTo('/', { replace: true })
   } catch (error) {
     // 422 means a value that no account can have, such as a password that is too short.
     failure.value = [401, 422].includes((error as FetchError).status!)

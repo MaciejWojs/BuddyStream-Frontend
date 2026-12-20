@@ -57,7 +57,7 @@ const submit = handleSubmit(async (body) => {
   failure.value = ''
   try {
     await userStore.register(body)
-    await navigateTo('/')
+    await navigateTo('/', { replace: true })
   } catch (error) {
     const code = (error as FetchError).data?.code
     if (code === 'user.already_exists') setErrors({ email: 'Ten e-mail ma już konto. Zaloguj się.' })
