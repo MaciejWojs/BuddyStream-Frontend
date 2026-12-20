@@ -1,0 +1,109 @@
+<template>
+  <div v-if="user">
+    <h1>Ustawienia konta</h1>
+
+    <div class="columns">
+      <div class="column">
+        <AppPanel title="Zdjęcie profilowe">
+          <div class="picture">
+            <UserAvatar
+              :name="user.username"
+              :avatar-key="user.avatar_key"
+              :placeholder="user.avatar_placeholder"
+              :size="6"
+            />
+            <div>
+              <p>Widać je na czacie, na kanale i w kartach transmisji.</p>
+              <ImagePicker :upload="uploadAvatar">Wgraj zdjęcie</ImagePicker>
+            </div>
+          </div>
+        </AppPanel>
+
+        <AppPanel title="Dane konta">
+          <AccountField
+            name="username"
+            label="Nazwa użytkownika"
+            hint="Od 3 do 100 znaków, bez spacji."
+            autocomplete="nickname"
+            autocapitalize="none"
+            spellcheck="false"
+            :schema="usernameSchema"
+            :save="username => changeUsername({ username })"
+            taken="Ta nazwa jest już zajęta. Wybierz inną."
+          />
+          <AccountField
+            name="email"
+            label="E-mail"
+            hint="Adres zmieni się od razu po zapisaniu."
+            type="email"
+            autocomplete="email"
+            spellcheck="false"
+            :schema="emailSchema"
+            :save="email => changeEmail({ email })"
+            taken="Ten e-mail należy do innego konta."
+          />
+        </AppPanel>
+      </div>
+
+      <div class="column">
+        <ModeratorsPanel title="Moderatorzy na twoim czacie">
+          <p class="note">Mogą usuwać wiadomości podczas twoich transmisji.</p>
+        </ModeratorsPanel>
+        <AppPanel title="To urządzenie">
+          <AppButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</AppButton>
+        </AppPanel>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+useHead({ title: 'Ustawienia konta' })
+
+const userStore = useUserStore()
+const { user } = storeToRefs(userStore)
+
+const changeUsername = useChangeUsername()
+const changeEmail = useChangeEmail()
+const changeAvatar = useChangeAvatar()
+
+async function uploadAvatar(image: File) {
+  user.value = await changeAvatar(image)
+}
+
+async function signOut() {
+  await userStore.logout()
+  await navigateTo('/login')
+}
+</script>
+
+<style scoped>
+h1 {
+  margin-bottom: 1.5rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(16rem, 5fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.column {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.picture p,
+.note {
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+}
+</style>

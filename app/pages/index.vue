@@ -1,0 +1,50 @@
+<template>
+  <div class="home">
+    <h1 class="visually-hidden">Strona główna</h1>
+
+    <FeaturedStream v-if="featured" :stream="featured" action="Oglądaj z innymi">
+      <UserLink :owner="featured.owner">
+        <ViewerCount :count="featured.viewers" />
+      </UserLink>
+      <p class="title">{{ featured.title }}</p>
+      <p class="description">{{ featured.description }}</p>
+    </FeaturedStream>
+    <EmptyState
+      v-else
+      icon="lucide:radio"
+      title="Nikt teraz nie nadaje"
+      text="Gdy ktoś zacznie, zobaczysz tu obraz i czat. Możesz też zacząć jako pierwszy."
+    >
+      <AppButton to="/studio" icon="lucide:radio">Rozpocznij transmisję</AppButton>
+    </EmptyState>
+
+    <StreamGrid v-if="others.length" title="Na żywo teraz" :items="others.slice(0, 8)" more="/streams" />
+
+    <StreamGrid v-if="recordings?.length" title="Nowe nagrania" :items="recordings.slice(0, 4)" more="/recordings" />
+    <NoRecordings v-else />
+  </div>
+</template>
+
+<script setup lang="ts">
+const { data: streams } = await useAsyncData('streams', useStreams())
+const { data: recordings } = await useAsyncData('recordings', useRecordings())
+
+const featured = computed(() => streams.value?.[0])
+const others = computed(() => streams.value?.slice(1) ?? [])
+</script>
+
+<style scoped>
+.home {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.title {
+  font: 700 1.75rem/1.21 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--color-text-muted);
+}
+</style>

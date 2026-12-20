@@ -1,0 +1,64 @@
+import { OWN_STREAM_ID, chatMessages, chatReplies } from '~/mocks/data'
+
+/** Stands in for `useChat` on sample streams, which the backend does not know. Somebody writes every few seconds. */
+export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
+  const { user } = storeToRefs(useUserStore())
+  const messages = ref<ChatMessage[]>([])
+  const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
+
+  // The signed-in user moderates only their own stream.
+  const own = stream.id === OWN_STREAM_ID
+  const permissions = ref<ChatPermissions>({ canDelete: own, canRestore: own, canBlock: own })
+  const blockedUntil = ref<string | null>(null)
+  const removed = ref<RemovedMessage[]>([])
+  const blocks = ref<ChatBlock[]>([])
+
+  async function join() {
+    messages.value = structuredClone(chatMessages)
+    status.value = 'joined'
+  }
+
+  async function send(body: string) {
+    add({ author: user.value!, body })
+  }
+
+  async function remove(messageId: string) {
+    const message = messages.value.find(({ id }) => id === messageId)
+    if (!message) return
+    messages.value = messages.value.filter(({ id }) => id !== messageId)
+    removed.value.unshift({ ...message, deletedAt: new Date().toISOString(), deletedBy: user.value!.id })
+  }
+
+  const moderation = {
+    async restore(messageId: string) {
+      insertChatMessage(messages.value, removed.value.find(({ id }) => id === messageId)!)
+      removed.value = removed.value.filter(({ id }) => id !== messageId)
+    },
+    async block(userId: string, seconds: number) {
+      const expiresAt = new Date(Date.now() + seconds * 1000).toISOString()
+      await moderation.unblock(userId)
+      blocks.value.push({ userId, blockedBy: user.value!.id, expiresAt })
+      return expiresAt
+    },
+    async unblock(userId: string) {
+      blocks.value = blocks.value.filter(block => block.userId !== userId)
+    },
+    async list() {
+      return { messages: [...removed.value], blocks: [...blocks.value] }
+    }
+  }
+
+  function add({ author, body }: { author: UserSummary, body: string }) {
+    if (blocks.value.some(({ userId }) => userId === author.id)) return
+    messages.value.push({
+      id: crypto.randomUUID(), authorId: author.id, author, streamId: stream.id, body, createdAt: new Date().toISOString()
+    })
+  }
+
+  let next = 0
+  const { pause } = useIntervalFn(() => add(chatReplies[next++ % chatReplies.length]!), 6000)
+  if (stream.status !== 'live') pause()
+  onMounted(join)
+
+  return { messages, status, permissions, blockedUntil, join, send, remove, moderation }
+}

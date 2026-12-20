@@ -1,0 +1,145 @@
+<template>
+  <!-- MOCK: a still picture with working controls. The backend has no playback address yet. -->
+  <div ref="player" class="player" :class="{ paused }">
+    <AssetImage v-if="item.thumbnail_key" :asset-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" />
+
+    <div class="controls">
+      <input
+        v-if="duration"
+        v-model.number="time"
+        type="range"
+        min="0"
+        :max="duration"
+        aria-label="Pozycja w nagraniu"
+        :aria-valuetext="`${formatDuration(time)} z ${formatDuration(duration)}`"
+        :style="{ '--progress': `${time / duration * 100}%` }"
+      >
+      <div class="row">
+        <IconButton
+          :icon="paused ? 'lucide:play' : 'lucide:pause'"
+          :label="paused ? 'Odtwórz' : 'Wstrzymaj'"
+          @click="paused = !paused"
+        />
+        <IconButton
+          :icon="muted ? 'lucide:volume-x' : 'lucide:volume-2'"
+          :label="muted ? 'Włącz dźwięk' : 'Wycisz'"
+          @click="muted = !muted"
+        />
+        <span v-if="duration" class="time">{{ formatDuration(time) }} / {{ formatDuration(duration) }}</span>
+        <StatusBadge v-else live />
+        <select v-model="quality" aria-label="Jakość obrazu">
+          <option v-for="option in ['1080p', '720p', '480p']" :key="option">{{ option }}</option>
+        </select>
+        <IconButton icon="lucide:maximize" label="Pełny ekran" @click="toggle" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+const { item } = defineProps<{ item: StreamSummary | Recording }>()
+
+/** Second of the recording. */
+const time = defineModel<number>('time', { default: 0 })
+
+const duration = computed(() => ('duration' in item ? item.duration : 0))
+const paused = ref(false)
+const muted = ref(false)
+const quality = ref('1080p')
+
+const { toggle } = useFullscreen(useTemplateRef('player'))
+
+useIntervalFn(() => {
+  if (duration.value && !paused.value) time.value = Math.min(time.value + 1, duration.value)
+}, 1000)
+</script>
+
+<style scoped>
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 72vh;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.player:fullscreen {
+  max-height: none;
+}
+
+.player > img {
+  background-color: #000;
+  object-fit: contain;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 1rem 0.75rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 80%));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.row > :deep(button:hover) {
+  background: rgb(255 255 255 / 20%);
+}
+
+.player :focus-visible {
+  outline-color: #fff;
+}
+
+.time {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+select {
+  height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: 600 0.875rem var(--font-body);
+  cursor: pointer;
+}
+
+option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+input {
+  width: 100%;
+  height: 1rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--color-brand) var(--progress), rgb(255 255 255 / 45%) 0) center / 100% 0.25rem no-repeat;
+  cursor: pointer;
+}
+
+input::-webkit-slider-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+input::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+</style>

@@ -1,10 +1,41 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt/module'],
+  modules: ['@nuxt/fonts', '@nuxt/icon', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
   compatibilityDate: '2025-07-15',
-  nitro: {
-    minify: true,
-
+  nitro: { minify: true },
+  devtools: { enabled: true },
+  // The component gallery is only for development.
+  $production: { ignore: ['app/pages/components.vue'] },
+  devServer: { port: 3001 },
+  runtimeConfig: {
+    // The backend as the server reaches it during SSR, when that differs from the public address.
+    // Override with NUXT_API_BASE.
+    apiBase: '',
+    public: {
+      // Override with NUXT_PUBLIC_API_BASE.
+      apiBase: 'http://localhost:3000/api/v1',
+      // Answers for the backend and signs in a sample user. Set by `bun run dev:mock`.
+      mocks: false,
+      // Public address of the bucket with avatars and thumbnails. Override with NUXT_PUBLIC_ASSETS_BASE.
+      assetsBase: 'http://localhost:4566/platforma-local'
+    }
   },
-  devtools: { enabled: true }
+  // Pages depend on who is signed in, so browsers must not reuse an old one.
+  routeRules: { '/**': { headers: { 'cache-control': 'private, no-store' } } },
+  css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { lang: 'pl' },
+      meta: [{ name: 'color-scheme', content: 'light dark' }]
+    }
+  },
+  // Icons are part of the bundle, so they never wait for a request.
+  icon: { mode: 'svg', provider: 'none', clientBundle: { scan: true } },
+  fonts: {
+    defaults: { subsets: ['latin', 'latin-ext'] },
+    families: [
+      { name: 'Rubik', provider: 'google', weights: [600, 700], styles: ['normal'] },
+      { name: 'Figtree', provider: 'google', weights: [400, 600], styles: ['normal'] }
+    ]
+  }
 })
