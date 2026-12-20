@@ -333,4 +333,15 @@ p.footer {
 .failure {
   color: var(--color-error-text);
 }
+
+@media (width < 60rem) {
+  .chat {
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+  }
+
+  [popover] {
+    inset: auto 1rem 1rem auto;
+  }
+}
 </style>

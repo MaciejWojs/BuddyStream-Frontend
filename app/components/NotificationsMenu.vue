@@ -111,6 +111,5 @@ ul {
   border-radius: 1rem;
   background: var(--color-surface);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
-  white-space: normal;
 }
 </style>

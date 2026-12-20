@@ -8,6 +8,7 @@ defineProps<{ live?: boolean, label?: string }>()
 
 <style scoped>
 .badge {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;

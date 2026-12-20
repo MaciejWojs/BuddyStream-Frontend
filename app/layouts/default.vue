@@ -7,7 +7,7 @@
       <SearchBox />
       <div class="account">
         <template v-if="user">
-          <AppButton to="/studio" icon="lucide:radio">Nadawaj</AppButton>
+          <AppButton to="/studio" icon="lucide:radio"><span class="label">Nadawaj</span></AppButton>
           <NotificationsMenu />
           <NuxtLink :to="`/channels/${user.username}`" class="profile" aria-label="Twój kanał" title="Twój kanał">
             <UserAvatar :name="user.username" :avatar-key="user.avatar_key" :placeholder="user.avatar_placeholder" />
@@ -58,14 +58,15 @@ const links = computed(() => [
 <style scoped>
 .shell {
   --header-height: 4.5rem;
+  --nav-width: 16rem;
 
   display: grid;
-  grid-template: var(--header-height) 1fr / 16rem minmax(0, 1fr);
+  grid-template: var(--header-height) 1fr / var(--nav-width) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .compact {
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  --nav-width: 4.5rem;
 }
 
 .skip {
@@ -101,6 +102,10 @@ header {
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
+}
+
+/* Not on .account, because the notifications would inherit it. */
+.account > a {
   white-space: nowrap;
 }
 
@@ -122,7 +127,8 @@ nav {
   gap: 0.25rem;
   height: calc(100vh - var(--header-height));
   overflow-y: auto;
-  padding: 1rem;
+  padding: 1rem 0.75rem;
+  container: nav / inline-size;
   border-right: 1px solid var(--color-line);
 }
 
@@ -148,12 +154,8 @@ nav > .router-link-exact-active :deep(svg) {
   color: var(--color-brand-text);
 }
 
-.compact nav {
-  padding: 1rem 0.75rem;
-}
-
 nav section {
-  margin: 1rem -0.25rem 0;
+  margin-top: 1rem;
 }
 
 nav h2,
@@ -167,40 +169,43 @@ nav section p {
   font-weight: 400;
 }
 
-.compact nav section {
-  margin: 0.5rem -0.5rem 0;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--color-line);
-}
+/* Icons only: on pages that need the width, and in a narrow window. */
+@container nav (width < 6rem) {
+  nav section {
+    margin: 0.5rem -0.5rem 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-line);
+  }
 
-.compact nav section :deep(a) {
-  position: relative;
-  justify-content: center;
-}
+  nav section :deep(a) {
+    position: relative;
+    justify-content: center;
+  }
 
-/* Only the dot that says somebody is live is left of the row. */
-.compact nav section :deep(.viewers) {
-  position: absolute;
-  right: 0.375rem;
-  bottom: 0.375rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  overflow: hidden;
-  border: 2px solid var(--color-background);
-  background: var(--color-live);
-  font-size: 0;
-  border-radius: 50%;
-}
+  /* Only the dot that says somebody is live is left of the row. */
+  nav section :deep(.viewers) {
+    position: absolute;
+    right: 0.375rem;
+    bottom: 0.375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    overflow: hidden;
+    border: 2px solid var(--color-background);
+    background: var(--color-live);
+    font-size: 0;
+    border-radius: 50%;
+  }
 
-.compact nav section :deep(.text),
-.compact nav h2,
-.compact nav section p,
-.compact nav > a span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  nav section :deep(.text),
+  nav h2,
+  nav section p,
+  nav > a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 main {
@@ -209,5 +214,31 @@ main {
 
 main:focus {
   outline: none;
+}
+
+@media (width < 60rem) {
+  .shell {
+    --nav-width: 4.5rem;
+  }
+}
+
+@media (width < 48rem) {
+  header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  .account {
+    gap: 0.5rem;
+  }
+
+  .label,
+  header :deep(.logo span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 </style>

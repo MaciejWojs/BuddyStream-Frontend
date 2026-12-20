@@ -17,7 +17,7 @@ defineProps<{ title: string, channels: Pick<ChannelDetails, 'owner' | 'followers
 <style scoped>
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
   gap: 1rem;
   margin: 1rem 0 0;
   padding: 0;

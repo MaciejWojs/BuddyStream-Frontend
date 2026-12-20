@@ -43,4 +43,10 @@ const { variant = 'primary' } = defineProps<{
 .details > .button {
   margin-top: auto;
 }
+
+@media (width < 48rem) {
+  .featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

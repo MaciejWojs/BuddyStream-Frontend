@@ -79,4 +79,15 @@ h1 {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+@media (width < 60rem) {
+  .watch {
+    grid-template: auto 36rem / minmax(0, 1fr);
+    height: auto;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+}
 </style>

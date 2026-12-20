@@ -34,6 +34,7 @@ const { data: recording } = await useAsyncData(`recording-${id}`, () => getRecor
 if (!recording.value) throw createError({ status: 404, message: 'Nie ma takiego nagrania', fatal: true })
 
 useHead({ title: recording.value.title })
+if (recording.value.description) useSeoMeta({ description: recording.value.description })
 
 const { user } = storeToRefs(useUserStore())
 const time = ref(0)
