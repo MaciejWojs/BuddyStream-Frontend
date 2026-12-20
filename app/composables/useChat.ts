@@ -103,7 +103,9 @@ export function useChat(streamId: string) {
     const result = await socket.timeout(5000).emitWithAck('chat:send', { streamId, body })
     if ('code' in result) throw result
     // The backend sends the message only to the others.
-    messages.value.push({ id: result.id, authorId: user.value!.id, streamId, body, createdAt: new Date().toISOString() })
+    addChatMessage(messages.value, {
+      id: result.id, authorId: user.value!.id, streamId, body, createdAt: new Date().toISOString()
+    })
   }
 
   async function remove(messageId: string) {
@@ -153,7 +155,7 @@ export function useChat(streamId: string) {
   }
 
   socket.on('connect', join)
-  socket.on('chat.message.sent', message => messages.value.push(message))
+  socket.on('chat.message.sent', message => addChatMessage(messages.value, message))
   socket.on('chat.message.edited', ({ id, body, updatedAt }) => {
     const message = messages.value.find(message => message.id === id)
     if (message) Object.assign(message, { body, updatedAt })
