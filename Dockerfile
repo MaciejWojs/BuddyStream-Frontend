@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.4.5-alpine AS builder
+FROM docker.io/oven/bun:1.5-alpine AS builder
 WORKDIR /build
 
 # `nuxt prepare` from postinstall needs the sources, and the build runs it anyway.
@@ -8,7 +8,7 @@ RUN bun install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN NITRO_PRESET=bun bun --bun run build
 
-FROM docker.io/oven/bun:1.4.5-alpine
+FROM docker.io/oven/bun:1.5-alpine
 
 WORKDIR /frontend
 
