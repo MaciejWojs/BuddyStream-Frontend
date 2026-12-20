@@ -5,7 +5,8 @@
       <NuxtLink v-if="more" :to="more" :aria-label="`${title}: zobacz wszystkie`">Zobacz wszystkie</NuxtLink>
     </div>
     <div class="cards">
-      <StreamCard v-for="item in items" :key="item.id" :item />
+      <!-- The first row is usually on the screen at once, so it does not wait. -->
+      <StreamCard v-for="(item, index) in items" :key="item.id" :item :loading="index < 4 ? undefined : 'lazy'" />
     </div>
   </section>
 </template>

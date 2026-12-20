@@ -1,12 +1,14 @@
 <template>
   <div class="thumbnail">
-    <AssetImage v-if="thumbnailKey" :asset-key="thumbnailKey" :placeholder />
+    <AssetImage v-if="thumbnailKey" v-bind="$attrs" :asset-key="thumbnailKey" :placeholder />
     <Icon v-else name="lucide:radio" size="2.5rem" aria-hidden="true" />
     <div v-if="$slots.default" class="badge"><slot /></div>
   </div>
 </template>
 
 <script setup lang="ts">
+/** Other attributes, such as `loading`, go to the image. */
+defineOptions({ inheritAttrs: false })
 defineProps<{ thumbnailKey?: string | null, placeholder?: string | null }>()
 </script>
 

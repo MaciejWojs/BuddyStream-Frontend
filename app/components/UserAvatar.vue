@@ -1,7 +1,7 @@
 <template>
   <!-- The name is always written next to the picture, so it says nothing new. -->
   <span class="avatar" aria-hidden="true">
-    <AssetImage v-if="avatarKey" :asset-key="avatarKey" :placeholder />
+    <AssetImage v-if="avatarKey" :asset-key="avatarKey" :placeholder loading="lazy" />
     <template v-else>{{ name[0] }}</template>
   </span>
 </template>
