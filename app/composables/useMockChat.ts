@@ -50,7 +50,7 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
 
   function add({ author, body }: { author: UserSummary, body: string }) {
     if (blocks.value.some(({ userId }) => userId === author.id)) return
-    messages.value.push({
+    addChatMessage(messages.value, {
       id: crypto.randomUUID(), authorId: author.id, author, streamId: stream.id, body, createdAt: new Date().toISOString()
     })
   }

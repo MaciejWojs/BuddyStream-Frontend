@@ -2,6 +2,7 @@
   <!-- The placeholder stays visible until the image has loaded, or if it cannot be loaded. -->
   <img
     :key="assetKey"
+    :loading
     :src="src"
     :style="{ backgroundImage: placeholder ? `url('${placeholder}')` : undefined }"
     alt=""
@@ -10,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-const { assetKey } = defineProps<{ assetKey: string, placeholder?: string | null }>()
+const { assetKey } = defineProps<{ assetKey: string, placeholder?: string | null, loading?: 'lazy' }>()
 
 const { assetsBase } = useRuntimeConfig().public
 // Sample pictures come from `public`, and one that was just picked in mock mode from the browser.

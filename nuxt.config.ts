@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   modules: ['@nuxt/fonts', '@nuxt/icon', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
   compatibilityDate: '2025-07-15',
-  nitro: { minify: true },
+  nitro: { minify: true, compressPublicAssets: true },
   devtools: { enabled: true },
   // The component gallery is only for development.
   $production: { ignore: ['app/pages/components.vue'] },

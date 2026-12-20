@@ -1,3 +1,12 @@
+/** The backend itself sends only the last 50 to somebody who joins. */
+const MESSAGES_KEPT = 200
+
+/** Adds a new message and lets go of the oldest, because a stream can last for hours. */
+export function addChatMessage(messages: ChatMessage[], message: ChatMessage) {
+  messages.push(message)
+  if (messages.length > MESSAGES_KEPT) messages.shift()
+}
+
 /** Puts a restored message back where it was. Messages are ordered by time. */
 export function insertChatMessage(messages: ChatMessage[], message: ChatMessage) {
   if (messages.some(({ id }) => id === message.id)) return

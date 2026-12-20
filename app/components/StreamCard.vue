@@ -1,6 +1,6 @@
 <template>
   <article>
-    <StreamThumbnail :thumbnail-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder">
+    <StreamThumbnail :thumbnail-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" :loading>
       <StatusBadge v-if="'viewers' in item" live />
       <StatusBadge v-else :label="formatDuration(item.duration)" />
     </StreamThumbnail>
@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ item: StreamSummary | Recording }>()
+defineProps<{ item: StreamSummary | Recording, loading?: 'lazy' }>()
 </script>
 
 <style scoped>
