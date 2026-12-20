@@ -101,6 +101,10 @@ header {
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
+}
+
+/* Not on .account, because the notifications would inherit it. */
+.account > a {
   white-space: nowrap;
 }
 
