@@ -5,7 +5,12 @@ export default defineNuxtConfig({
   nitro: { minify: true, compressPublicAssets: true },
   devtools: { enabled: true },
   // `bun lint` cannot see what a template uses, so the type check looks for unused variables.
-  typescript: { tsConfig: { compilerOptions: { noUnusedLocals: true, noUnusedParameters: true } } },
+  typescript: {
+    tsConfig: {
+      compilerOptions: { noUnusedLocals: true, noUnusedParameters: true },
+      vueCompilerOptions: { checkUnknownComponents: true }
+    }
+  },
   // The component gallery is only for development.
   $production: { ignore: ['app/pages/components.vue'] },
   devServer: { port: 3001 },

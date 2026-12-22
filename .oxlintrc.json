@@ -1,4 +1,4 @@
 {
-  // `bun lint` reads the scripts of .vue files only when this file exists. ESLint and oxlint are not installed.
+  // `bun lint` reads the scripts of .vue files only when this file exists. oxlint itself is not installed.
   "categories": { "correctness": "error" }
 }

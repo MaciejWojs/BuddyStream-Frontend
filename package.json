@@ -10,7 +10,7 @@
     "preview": "nuxt preview",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "lint": "bun lint --max-warnings=0",
+    "lint": "bun lint --max-warnings=0 && eslint --max-warnings=0",
     "lint:fix": "bun lint --fix",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare"
@@ -37,6 +37,9 @@
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.168",
     "@types/zxcvbn": "^4.4.5",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
     "typescript": "~6.0.3",
     "vue-tsc": "^3.4.3"
   }
