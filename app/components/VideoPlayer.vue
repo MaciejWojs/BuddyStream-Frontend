@@ -9,7 +9,11 @@
       @pause="paused = true"
       @volumechange="muted = video!.muted"
     />
-    <AssetImage v-else-if="item.thumbnail_key" :asset-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" />
+    <AssetImage
+      v-else-if="item.thumbnail_key"
+      :asset-key="item.thumbnail_key"
+      :placeholder="item.thumbnail_placeholder"
+    />
 
     <p v-if="!supported" class="unsupported" role="alert">Ta przeglądarka nie odtworzy transmisji.</p>
 
@@ -22,8 +26,8 @@
         :max="duration"
         aria-label="Pozycja w nagraniu"
         :aria-valuetext="`${formatDuration(time)} z ${formatDuration(duration)}`"
-        :style="{ '--progress': `${time / duration * 100}%` }"
-      >
+        :style="{ '--progress': `${(time / duration) * 100}%` }"
+      />
       <div class="row">
         <IconButton
           :icon="paused ? 'lucide:play' : 'lucide:pause'"
@@ -168,7 +172,8 @@ input {
   height: 1rem;
   margin: 0;
   appearance: none;
-  background: linear-gradient(to right, var(--color-brand) var(--progress), rgb(255 255 255 / 45%) 0) center / 100% 0.25rem no-repeat;
+  background: linear-gradient(to right, var(--color-brand) var(--progress), rgb(255 255 255 / 45%) 0) center / 100%
+    0.25rem no-repeat;
   cursor: pointer;
 }
 

@@ -6,7 +6,7 @@
       <fieldset>
         <legend>Na jak długo</legend>
         <label v-for="option in options" :key="option.seconds">
-          <input v-model="seconds" type="radio" name="seconds" :value="option.seconds"> {{ option.label }}
+          <input v-model="seconds" type="radio" name="seconds" :value="option.seconds" /> {{ option.label }}
         </label>
       </fieldset>
       <div class="actions">

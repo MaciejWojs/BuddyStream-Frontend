@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-const { size = 2.75 } = defineProps<{ owner: UserSummary, size?: number }>()
+const { size = 2.75 } = defineProps<{ owner: UserSummary; size?: number }>()
 </script>
 
 <style scoped>

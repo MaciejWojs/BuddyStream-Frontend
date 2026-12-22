@@ -23,7 +23,9 @@ const route = useRoute()
 const query = computed(() => String(route.query.q ?? '').trim())
 
 const search = useSearch()
-const { data: results } = await useAsyncData('search', async () => (query.value ? search(query.value) : null), { watch: [query] })
+const { data: results } = await useAsyncData('search', async () => (query.value ? search(query.value) : null), {
+  watch: [query]
+})
 const empty = computed(() => !results.value || Object.values(results.value).every(items => !items.length))
 </script>
 

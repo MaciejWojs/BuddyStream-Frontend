@@ -4,11 +4,7 @@
     {
       "label": "install frontend dependencies",
       "command": "bun",
-      "args": [
-        "install",
-        "--frozen-lockfile",
-        "--ignore-scripts"
-      ],
+      "args": ["install", "--frozen-lockfile", "--ignore-scripts"],
       "options": {
         "cwd": "${workspaceFolder}/frontend"
       },
@@ -24,9 +20,7 @@
     {
       "label": "check for outdated dependencies",
       "command": "bun",
-      "args": [
-        "outdated"
-      ],
+      "args": ["outdated"],
       "type": "shell",
       "presentation": {
         "reveal": "always"
@@ -41,9 +35,7 @@
     {
       "label": "check for vulnerabilities",
       "command": "bun",
-      "args": [
-        "audit"
-      ],
+      "args": ["audit"],
       "type": "shell",
       "presentation": {
         "reveal": "always"
@@ -54,17 +46,12 @@
       "group": {
         "kind": "none"
       },
-      "dependsOn": [
-        "check for outdated dependencies"
-      ]
+      "dependsOn": ["check for outdated dependencies"]
     },
     {
       "label": "cleanup",
       "command": "rm",
-      "args": [
-        "-rf",
-        "dist"
-      ],
+      "args": ["-rf", "dist"],
       "type": "shell",
       "presentation": {
         "reveal": "always"
@@ -73,6 +60,6 @@
         "kind": "build",
         "isDefault": true
       }
-    },
+    }
   ]
 }

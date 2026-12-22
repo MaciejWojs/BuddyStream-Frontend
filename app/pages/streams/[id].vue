@@ -22,7 +22,9 @@
     </template>
 
     <template #actions>
-      <span v-if="stream?.status === 'live' && stream.startedAt">Na antenie: <ElapsedTime :since="stream.startedAt" /></span>
+      <span v-if="stream?.status === 'live' && stream.startedAt">
+        Na antenie: <ElapsedTime :since="stream.startedAt" />
+      </span>
     </template>
 
     <template #chat>
@@ -55,12 +57,20 @@ if (!sample && !useUserStore().isLoggedIn) await navigateTo('/login')
 useHead({ title: stream.value?.title ?? 'Transmisja' })
 if (stream.value?.description) useSeoMeta({ description: stream.value.description })
 
-const { messages, status, permissions, blockedUntil, join, send, remove, moderation }
-  = sample ? useMockChat(stream.value as StreamSummary) : useChat(id, refresh)
+const { messages, status, permissions, blockedUntil, join, send, remove, moderation } = sample
+  ? useMockChat(stream.value as StreamSummary)
+  : useChat(id, refresh)
 
 // Nothing tells the page that a stream has started, only that it has ended.
-useIntervalFn(() => { if (stream.value?.status === 'ready') refresh() }, 5000)
-watch(() => stream.value?.status, (status) => { if (status === 'live') join() })
+useIntervalFn(() => {
+  if (stream.value?.status === 'ready') refresh()
+}, 5000)
+watch(
+  () => stream.value?.status,
+  status => {
+    if (status === 'live') join()
+  }
+)
 
 const notices = {
   connecting: 'Sprawdzamy transmisję…',

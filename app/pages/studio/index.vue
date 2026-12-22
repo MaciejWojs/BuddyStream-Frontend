@@ -38,9 +38,11 @@
           v-if="draft.stream"
           icon="lucide:radio"
           :title="live ? 'Jesteś na antenie' : 'Czekamy na obraz z programu nadawczego'"
-          :text="live
-            ? 'Żeby skończyć, zatrzymaj nadawanie w programie. Transmisja zamknie się po około pół minuty.'
-            : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'"
+          :text="
+            live
+              ? 'Żeby skończyć, zatrzymaj nadawanie w programie. Transmisja zamknie się po około pół minuty.'
+              : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
+          "
         >
           <AppButton v-if="live" :to="`/streams/${draft.stream.id}`" variant="secondary">Zobacz transmisję</AppButton>
         </EmptyState>
@@ -50,7 +52,9 @@
             <CopyField label="Klucz transmisji" :value="ingest.streamKey" secret />
             <p class="description">Nie pokazuj klucza na wizji. Kto go zna, może nadawać na twoim kanale.</p>
           </div>
-          <p v-else class="description">{{ ingestFailure || 'Adres i klucz pojawią się tu, gdy utworzysz transmisję.' }}</p>
+          <p v-else class="description">
+            {{ ingestFailure || 'Adres i klucz pojawią się tu, gdy utworzysz transmisję.' }}
+          </p>
         </AppPanel>
       </div>
     </div>
@@ -67,8 +71,10 @@ useHead({ title: 'Nadawaj' })
 const { user } = storeToRefs(useUserStore())
 
 // The backend cannot list a user's channel or stream yet, so the browser remembers what it has created.
-const draft = useLocalStorage<{ channelId?: string, stream?: Stream, thumbnail?: StreamThumbnail }>(
-  `studio-${user.value?.id}`, {}, { initOnMounted: true }
+const draft = useLocalStorage<{ channelId?: string; stream?: Stream; thumbnail?: StreamThumbnail }>(
+  `studio-${user.value?.id}`,
+  {},
+  { initOnMounted: true }
 )
 
 const createChannel = useCreateChannel()
@@ -82,11 +88,12 @@ const { handleSubmit, isSubmitting } = useForm({
 const failure = ref('')
 
 const messages: Record<string, string> = {
-  'channel.already_exists': 'Twój kanał powstał w innej przeglądarce. Na razie tylko w niej możesz przygotować transmisję.',
+  'channel.already_exists':
+    'Twój kanał powstał w innej przeglądarce. Na razie tylko w niej możesz przygotować transmisję.',
   'stream.already_active': 'Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.'
 }
 
-const submit = handleSubmit(async (body) => {
+const submit = handleSubmit(async body => {
   failure.value = ''
   try {
     draft.value.channelId ??= (await createChannel()).id
@@ -100,16 +107,21 @@ const getIngest = useChannelIngest()
 const ingest = ref<ChannelIngest>()
 const ingestFailure = ref('')
 
-watch(() => draft.value.channelId, async (channelId) => {
-  if (!channelId) return
-  try {
-    ingest.value = await getIngest(channelId)
-  } catch (error) {
-    ingestFailure.value = (error as FetchError).data?.code === 'channel.video.not_configured'
-      ? 'Ten kanał powstał, zanim dodaliśmy wideo, więc nie ma klucza.'
-      : 'Nie udało się pobrać klucza. Odśwież stronę.'
-  }
-}, { immediate: true })
+watch(
+  () => draft.value.channelId,
+  async channelId => {
+    if (!channelId) return
+    try {
+      ingest.value = await getIngest(channelId)
+    } catch (error) {
+      ingestFailure.value =
+        (error as FetchError).data?.code === 'channel.video.not_configured'
+          ? 'Ten kanał powstał, zanim dodaliśmy wideo, więc nie ma klucza.'
+          : 'Nie udało się pobrać klucza. Odśwież stronę.'
+    }
+  },
+  { immediate: true }
+)
 
 const getStream = useStream()
 const live = ref(false)

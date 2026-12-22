@@ -9,8 +9,9 @@ export function useSessionApi() {
     retryStatusCodes: [401, 422],
     async onResponseError({ response, options }) {
       // The cookie expires together with the token, and a missing cookie is a validation error.
-      const expired = response.status === 401
-        || response._data?.cause?.some?.((issue: { field: string }) => issue.field === 'accessToken')
+      const expired =
+        response.status === 401 ||
+        response._data?.cause?.some?.((issue: { field: string }) => issue.field === 'accessToken')
       if (expired) await refresh()
       else options.retry = false
     }

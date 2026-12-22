@@ -10,8 +10,8 @@
       />
       <IconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
       <div id="chat-settings" popover>
-        <label><input v-model="settings.times" type="checkbox"> Pokazuj czas wiadomości</label>
-        <label><input v-model="settings.large" type="checkbox"> Większy tekst</label>
+        <label><input v-model="settings.times" type="checkbox" /> Pokazuj czas wiadomości</label>
+        <label><input v-model="settings.large" type="checkbox" /> Większy tekst</label>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
           :disabled="status !== 'joined'"
           :aria-invalid="!!failure"
           aria-describedby="chat-note"
-        >
+        />
         <button type="submit" aria-label="Wyślij" title="Wyślij" :disabled="status !== 'joined' || isSubmitting">
           <Icon name="lucide:send" size="1.25rem" aria-hidden="true" />
         </button>
@@ -81,7 +81,15 @@ import { useForm } from 'vee-validate'
 
 type Chat = ReturnType<typeof useChat>
 
-const { title = 'Czat', messages, status, send, remove, permissions, moderation } = defineProps<{
+const {
+  title = 'Czat',
+  messages,
+  status,
+  send,
+  remove,
+  permissions,
+  moderation
+} = defineProps<{
   title?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
@@ -127,9 +135,11 @@ const { handleSubmit, defineField, errors, isSubmitting, resetForm } = useForm({
 const [body] = defineField('body', { validateOnModelUpdate: false })
 const sendFailure = ref('')
 const failure = computed(() => errors.value.body || sendFailure.value)
-watch(body, () => { sendFailure.value = '' })
+watch(body, () => {
+  sendFailure.value = ''
+})
 
-const submit = handleSubmit(async (values) => {
+const submit = handleSubmit(async values => {
   try {
     await send!(values.body)
     resetForm()
@@ -139,24 +149,25 @@ const submit = handleSubmit(async (values) => {
 })
 
 // The last decision of a moderator can be undone for a moment here, and later from `ChatModeration`.
-const undo = shallowRef<{ text: string, action: () => Promise<void> }>()
+const undo = shallowRef<{ text: string; action: () => Promise<void> }>()
 const { isPending: undoable, start: offerUndo, stop: withdrawUndo } = useTimeoutFn(() => {}, 8000, { immediate: false })
 
 async function attempt(action: () => Promise<typeof undo.value | void>) {
   sendFailure.value = ''
   withdrawUndo()
   try {
-    undo.value = await action() ?? undefined
+    undo.value = (await action()) ?? undefined
     if (undo.value) offerUndo()
   } catch (error) {
     sendFailure.value = describeChatError(error)
   }
 }
 
-const removeMessage = (id: string) => attempt(async () => {
-  await remove!(id)
-  if (permissions?.canRestore) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
-})
+const removeMessage = (id: string) =>
+  attempt(async () => {
+    await remove!(id)
+    if (permissions?.canRestore) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
+  })
 
 const blockDialog = useTemplateRef('blockDialog')
 const blockTarget = ref('')
@@ -166,11 +177,12 @@ function askToBlock(userId: string) {
   blockDialog.value?.open()
 }
 
-const block = (seconds: number) => attempt(async () => {
-  const userId = blockTarget.value
-  const end = await moderation!.block(userId, seconds)
-  return { text: `${getName(userId)}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(userId) }
-})
+const block = (seconds: number) =>
+  attempt(async () => {
+    const userId = blockTarget.value
+    const end = await moderation!.block(userId, seconds)
+    return { text: `${getName(userId)}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(userId) }
+  })
 
 const revert = () => attempt(() => undo.value!.action())
 </script>

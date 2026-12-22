@@ -53,7 +53,7 @@ const { values, handleSubmit, isSubmitting, setErrors } = useForm({
 })
 const failure = ref('')
 
-const submit = handleSubmit(async (body) => {
+const submit = handleSubmit(async body => {
   failure.value = ''
   try {
     await userStore.register(body)
