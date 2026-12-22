@@ -64,6 +64,8 @@ const notices = {
 <style scoped>
 .notice {
   display: grid;
+  /* Otherwise the limit of the height narrows it too. */
+  width: 100%;
   align-content: center;
   justify-items: center;
   gap: 1rem;

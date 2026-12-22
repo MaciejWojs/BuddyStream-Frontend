@@ -57,6 +57,8 @@ useIntervalFn(() => {
 <style scoped>
 .player {
   position: relative;
+  /* Otherwise the limit of the height narrows it too. */
+  width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 72vh;
   overflow: hidden;
