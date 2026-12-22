@@ -13,7 +13,8 @@
     "lint": "bun lint --max-warnings=0 && eslint --max-warnings=0",
     "lint:fix": "bun lint --fix",
     "typecheck": "nuxt typecheck",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "prepare": "husky"
   },
   "dependencies": {
     "@nuxt/fonts": "1.2.2",
@@ -35,11 +36,16 @@
     "zxcvbn": "4.4.2"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/format": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@iconify-json/lucide": "^1.2.168",
     "@types/zxcvbn": "^4.4.5",
     "@typescript-eslint/parser": "^8.77.0",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.14.0",
+    "husky": "^9.1.7",
     "typescript": "~6.0.3",
     "vue-tsc": "^3.4.3"
   }

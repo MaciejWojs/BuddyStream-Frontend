@@ -60,6 +60,8 @@ bun run typecheck
 `lint` runs `bun lint` for the scripts and ESLint for the templates, which Bun cannot read. `typecheck` also finds
 unknown components and unused variables. `bun run format` and `bun run lint:fix` rewrite files.
 
+Husky runs all of them before a commit and checks that its message is a conventional one.
+
 ## Production
 
 Build the application for production:
