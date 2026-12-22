@@ -8,6 +8,10 @@
     "dev:mock": "NUXT_PUBLIC_MOCKS=true nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "lint": "bun lint --max-warnings=0",
+    "lint:fix": "bun lint --fix",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare"
   },
