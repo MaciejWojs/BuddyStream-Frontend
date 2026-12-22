@@ -39,6 +39,7 @@ interface ServerEvents {
   'chat.message.restored': (message: ChatMessage) => void
   'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
   'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
+  'stream.ended': (stream: { streamId: string, endedAt: string }) => void
 }
 
 export interface ChatPermissions {
@@ -64,7 +65,7 @@ interface ClientEvents {
 }
 
 /** The chat of one stream, connected for as long as the component is mounted. */
-export function useChat(streamId: string) {
+export function useChat(streamId: string, onEnded?: () => void) {
   const { user } = storeToRefs(useUserStore())
   const refresh = useRefresh()
 
@@ -165,6 +166,7 @@ export function useChat(streamId: string) {
   // The whole room hears about every block.
   socket.on('chat.block.placed', ({ userId, expiresAt }) => { if (userId === user.value?.id) setBlockedUntil(expiresAt) })
   socket.on('chat.block.lifted', ({ userId }) => { if (userId === user.value?.id) setBlockedUntil(null) })
+  socket.on('stream.ended', () => onEnded?.())
 
   // The backend disconnects the socket when the access token expires, and then refuses the old token.
   socket.on('disconnect', (reason) => {

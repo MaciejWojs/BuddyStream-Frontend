@@ -2,11 +2,16 @@
   <WatchLayout :item="stream">
     <template #video>
       <VideoPlayer v-if="stream?.status === 'live'" :item="stream" />
+      <div v-else-if="stream?.status === 'ready'" class="notice">
+        <Icon name="lucide:radio" size="2.5rem" aria-hidden="true" />
+        <h2>Transmisja zaraz się zacznie</h2>
+        <p>Obraz pojawi się tu sam, gdy nadawca ruszy.</p>
+      </div>
       <div v-else class="notice">
         <Icon :name="stream ? 'lucide:clock' : 'lucide:radio'" size="2.5rem" aria-hidden="true" />
         <template v-if="stream">
           <h2>Transmisja się skończyła</h2>
-          <p>Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
+          <p v-if="sample">Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
           <AppButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</AppButton>
         </template>
         <template v-else>
@@ -17,7 +22,7 @@
     </template>
 
     <template #actions>
-      <span v-if="stream?.status === 'live'">Na antenie: <ElapsedTime :since="stream.startedAt" /></span>
+      <span v-if="stream?.status === 'live' && stream.startedAt">Na antenie: <ElapsedTime :since="stream.startedAt" /></span>
     </template>
 
     <template #chat>
@@ -41,20 +46,25 @@ definePageMeta({ compactNav: true, key: route => route.fullPath })
 
 const id = useRoute().params.id as string
 const getStream = useStream()
-const { data: stream } = await useAsyncData(`stream-${id}`, () => getStream(id))
+const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => getStream(id))
 
-// Real streams are not among the sample ones, and their chat is only for signed-in users.
-if (!stream.value && !useUserStore().isLoggedIn) await navigateTo('/login')
+// The chat of real streams is only for signed-in users.
+const sample = stream.value?.viewers !== undefined
+if (!sample && !useUserStore().isLoggedIn) await navigateTo('/login')
 
 useHead({ title: stream.value?.title ?? 'Transmisja' })
 if (stream.value?.description) useSeoMeta({ description: stream.value.description })
 
 const { messages, status, permissions, blockedUntil, join, send, remove, moderation }
-  = stream.value ? useMockChat(stream.value) : useChat(id)
+  = sample ? useMockChat(stream.value as StreamSummary) : useChat(id, refresh)
+
+// Nothing tells the page that a stream has started, only that it has ended.
+useIntervalFn(() => { if (stream.value?.status === 'ready') refresh() }, 5000)
+watch(() => stream.value?.status, (status) => { if (status === 'live') join() })
 
 const notices = {
   connecting: 'Sprawdzamy transmisję…',
-  joined: 'Transmisja trwa. Podglądu wideo jeszcze tu nie ma, ale czat już działa.',
+  joined: 'Nie udało się pobrać transmisji. Odśwież stronę.',
   not_live: 'Transmisja jeszcze nie ruszyła albo już się skończyła.',
   not_found: 'Nie ma takiej transmisji. Sprawdź, czy adres jest pełny.',
   failed: 'Nie udało się połączyć z transmisją.'

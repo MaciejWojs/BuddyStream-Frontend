@@ -1,7 +1,17 @@
 <template>
-  <!-- MOCK: a still picture with working controls. The backend has no playback address yet. -->
+  <!-- MOCK: recordings and sample streams are a still picture with working controls. -->
   <div ref="player" class="player" :class="{ paused }">
-    <AssetImage v-if="item.thumbnail_key" :asset-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" />
+    <video
+      v-if="playbackUrl"
+      ref="video"
+      playsinline
+      @play="paused = false"
+      @pause="paused = true"
+      @volumechange="muted = video!.muted"
+    />
+    <AssetImage v-else-if="item.thumbnail_key" :asset-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" />
+
+    <p v-if="!supported" class="unsupported" role="alert">Ta przeglądarka nie odtworzy transmisji.</p>
 
     <div class="controls">
       <input
@@ -18,16 +28,16 @@
         <IconButton
           :icon="paused ? 'lucide:play' : 'lucide:pause'"
           :label="paused ? 'Odtwórz' : 'Wstrzymaj'"
-          @click="paused = !paused"
+          @click="togglePlay"
         />
         <IconButton
           :icon="muted ? 'lucide:volume-x' : 'lucide:volume-2'"
           :label="muted ? 'Włącz dźwięk' : 'Wycisz'"
-          @click="muted = !muted"
+          @click="toggleSound"
         />
         <span v-if="duration" class="time">{{ formatDuration(time) }} / {{ formatDuration(duration) }}</span>
         <StatusBadge v-else live />
-        <select v-model="quality" aria-label="Jakość obrazu">
+        <select v-if="!playbackUrl" v-model="quality" aria-label="Jakość obrazu">
           <option v-for="option in ['1080p', '720p', '480p']" :key="option">{{ option }}</option>
         </select>
         <IconButton icon="lucide:maximize" label="Pełny ekran" @click="toggle" />
@@ -37,15 +47,31 @@
 </template>
 
 <script setup lang="ts">
-const { item } = defineProps<{ item: StreamSummary | Recording }>()
+const { item } = defineProps<{ item: StreamDetails | Recording }>()
 
 /** Second of the recording. */
 const time = defineModel<number>('time', { default: 0 })
 
 const duration = computed(() => ('duration' in item ? item.duration : 0))
-const paused = ref(false)
+const playbackUrl = computed(() => ('playbackUrl' in item ? item.playbackUrl : null))
+const paused = ref(!!playbackUrl.value)
 const muted = ref(false)
 const quality = ref('1080p')
+
+const video = useTemplateRef('video')
+const { player, play, supported } = useLivePlayer(video, () => playbackUrl.value)
+
+// The events of the video then change the buttons.
+function togglePlay() {
+  if (!playbackUrl.value) paused.value = !paused.value
+  else if (paused.value) play()
+  else player.value?.pause()
+}
+
+function toggleSound() {
+  if (playbackUrl.value) player.value?.setMuted(!muted.value)
+  else muted.value = !muted.value
+}
 
 const { toggle } = useFullscreen(useTemplateRef('player'))
 
@@ -75,6 +101,19 @@ useIntervalFn(() => {
   object-fit: contain;
 }
 
+.player > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.unsupported {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
 .controls {
   position: absolute;
   inset: auto 0 0;
@@ -96,6 +135,11 @@ useIntervalFn(() => {
   outline-color: #fff;
 }
 
+.time,
+.badge {
+  margin-right: auto;
+}
+
 .time {
   margin-left: 0.5rem;
   font-size: 0.875rem;
@@ -105,7 +149,6 @@ useIntervalFn(() => {
 
 select {
   height: 2.75rem;
-  margin-left: auto;
   padding: 0 0.5rem;
   border: 0;
   border-radius: var(--radius);
