@@ -1,0 +1,119 @@
+name: Publish buddy-stream-frontend Docker image to GHCR
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  IMAGE_NAME: buddy-stream-frontend
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    outputs:
+      iac_token_present: ${{ steps.iac_token.outputs.present }}
+      image_url: ${{ steps.set_var.outputs.image_url }}
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - id: iac_token
+        env:
+          IAC_REPO_PAT: ${{ secrets.IAC_REPO_PAT }}
+        run: |
+          if [ -n "$IAC_REPO_PAT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            runnumber=${{ github.run_id }}
+
+      - name: Set image URL
+        id: set_var
+        run: |
+          TAG=${GITHUB_REF_NAME#v}
+          echo "image_url=ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:$TAG" | tr [:upper:] [:lower:] >> $GITHUB_OUTPUT
+
+  make-pr:
+    if: ${{ needs.push.result == 'success' && needs.push.outputs.iac_token_present == 'true' }}
+    runs-on: ubuntu-latest
+    needs: push
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: MaciejWojs/BuddyStream-IAC
+          ref: main
+          token: ${{ secrets.IAC_REPO_PAT }}
+
+      - name: Create branch
+        run: |
+          BRANCH="image-bump-frontend-${GITHUB_RUN_ID}"
+          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
+          git switch -c "$BRANCH"
+
+      - name: Set up Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - uses: jdx/mise-action@v5
+
+      - name: Update image version in manifests
+        shell: bash
+        env:
+          VERSION: ${{ needs.push.outputs.image_url }}
+        run: |
+          export TAG="${VERSION##*:}"
+          yq eval-all -i '(. | select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "frontend") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/frontend/frontend.yaml
+
+      - name: Commit and push changes
+        env:
+          IMAGE_URL: ${{ needs.push.outputs.image_url }}
+        run: |
+          git add .
+          git commit -m "chore: Update frontend image to $IMAGE_URL"
+          git push origin "$BRANCH"
+
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.IAC_REPO_PAT }}
+          IMAGE_URL: ${{ needs.push.outputs.image_url }}
+        run: |
+          gh pr create \
+            --repo MaciejWojs/BuddyStream-IAC \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: bump frontend image to $IMAGE_URL" \
+            --body "Automated frontend image bump from $GITHUB_REPOSITORY run $GITHUB_RUN_ID"
