@@ -11,25 +11,21 @@
       <ChatSettings v-model="settings" />
     </div>
 
-    <div class="scroll">
-      <ol v-if="status === 'joined' && messages.length" role="log" aria-label="Wiadomości">
-        <ChatMessageItem
-          v-for="message in messages"
-          :key="message.id"
-          :message
-          v-bind="getAuthor(message)"
-          :removable="!closedNote && !!remove && (permissions?.canDelete || message.authorId === user?.id)"
-          :blockable="!closedNote && permissions?.canBlock && message.authorId !== user?.id"
-          @remove="removeMessage(message.id)"
-          @block="askToBlock(message.authorId)"
-        />
-      </ol>
-      <div v-else class="notice" role="status">
-        <p>{{ notices[status] }}</p>
-        <BaseButton v-if="status === 'not_live' || status === 'failed'" variant="secondary" @click="emit('retry')">
-          Sprawdź ponownie
-        </BaseButton>
-      </div>
+    <ChatMessageList v-if="status === 'joined' && messages.length" v-slot="{ message }" :messages>
+      <ChatMessageItem
+        :message
+        v-bind="getAuthor(message)"
+        :removable="!closedNote && !!remove && (permissions?.canDelete || message.authorId === user?.id)"
+        :blockable="!closedNote && permissions?.canBlock && message.authorId !== user?.id"
+        @remove="removeMessage(message.id)"
+        @block="askToBlock(message.authorId)"
+      />
+    </ChatMessageList>
+    <div v-else class="notice" role="status">
+      <p>{{ notices[status] }}</p>
+      <BaseButton v-if="status === 'not_live' || status === 'failed'" variant="secondary" @click="emit('retry')">
+        Sprawdź ponownie
+      </BaseButton>
     </div>
 
     <div role="status">
@@ -144,27 +140,12 @@ h2 {
   margin-right: auto;
 }
 
-.large ol :deep(.body) {
+.large :deep(ol .body) {
   font-size: 1.125rem;
 }
 
-.timeless ol :deep(time) {
+.timeless :deep(ol time) {
   display: none;
-}
-
-/* Reversed, so that the browser keeps it scrolled to the newest message. */
-.scroll {
-  display: flex;
-  flex: 1;
-  flex-direction: column-reverse;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-ol {
-  margin: 0;
-  padding: 0.5rem;
-  list-style: none;
 }
 
 .notice {
