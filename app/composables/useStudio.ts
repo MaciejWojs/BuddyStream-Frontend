@@ -38,7 +38,7 @@ export function useStudio() {
       } catch (error) {
         ingestFailure.value = describeApiError(
           error,
-          { 'channel.video.not_configured': 'Ten kanał powstał, zanim dodaliśmy wideo, więc nie ma klucza.' },
+          { 'channel.video.not_configured': 'Ten kanał nie ma jeszcze wideo, więc nie ma też klucza.' },
           'Nie udało się pobrać klucza. Odśwież stronę.'
         )
       }
