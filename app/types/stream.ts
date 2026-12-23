@@ -3,7 +3,7 @@ export interface Stream {
   channelId: string
   title: string
   description: string
-  status: 'ready' | 'live' | 'ended' | 'failed'
+  status: 'ready' | 'live' | 'ended'
   createdAt: string
 }
 
