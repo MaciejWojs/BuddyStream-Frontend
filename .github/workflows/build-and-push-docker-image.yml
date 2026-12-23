@@ -9,8 +9,11 @@ env:
   IMAGE_NAME: buddy-stream-frontend
 
 jobs:
+  verify:
+    uses: ./.github/workflows/check.yaml
   push:
     runs-on: ubuntu-latest
+    needs: verify
     outputs:
       iac_token_present: ${{ steps.iac_token.outputs.present }}
       image_url: ${{ steps.set_var.outputs.image_url }}
