@@ -2,6 +2,8 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { createUser } from './createUser'
+
 const { refresh, socket, handlers } = vi.hoisted(() => {
   const handlers = new Map<string, (data?: unknown) => unknown>()
   const socket = {
@@ -22,15 +24,6 @@ const receive = async (event: string, data?: unknown) => {
   await flushPromises()
 }
 
-const viewer: User = {
-  id: 'viewer',
-  username: 'widz',
-  email: 'widz@example.com',
-  avatar_key: null,
-  avatar_placeholder: null,
-  createdAt: '2026-12-01T12:00:00.000Z',
-  updatedAt: '2026-12-01T12:00:00.000Z'
-}
 const message: ChatMessage = {
   id: 'message',
   authorId: 'author',
@@ -56,7 +49,7 @@ async function openChat(answer: object = {}) {
 }
 
 beforeEach(() => {
-  useUserStore().user = viewer
+  useUserStore().user = createUser()
 })
 afterEach(() => {
   wrapper.unmount()
