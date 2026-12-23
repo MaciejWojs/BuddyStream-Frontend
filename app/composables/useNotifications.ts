@@ -1,4 +1,3 @@
-import type { FetchError } from 'ofetch'
 import { lateNotification, notifications } from '~/mocks/data'
 
 const RETRY_MS = 10_000
@@ -56,7 +55,7 @@ export function useNotifications() {
     try {
       await refresh()
     } catch (error) {
-      const { status = 0 } = error as FetchError
+      const { status = 0 } = readApiError(error)
       if (status < 400 || status >= 500) retryLater()
       return
     }

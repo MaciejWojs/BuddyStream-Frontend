@@ -8,8 +8,6 @@
 </template>
 
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
-
 /** A button that asks for an image and passes it to `upload`. */
 const { upload } = defineProps<{ upload: (image: File) => Promise<unknown> }>()
 
@@ -26,10 +24,11 @@ onChange(async files => {
   try {
     await upload(image)
   } catch (error) {
-    failure.value =
-      (error as FetchError).status === 422
-        ? 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG lub WebP.'
-        : 'Nie udało się wgrać zdjęcia. Spróbuj ponownie za chwilę.'
+    failure.value = describeApiError(
+      error,
+      { 422: 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG lub WebP.' },
+      'Nie udało się wgrać zdjęcia. Spróbuj ponownie za chwilę.'
+    )
   } finally {
     pending.value = false
   }

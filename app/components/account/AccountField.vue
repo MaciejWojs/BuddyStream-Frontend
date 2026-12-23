@@ -10,7 +10,6 @@
 </template>
 
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 
 defineOptions({ inheritAttrs: false })
@@ -42,7 +41,7 @@ const submit = handleSubmit(async body => {
     resetForm({ values: { [name]: user.value[name] } })
     message.value = 'Zapisano.'
   } catch (error) {
-    if ((error as FetchError).status === 409) return setErrors({ [name]: taken })
+    if (readApiError(error).status === 409) return setErrors({ [name]: taken })
     failed.value = true
     message.value = 'Nie udało się zapisać. Spróbuj ponownie za chwilę.'
   }

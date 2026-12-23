@@ -22,7 +22,6 @@
 </template>
 
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
@@ -43,9 +42,8 @@ const submit = handleSubmit(async body => {
     await navigateTo('/', { replace: true })
   } catch (error) {
     // 422 means a value that no account can have, such as a password that is too short.
-    failure.value = [401, 422].includes((error as FetchError).status!)
-      ? 'Nieprawidłowy e-mail lub hasło.'
-      : 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'
+    const wrong = 'Nieprawidłowy e-mail lub hasło.'
+    failure.value = describeApiError(error, { 401: wrong, 422: wrong })
   }
 })
 </script>
