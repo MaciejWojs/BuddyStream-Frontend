@@ -5,11 +5,14 @@
       <div v-if="item" class="details">
         <div class="row">
           <h1>{{ item.title }}</h1>
-          <ViewerCount v-if="'viewers' in item && item.status === 'live'" :count="item.viewers" />
+          <ViewerCount
+            v-if="'viewers' in item && item.viewers !== undefined && item.status === 'live'"
+            :count="item.viewers"
+          />
         </div>
         <div class="row">
           <UserLink :owner="item.owner" :size="3.5">
-            <p class="followers">{{ formatFollowers(item.followers) }}</p>
+            <p v-if="item.followers !== undefined" class="followers">{{ formatFollowers(item.followers) }}</p>
           </UserLink>
           <div class="actions">
             <slot name="actions" />
@@ -28,7 +31,7 @@
 
 <script setup lang="ts">
 /** A video with its description, next to the chat. Fills the area beside the navigation. */
-defineProps<{ item?: StreamSummary | Recording | null }>()
+defineProps<{ item?: StreamDetails | Recording | null }>()
 </script>
 
 <style scoped>

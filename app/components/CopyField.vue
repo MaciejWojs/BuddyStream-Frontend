@@ -2,7 +2,7 @@
   <div>
     <label :for="id">{{ label }}</label>
     <div class="control">
-      <input :id :value :type="secret ? 'password' : 'text'" readonly autocomplete="off">
+      <input :id :value :type="secret ? 'password' : 'text'" readonly autocomplete="off" />
       <IconButton
         :icon="copied ? 'lucide:check' : 'lucide:copy'"
         :label="copied ? 'Skopiowano' : `Kopiuj: ${label}`"
@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 /** A value to paste into another program. */
-const { value, secret = false } = defineProps<{ label: string, value: string, secret?: boolean }>()
+const { value, secret = false } = defineProps<{ label: string; value: string; secret?: boolean }>()
 
 const id = useId()
 const { copy, copied } = useClipboard({ source: () => value, legacy: true })

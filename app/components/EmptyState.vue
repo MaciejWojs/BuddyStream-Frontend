@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ icon: string, title: string, text: string }>()
+defineProps<{ icon: string; title: string; text: string }>()
 </script>
 
 <style scoped>

@@ -11,7 +11,9 @@
         <h1>{{ channel.owner.username }}</h1>
         <p>{{ formatFollowers(channel.followers) }}, {{ formatRecordings(channel.recordings.length) }}</p>
       </div>
-      <AppButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">Ustawienia konta</AppButton>
+      <AppButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">
+        Ustawienia konta
+      </AppButton>
       <FollowButton v-else :owner="channel.owner" />
     </header>
 

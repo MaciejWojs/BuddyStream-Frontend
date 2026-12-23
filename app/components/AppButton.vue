@@ -10,7 +10,11 @@
 </template>
 
 <script setup lang="ts">
-const { type = 'button', variant = 'primary', pending = false } = defineProps<{
+const {
+  type = 'button',
+  variant = 'primary',
+  pending = false
+} = defineProps<{
   type?: 'button' | 'submit'
   variant?: 'primary' | 'secondary' | 'outline' | 'danger'
   /** Name of an icon, such as `lucide:radio`. */

@@ -1,0 +1,9 @@
+# Without --no-script Bun would run the `lint` script instead.
+bun lint --no-script --staged --fix --fix-suggestions
+bun fmt --staged
+bun eslint --max-warnings=0
+bun typecheck
+
+if ! bun audit; then
+    echo "Audit failed, review the audit manually"
+fi

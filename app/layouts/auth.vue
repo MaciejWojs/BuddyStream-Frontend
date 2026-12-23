@@ -1,6 +1,6 @@
 <template>
   <div class="auth">
-    <img src="~/assets/images/campfire.svg" alt="" width="1280" height="720" fetchpriority="high">
+    <img src="~/assets/images/campfire.svg" alt="" width="1280" height="720" fetchpriority="high" />
     <main>
       <div class="content">
         <AppLogo />

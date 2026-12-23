@@ -9,7 +9,7 @@
 <script setup lang="ts">
 /** Other attributes, such as `loading`, go to the image. */
 defineOptions({ inheritAttrs: false })
-defineProps<{ thumbnailKey?: string | null, placeholder?: string | null }>()
+defineProps<{ thumbnailKey?: string | null; placeholder?: string | null }>()
 </script>
 
 <style scoped>

@@ -1,6 +1,10 @@
 <template>
   <section class="featured">
-    <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" fetchpriority="high">
+    <StreamThumbnail
+      :thumbnail-key="stream.thumbnail_key"
+      :placeholder="stream.thumbnail_placeholder"
+      fetchpriority="high"
+    >
       <StatusBadge live />
     </StreamThumbnail>
     <div class="details">

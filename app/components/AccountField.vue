@@ -34,7 +34,7 @@ const { handleSubmit, isSubmitting, setErrors, resetForm } = useForm<Record<stri
 const message = ref('')
 const failed = ref(false)
 
-const submit = handleSubmit(async (body) => {
+const submit = handleSubmit(async body => {
   message.value = ''
   failed.value = false
   try {

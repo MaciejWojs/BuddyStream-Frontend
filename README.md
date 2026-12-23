@@ -49,11 +49,18 @@ yet: streams, recordings, channels, search, following, moderators and reactions.
 composable names the endpoint it expects; to connect it, replace the body of the composable.
 Notifications come from `GET /events`. The backend does not store them, so they are gone after a reload.
 
-## Type checking
+## Checks
 
 ```bash
+bun run format:check
+bun run lint
 bun run typecheck
 ```
+
+`lint` runs `bun lint` for the scripts and ESLint for the templates, which Bun cannot read. `typecheck` also finds
+unknown components and unused variables. `bun run format` and `bun run lint:fix` rewrite files.
+
+Husky runs all of them before a commit and checks that its message is a conventional one.
 
 ## Production
 

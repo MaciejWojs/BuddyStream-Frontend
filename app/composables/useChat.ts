@@ -39,6 +39,7 @@ interface ServerEvents {
   'chat.message.restored': (message: ChatMessage) => void
   'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
   'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
+  'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }
 
 export interface ChatPermissions {
@@ -55,16 +56,16 @@ interface ChatJoined extends ChatPermissions {
 // Always send these with an ack: it is the only answer to a payload that the backend rejects.
 interface ClientEvents {
   'chat:join': (data: { streamId: string }, ack: Ack<ChatJoined>) => void
-  'chat:send': (data: { streamId: string, body: string }, ack: Ack<{ id: string }>) => void
-  'chat:delete': (data: { streamId: string, messageId: string }, ack: Ack<{ id: string }>) => void
-  'chat:restore': (data: { streamId: string, messageId: string }, ack: Ack<ChatMessage>) => void
-  'chat:block': (data: { streamId: string, userId: string, seconds: number }, ack: Ack<{ expiresAt: string }>) => void
-  'chat:unblock': (data: { streamId: string, userId: string }, ack: Ack<{ userId: string }>) => void
-  'chat:moderation': (data: { streamId: string }, ack: Ack<{ messages: RemovedMessage[], blocks: ChatBlock[] }>) => void
+  'chat:send': (data: { streamId: string; body: string }, ack: Ack<{ id: string }>) => void
+  'chat:delete': (data: { streamId: string; messageId: string }, ack: Ack<{ id: string }>) => void
+  'chat:restore': (data: { streamId: string; messageId: string }, ack: Ack<ChatMessage>) => void
+  'chat:block': (data: { streamId: string; userId: string; seconds: number }, ack: Ack<{ expiresAt: string }>) => void
+  'chat:unblock': (data: { streamId: string; userId: string }, ack: Ack<{ userId: string }>) => void
+  'chat:moderation': (data: { streamId: string }, ack: Ack<{ messages: RemovedMessage[]; blocks: ChatBlock[] }>) => void
 }
 
 /** The chat of one stream, connected for as long as the component is mounted. */
-export function useChat(streamId: string) {
+export function useChat(streamId: string, onEnded?: () => void) {
   const { user } = storeToRefs(useUserStore())
   const refresh = useRefresh()
 
@@ -85,9 +86,12 @@ export function useChat(streamId: string) {
     try {
       const result = await socket.timeout(5000).emitWithAck('chat:join', { streamId })
       if ('code' in result) {
-        status.value = result.code === 'chat.stream.not_live' ? 'not_live'
-          : result.code === 'chat.stream.not_found' || result.code === 'chat.payload.invalid' ? 'not_found'
-            : 'failed'
+        status.value =
+          result.code === 'chat.stream.not_live'
+            ? 'not_live'
+            : result.code === 'chat.stream.not_found' || result.code === 'chat.payload.invalid'
+              ? 'not_found'
+              : 'failed'
       } else {
         messages.value = result.messages
         permissions.value = result
@@ -104,7 +108,11 @@ export function useChat(streamId: string) {
     if ('code' in result) throw result
     // The backend sends the message only to the others.
     addChatMessage(messages.value, {
-      id: result.id, authorId: user.value!.id, streamId, body, createdAt: new Date().toISOString()
+      id: result.id,
+      authorId: user.value!.id,
+      streamId,
+      body,
+      createdAt: new Date().toISOString()
     })
   }
 
@@ -115,7 +123,9 @@ export function useChat(streamId: string) {
   }
 
   const { start: unblockLater, stop: keepBlocked } = useTimeoutFn(
-    () => { blockedUntil.value = null },
+    () => {
+      blockedUntil.value = null
+    },
     () => Math.max(0, Date.parse(blockedUntil.value!) - Date.now()),
     { immediate: false }
   )
@@ -163,11 +173,16 @@ export function useChat(streamId: string) {
   socket.on('chat.message.deleted', ({ id }) => drop(id))
   socket.on('chat.message.restored', message => insertChatMessage(messages.value, message))
   // The whole room hears about every block.
-  socket.on('chat.block.placed', ({ userId, expiresAt }) => { if (userId === user.value?.id) setBlockedUntil(expiresAt) })
-  socket.on('chat.block.lifted', ({ userId }) => { if (userId === user.value?.id) setBlockedUntil(null) })
+  socket.on('chat.block.placed', ({ userId, expiresAt }) => {
+    if (userId === user.value?.id) setBlockedUntil(expiresAt)
+  })
+  socket.on('chat.block.lifted', ({ userId }) => {
+    if (userId === user.value?.id) setBlockedUntil(null)
+  })
+  socket.on('stream.ended', () => onEnded?.())
 
   // The backend disconnects the socket when the access token expires, and then refuses the old token.
-  socket.on('disconnect', (reason) => {
+  socket.on('disconnect', reason => {
     if (reason === 'io client disconnect') return
     status.value = 'connecting'
     if (reason === 'io server disconnect') socket.connect()

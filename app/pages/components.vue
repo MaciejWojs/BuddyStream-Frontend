@@ -33,11 +33,16 @@
       <h2>Karty transmisji</h2>
       <div class="cards">
         <StreamCard :item="streams[1]!" />
-        <StreamCard :item="{ ...streams[0]!, owner: plainUser, title: 'Untitled Stream', thumbnail_key: null, viewers: 1 }" />
+        <StreamCard
+          :item="{ ...streams[0]!, owner: plainUser, title: 'Untitled Stream', thumbnail_key: null, viewers: 1 }"
+        />
         <StreamCard :item="recordings[0]!" />
         <StreamCard :item="{ ...recordings[1]!, owner: plainUser, title: longTitle, thumbnail_key: null }" />
       </div>
-      <p>Pozostałe stany: <NuxtLink to="/streams/koniec">transmisja po zakończeniu</NuxtLink>, <NuxtLink to="/studio/live">studio na żywo</NuxtLink>.</p>
+      <p>
+        Pozostałe stany: <NuxtLink to="/streams/koniec">transmisja po zakończeniu</NuxtLink>,
+        <NuxtLink to="/studio/live">studio na żywo</NuxtLink>.
+      </p>
     </section>
 
     <AppPanel title="Obserwowane kanały">
@@ -52,7 +57,12 @@
         <ChatMessageItem author="kasia_w" :message="{ body: 'jest, wycisz i odcisz', createdAt }" />
         <ChatMessageItem author="bartek99" :message="{ body: 'a'.repeat(60), createdAt, updatedAt: createdAt }" />
         <ChatMessageItem author="maciek" :message="{ body: 'moja wiadomość', createdAt }" removable />
-        <ChatMessageItem author="zosia_noca" :message="{ body: 'cudza, gdy moderujesz', createdAt }" removable blockable />
+        <ChatMessageItem
+          author="zosia_noca"
+          :message="{ body: 'cudza, gdy moderujesz', createdAt }"
+          removable
+          blockable
+        />
       </ul>
     </AppPanel>
 
@@ -67,8 +77,14 @@ import { recordings, streams } from '~/mocks/data'
 
 useHead({ title: 'Komponenty' })
 
-const plainUser = { id: 'plain', username: 'nazwa_uzytkownika_ktora_jest_naprawde_dluga', avatar_key: null, avatar_placeholder: null }
-const longTitle = 'testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac'
+const plainUser = {
+  id: 'plain',
+  username: 'nazwa_uzytkownika_ktora_jest_naprawde_dluga',
+  avatar_key: null,
+  avatar_placeholder: null
+}
+const longTitle =
+  'testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac'
 
 const createdAt = '2026-12-18T19:14:00.000Z'
 </script>

@@ -38,7 +38,13 @@ import { useField } from 'vee-validate'
 
 defineOptions({ inheritAttrs: false })
 
-const { name, label, hint, multiline = false, limit } = defineProps<{
+const {
+  name,
+  label,
+  hint,
+  multiline = false,
+  limit
+} = defineProps<{
   name: string
   label: string
   hint?: string
@@ -48,16 +54,16 @@ const { name, label, hint, multiline = false, limit } = defineProps<{
 }>()
 
 // Typing only updates an error that is already shown. A new one waits until the user leaves the field.
-const { value, errorMessage, meta, handleChange, validate } = useField<string>(
-  () => name, undefined, { validateOnValueUpdate: false }
-)
+const { value, errorMessage, meta, handleChange, validate } = useField<string>(() => name, undefined, {
+  validateOnValueUpdate: false
+})
 
 function onBlur() {
   if (meta.dirty && !errorMessage.value) validate()
 }
 
-const describedBy = computed(() =>
-  [hint && `${name}-hint`, errorMessage.value && `${name}-error`].filter(Boolean).join(' ') || undefined
+const describedBy = computed(
+  () => [hint && `${name}-hint`, errorMessage.value && `${name}-error`].filter(Boolean).join(' ') || undefined
 )
 
 // Hydration would clear what the browser has autofilled before Vue started.

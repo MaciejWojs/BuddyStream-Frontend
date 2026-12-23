@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 /** A button with only an icon. `label` is what it does. */
-defineProps<{ icon: string, label: string }>()
+defineProps<{ icon: string; label: string }>()
 </script>
 
 <style scoped>

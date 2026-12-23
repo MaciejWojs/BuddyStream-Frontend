@@ -7,8 +7,12 @@
       <h3>Zablokowani</h3>
       <ul v-if="blocks.length">
         <li v-for="{ userId, expiresAt } in blocks" :key="userId">
-          <p><strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}</p>
-          <AppButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">Odblokuj</AppButton>
+          <p>
+            <strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}
+          </p>
+          <AppButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">
+            Odblokuj
+          </AppButton>
         </li>
       </ul>
       <p v-else class="empty">Nikt nie jest teraz zablokowany.</p>
@@ -18,7 +22,9 @@
       <h3>Usunięte wiadomości</h3>
       <ul v-if="messages.length">
         <li v-for="{ id, body, authorId } in messages" :key="id">
-          <p><strong>{{ getName(authorId) }}</strong> {{ body }}</p>
+          <p>
+            <strong>{{ getName(authorId) }}</strong> {{ body }}
+          </p>
           <AppButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</AppButton>
         </li>
       </ul>
@@ -48,21 +54,24 @@ async function attempt(action: () => Promise<void>) {
   }
 }
 
-const load = () => attempt(async () => {
-  const result = await moderation.list()
-  messages.value = result.messages
-  blocks.value = result.blocks
-})
+const load = () =>
+  attempt(async () => {
+    const result = await moderation.list()
+    messages.value = result.messages
+    blocks.value = result.blocks
+  })
 
-const restore = (id: string) => attempt(async () => {
-  await moderation.restore(id)
-  messages.value = messages.value.filter(message => message.id !== id)
-})
+const restore = (id: string) =>
+  attempt(async () => {
+    await moderation.restore(id)
+    messages.value = messages.value.filter(message => message.id !== id)
+  })
 
-const unblock = (userId: string) => attempt(async () => {
-  await moderation.unblock(userId)
-  blocks.value = blocks.value.filter(block => block.userId !== userId)
-})
+const unblock = (userId: string) =>
+  attempt(async () => {
+    await moderation.unblock(userId)
+    blocks.value = blocks.value.filter(block => block.userId !== userId)
+  })
 
 function onToggle(event: ToggleEvent) {
   if (event.newState === 'open') load()

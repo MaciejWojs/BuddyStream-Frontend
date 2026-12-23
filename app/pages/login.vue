@@ -11,12 +11,7 @@
         spellcheck="false"
         enterkeyhint="next"
       />
-      <PasswordField
-        name="password"
-        label="Hasło"
-        autocomplete="current-password"
-        enterkeyhint="done"
-      />
+      <PasswordField name="password" label="Hasło" autocomplete="current-password" enterkeyhint="done" />
     </AuthForm>
 
     <p class="switch">
@@ -41,7 +36,7 @@ const { handleSubmit, isSubmitting } = useForm({
 })
 const failure = ref('')
 
-const submit = handleSubmit(async (body) => {
+const submit = handleSubmit(async body => {
   failure.value = ''
   try {
     await userStore.login(body)

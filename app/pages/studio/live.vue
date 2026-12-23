@@ -10,9 +10,18 @@
       <div class="overview">
         <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
         <dl>
-          <div class="live"><dt>widzów teraz</dt><dd>{{ formatNumber(stream.viewers) }}</dd></div>
-          <div><dt>wiadomości na czacie</dt><dd>{{ formatNumber(530 + messages.length) }}</dd></div>
-          <div><dt>nowych obserwujących</dt><dd>12</dd></div>
+          <div class="live">
+            <dt>widzów teraz</dt>
+            <dd>{{ formatNumber(stream.viewers) }}</dd>
+          </div>
+          <div>
+            <dt>wiadomości na czacie</dt>
+            <dd>{{ formatNumber(530 + messages.length) }}</dd>
+          </div>
+          <div>
+            <dt>nowych obserwujących</dt>
+            <dd>12</dd>
+          </div>
         </dl>
       </div>
 
