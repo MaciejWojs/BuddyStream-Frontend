@@ -8,11 +8,7 @@
         :permissions
         :get-name
       />
-      <BaseIconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
-      <div id="chat-settings" popover>
-        <label><input v-model="settings.times" type="checkbox" /> Pokazuj czas wiadomości</label>
-        <label><input v-model="settings.large" type="checkbox" /> Większy tekst</label>
-      </div>
+      <ChatSettings v-model="settings" />
     </div>
 
     <div class="scroll">
@@ -48,37 +44,13 @@
     <p v-else-if="blockedUntil" class="footer" role="status">
       Moderator zablokował ci pisanie do {{ formatBlockEnd(blockedUntil) }}. Czat możesz dalej czytać.
     </p>
-    <form v-else class="footer" novalidate @submit.prevent="submit">
-      <ChatReactions v-if="status === 'joined'" />
-      <div class="control">
-        <input
-          v-model="body"
-          name="body"
-          aria-label="Wiadomość"
-          placeholder="Napisz wiadomość"
-          autocomplete="off"
-          enterkeyhint="send"
-          :disabled="status !== 'joined'"
-          :aria-invalid="!!failure"
-          aria-describedby="chat-note"
-        />
-        <button type="submit" aria-label="Wyślij" title="Wyślij" :disabled="status !== 'joined' || isSubmitting">
-          <Icon name="lucide:send" size="1.25rem" aria-hidden="true" />
-        </button>
-      </div>
-      <p id="chat-note" class="note">
-        <span class="failure" role="alert">{{ failure }}</span>
-        <span>{{ body.length }} z {{ CHAT_MESSAGE_LIMIT }} znaków</span>
-      </p>
-    </form>
+    <ChatComposer v-else v-model:failure="failure" class="footer" :status :send="send!" />
 
     <ChatBlockDialog v-if="permissions?.canBlock" ref="blockDialog" :name="getName(blockTarget)" @confirm="block" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { useForm } from 'vee-validate'
-
 type Chat = ReturnType<typeof useChat>
 
 const {
@@ -128,40 +100,7 @@ function getName(userId: string) {
   return getAuthor(messages.find(({ authorId }) => authorId === userId) ?? { authorId: userId }).author
 }
 
-const { handleSubmit, defineField, errors, isSubmitting, resetForm } = useForm({
-  validationSchema: chatMessageSchema,
-  initialValues: { body: '' }
-})
-const [body] = defineField('body', { validateOnModelUpdate: false })
-const sendFailure = ref('')
-const failure = computed(() => errors.value.body || sendFailure.value)
-watch(body, () => {
-  sendFailure.value = ''
-})
-
-const submit = handleSubmit(async values => {
-  try {
-    await send!(values.body)
-    resetForm()
-  } catch (error) {
-    sendFailure.value = describeChatError(error)
-  }
-})
-
-// The last decision of a moderator can be undone for a moment here, and later from `ChatModeration`.
-const undo = shallowRef<{ text: string; action: () => Promise<void> }>()
-const { isPending: undoable, start: offerUndo, stop: withdrawUndo } = useTimeoutFn(() => {}, 8000, { immediate: false })
-
-async function attempt(action: () => Promise<typeof undo.value | void>) {
-  sendFailure.value = ''
-  withdrawUndo()
-  try {
-    undo.value = (await action()) ?? undefined
-    if (undo.value) offerUndo()
-  } catch (error) {
-    sendFailure.value = describeChatError(error)
-  }
-}
+const { failure, undo, undoable, attempt, revert } = useUndo()
 
 const removeMessage = (id: string) =>
   attempt(async () => {
@@ -183,8 +122,6 @@ const block = (seconds: number) =>
     const end = await moderation!.block(userId, seconds)
     return { text: `${getName(userId)}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(userId) }
   })
-
-const revert = () => attempt(() => undo.value!.action())
 </script>
 
 <style scoped>
@@ -205,30 +142,6 @@ const revert = () => attempt(() => undo.value!.action())
 
 h2 {
   margin-right: auto;
-}
-
-[popover] {
-  inset: 8.5rem 1rem auto auto;
-  padding: 1rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-[popover] label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.25rem;
-  cursor: pointer;
-}
-
-[popover] input {
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: 0;
-  accent-color: var(--color-brand);
 }
 
 .large ol :deep(.body) {
@@ -290,70 +203,10 @@ p.footer {
   font-size: 0.875rem;
 }
 
-.control {
-  position: relative;
-}
-
-.control input {
-  width: 100%;
-  height: 3rem;
-  padding: 0 3.25rem 0 1rem;
-  border: 1px solid var(--color-field-line);
-  border-radius: var(--radius);
-  background: var(--color-background);
-  color: inherit;
-  font: inherit;
-}
-
-.control input::placeholder {
-  color: var(--color-text-muted);
-  opacity: 1;
-}
-
-.control input[aria-invalid='true'] {
-  border-color: var(--color-error);
-}
-
-.control button {
-  position: absolute;
-  inset: 0.125rem 0.125rem 0.125rem auto;
-  display: grid;
-  width: 2.75rem;
-  place-items: center;
-  border: 0;
-  border-radius: 0.625rem;
-  background: none;
-  color: var(--color-brand-text);
-  cursor: pointer;
-}
-
-.control input:disabled,
-.control button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.note {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.375rem;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
-.failure {
-  color: var(--color-error-text);
-}
-
 @media (width < 60rem) {
   .chat {
     border-top: 1px solid var(--color-line);
     border-left: 0;
-  }
-
-  [popover] {
-    inset: auto 1rem 1rem auto;
   }
 }
 </style>
