@@ -1,69 +1,5 @@
 import { io, type Socket } from 'socket.io-client'
 
-export interface ChatMessage {
-  id: string
-  authorId: string
-  streamId: string
-  body: string
-  createdAt: string
-  updatedAt?: string
-  /** MOCK from here on: the backend sends none of these yet. */
-  author?: UserSummary
-  moderator?: boolean
-  /** In a recording, the second it was written in. */
-  at?: number
-}
-
-export interface RemovedMessage extends ChatMessage {
-  deletedAt: string
-  deletedBy: string
-}
-
-export interface ChatBlock {
-  userId: string
-  blockedBy: string
-  expiresAt: string
-}
-
-interface ChatError {
-  code: string
-  message: string
-}
-
-type Ack<Result> = (result: Result | ChatError) => void
-
-interface ServerEvents {
-  'chat.message.sent': (message: ChatMessage) => void
-  'chat.message.edited': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
-  'chat.message.deleted': (message: Pick<ChatMessage, 'id'>) => void
-  'chat.message.restored': (message: ChatMessage) => void
-  'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
-  'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
-  'stream.ended': (stream: { streamId: string; endedAt: string }) => void
-}
-
-export interface ChatPermissions {
-  canDelete: boolean
-  canRestore: boolean
-  canBlock: boolean
-}
-
-interface ChatJoined extends ChatPermissions {
-  messages: ChatMessage[]
-  blockedUntil: string | null
-}
-
-// Always send these with an ack: it is the only answer to a payload that the backend rejects.
-interface ClientEvents {
-  'chat:join': (data: { streamId: string }, ack: Ack<ChatJoined>) => void
-  'chat:send': (data: { streamId: string; body: string }, ack: Ack<{ id: string }>) => void
-  'chat:delete': (data: { streamId: string; messageId: string }, ack: Ack<{ id: string }>) => void
-  'chat:restore': (data: { streamId: string; messageId: string }, ack: Ack<ChatMessage>) => void
-  'chat:block': (data: { streamId: string; userId: string; seconds: number }, ack: Ack<{ expiresAt: string }>) => void
-  'chat:unblock': (data: { streamId: string; userId: string }, ack: Ack<{ userId: string }>) => void
-  'chat:moderation': (data: { streamId: string }, ack: Ack<{ messages: RemovedMessage[]; blocks: ChatBlock[] }>) => void
-}
-
 /** The chat of one stream, connected for as long as the component is mounted. */
 export function useChat(streamId: string, onEnded?: () => void) {
   const { user } = storeToRefs(useUserStore())
@@ -75,7 +11,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
   const blockedUntil = ref<string | null>(null)
   const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
 
-  const socket: Socket<ServerEvents, ClientEvents> = io(new URL(useRuntimeConfig().public.apiBase).origin, {
+  const socket: Socket<ChatServerEvents, ChatClientEvents> = io(new URL(useRuntimeConfig().public.apiBase).origin, {
     autoConnect: false,
     transports: ['websocket'],
     withCredentials: true

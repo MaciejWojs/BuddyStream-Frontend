@@ -1,13 +1,3 @@
-export interface User {
-  id: string
-  username: string
-  email: string
-  avatar_key: string | null
-  avatar_placeholder: string | null
-  createdAt: string
-  updatedAt: string | null
-}
-
 /** `GET /auth/me`. Renews an expired access token. */
 export function useMe() {
   const api = useApi()

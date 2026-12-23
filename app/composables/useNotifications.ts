@@ -1,21 +1,6 @@
 import type { FetchError } from 'ofetch'
 import { lateNotification, notifications } from '~/mocks/data'
 
-export interface UserNotification {
-  id: string
-  read: boolean
-  createdAt: string
-  stream: Pick<StreamSummary, 'id' | 'title' | 'owner'>
-}
-
-/** Data of the `stream_started` event. */
-interface StreamStarted {
-  streamId: string
-  title: string
-  startedAt: string
-  owner: UserSummary
-}
-
 const RETRY_MS = 10_000
 
 /**
