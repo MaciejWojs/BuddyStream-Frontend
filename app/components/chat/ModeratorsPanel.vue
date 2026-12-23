@@ -1,15 +1,15 @@
 <template>
-  <AppPanel :title>
+  <BasePanel :title>
     <slot />
     <ul v-if="items.length">
       <li v-for="user in items" :key="user.id">
         <UserLink :owner="user" :size="2.25" />
-        <IconButton icon="lucide:x" :label="`Usuń moderatora: ${user.username}`" @click="remove(user.id)" />
+        <BaseIconButton icon="lucide:x" :label="`Usuń moderatora: ${user.username}`" @click="remove(user.id)" />
       </li>
     </ul>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
-      <FormField
+      <BaseField
         name="moderator"
         label="Nazwa użytkownika"
         autocomplete="off"
@@ -17,10 +17,10 @@
         spellcheck="false"
         autofocus
       />
-      <AppButton type="submit" variant="secondary" :pending="isSubmitting">Dodaj</AppButton>
+      <BaseButton type="submit" variant="secondary" :pending="isSubmitting">Dodaj</BaseButton>
     </form>
-    <AppButton v-else variant="outline" icon="lucide:plus" @click="adding = true">Dodaj moderatora</AppButton>
-  </AppPanel>
+    <BaseButton v-else variant="outline" icon="lucide:plus" @click="adding = true">Dodaj moderatora</BaseButton>
+  </BasePanel>
 </template>
 
 <script setup lang="ts">

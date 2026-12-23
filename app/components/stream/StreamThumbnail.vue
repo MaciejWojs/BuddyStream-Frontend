@@ -1,6 +1,6 @@
 <template>
   <div class="thumbnail">
-    <AssetImage v-if="thumbnailKey" v-bind="$attrs" :asset-key="thumbnailKey" :placeholder />
+    <BaseAssetImage v-if="thumbnailKey" v-bind="$attrs" :asset-key="thumbnailKey" :placeholder />
     <Icon v-else name="lucide:radio" size="2.5rem" aria-hidden="true" />
     <div v-if="$slots.default" class="badge"><slot /></div>
   </div>

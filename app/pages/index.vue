@@ -9,14 +9,14 @@
       <p class="title">{{ featured.title }}</p>
       <p class="description">{{ featured.description }}</p>
     </FeaturedStream>
-    <EmptyState
+    <BaseEmptyState
       v-else
       icon="lucide:radio"
       title="Nikt teraz nie nadaje"
       text="Gdy ktoś zacznie, zobaczysz tu obraz i czat. Możesz też zacząć jako pierwszy."
     >
-      <AppButton to="/studio" icon="lucide:radio">Rozpocznij transmisję</AppButton>
-    </EmptyState>
+      <BaseButton to="/studio" icon="lucide:radio">Rozpocznij transmisję</BaseButton>
+    </BaseEmptyState>
 
     <StreamGrid v-if="others.length" title="Na żywo teraz" :items="others.slice(0, 8)" more="/streams" />
 

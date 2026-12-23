@@ -1,10 +1,10 @@
 <template>
   <!-- One value of the account, saved on its own. -->
   <form novalidate @submit.prevent="submit">
-    <FormField v-bind="$attrs" :name :label :hint />
-    <AppButton type="submit" variant="secondary" :pending="isSubmitting" :aria-label="`Zapisz: ${label}`">
+    <BaseField v-bind="$attrs" :name :label :hint />
+    <BaseButton type="submit" variant="secondary" :pending="isSubmitting" :aria-label="`Zapisz: ${label}`">
       Zapisz
-    </AppButton>
+    </BaseButton>
     <p class="status" :class="{ failed }" role="status">{{ message }}</p>
   </form>
 </template>

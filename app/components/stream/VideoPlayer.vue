@@ -9,7 +9,7 @@
       @pause="paused = true"
       @volumechange="muted = video!.muted"
     />
-    <AssetImage
+    <BaseAssetImage
       v-else-if="item.thumbnail_key"
       :asset-key="item.thumbnail_key"
       :placeholder="item.thumbnail_placeholder"
@@ -29,12 +29,12 @@
         :style="{ '--progress': `${(time / duration) * 100}%` }"
       />
       <div class="row">
-        <IconButton
+        <BaseIconButton
           :icon="paused ? 'lucide:play' : 'lucide:pause'"
           :label="paused ? 'Odtwórz' : 'Wstrzymaj'"
           @click="togglePlay"
         />
-        <IconButton
+        <BaseIconButton
           :icon="muted ? 'lucide:volume-x' : 'lucide:volume-2'"
           :label="muted ? 'Włącz dźwięk' : 'Wycisz'"
           @click="toggleSound"
@@ -44,7 +44,7 @@
         <select v-if="!playbackUrl" v-model="quality" aria-label="Jakość obrazu">
           <option v-for="option in ['1080p', '720p', '480p']" :key="option">{{ option }}</option>
         </select>
-        <IconButton icon="lucide:maximize" label="Pełny ekran" @click="toggle" />
+        <BaseIconButton icon="lucide:maximize" label="Pełny ekran" @click="toggle" />
       </div>
     </div>
   </div>

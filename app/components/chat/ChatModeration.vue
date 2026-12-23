@@ -1,5 +1,5 @@
 <template>
-  <IconButton icon="lucide:shield" label="Moderacja" popovertarget="chat-moderation" />
+  <BaseIconButton icon="lucide:shield" label="Moderacja" popovertarget="chat-moderation" />
   <section id="chat-moderation" popover aria-label="Moderacja" @toggle="onToggle">
     <p v-if="failure" role="alert" class="failure">{{ failure }}</p>
 
@@ -10,9 +10,9 @@
           <p>
             <strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}
           </p>
-          <AppButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">
+          <BaseButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">
             Odblokuj
-          </AppButton>
+          </BaseButton>
         </li>
       </ul>
       <p v-else class="empty">Nikt nie jest teraz zablokowany.</p>
@@ -25,7 +25,7 @@
           <p>
             <strong>{{ getName(authorId) }}</strong> {{ body }}
           </p>
-          <AppButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</AppButton>
+          <BaseButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</BaseButton>
         </li>
       </ul>
       <p v-else class="empty">Nie ma czego przywracać. Wiadomości usuniętych przez autorów tu nie widać.</p>

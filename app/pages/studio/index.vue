@@ -6,27 +6,27 @@
     </div>
 
     <div class="columns">
-      <AppPanel title="Co zobaczą widzowie">
+      <BasePanel title="Co zobaczą widzowie">
         <template v-if="draft.stream">
           <h3>{{ draft.stream.title }}</h3>
           <p class="description">{{ draft.stream.description }}</p>
           <div class="picker">
-            <ImagePicker :upload="uploadThumbnail">
+            <BaseImagePicker :upload="uploadThumbnail">
               {{ draft.thumbnail ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
-            </ImagePicker>
-            <AppButton :to="`/streams/${draft.stream.id}`" variant="outline" icon="lucide:message-square">
+            </BaseImagePicker>
+            <BaseButton :to="`/streams/${draft.stream.id}`" variant="outline" icon="lucide:message-square">
               Otwórz stronę transmisji
-            </AppButton>
+            </BaseButton>
           </div>
         </template>
 
         <form v-else novalidate @submit.prevent="submit">
-          <FormField name="title" label="Tytuł" autocomplete="off" :limit="STREAM_TEXT_LIMIT" />
-          <FormField name="description" label="Opis" multiline :limit="STREAM_TEXT_LIMIT" />
+          <BaseField name="title" label="Tytuł" autocomplete="off" :limit="STREAM_TEXT_LIMIT" />
+          <BaseField name="description" label="Opis" multiline :limit="STREAM_TEXT_LIMIT" />
           <p class="failure" role="alert">{{ failure }}</p>
-          <AppButton type="submit" :pending="isSubmitting">Utwórz transmisję</AppButton>
+          <BaseButton type="submit" :pending="isSubmitting">Utwórz transmisję</BaseButton>
         </form>
-      </AppPanel>
+      </BasePanel>
 
       <div class="column">
         <StreamThumbnail
@@ -34,7 +34,7 @@
           :thumbnail-key="draft.thumbnail?.thumbnail_key"
           :placeholder="draft.thumbnail?.thumbnail_placeholder"
         />
-        <EmptyState
+        <BaseEmptyState
           v-if="draft.stream"
           icon="lucide:radio"
           :title="live ? 'Jesteś na antenie' : 'Czekamy na obraz z programu nadawczego'"
@@ -44,18 +44,18 @@
               : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
           "
         >
-          <AppButton v-if="live" :to="`/streams/${draft.stream.id}`" variant="secondary">Zobacz transmisję</AppButton>
-        </EmptyState>
-        <AppPanel title="Połącz program nadawczy">
+          <BaseButton v-if="live" :to="`/streams/${draft.stream.id}`" variant="secondary">Zobacz transmisję</BaseButton>
+        </BaseEmptyState>
+        <BasePanel title="Połącz program nadawczy">
           <div v-if="ingest" class="fields">
-            <CopyField label="Adres serwera" :value="ingest.server" />
-            <CopyField label="Klucz transmisji" :value="ingest.streamKey" secret />
+            <BaseCopyField label="Adres serwera" :value="ingest.server" />
+            <BaseCopyField label="Klucz transmisji" :value="ingest.streamKey" secret />
             <p class="description">Nie pokazuj klucza na wizji. Kto go zna, może nadawać na twoim kanale.</p>
           </div>
           <p v-else class="description">
             {{ ingestFailure || 'Adres i klucz pojawią się tu, gdy utworzysz transmisję.' }}
           </p>
-        </AppPanel>
+        </BasePanel>
       </div>
     </div>
   </div>

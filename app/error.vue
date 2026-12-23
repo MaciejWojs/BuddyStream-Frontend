@@ -1,12 +1,12 @@
 <template>
   <NuxtLayout>
-    <EmptyState
+    <BaseEmptyState
       icon="lucide:compass"
       :title="error.status === 404 ? notFound : 'Coś poszło nie tak'"
       :text="error.status === 404 ? 'Adres może być niepełny albo nieaktualny.' : 'Spróbuj ponownie za chwilę.'"
     >
-      <AppButton @click="clearError({ redirect: '/' })">Wróć na stronę główną</AppButton>
-    </EmptyState>
+      <BaseButton @click="clearError({ redirect: '/' })">Wróć na stronę główną</BaseButton>
+    </BaseEmptyState>
   </NuxtLayout>
 </template>
 

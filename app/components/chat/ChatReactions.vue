@@ -1,7 +1,7 @@
 <template>
   <!-- MOCK: nobody else sees them, the backend has no reactions yet. -->
   <div role="group" aria-label="Reakcje">
-    <IconButton
+    <BaseIconButton
       v-for="reaction in reactions"
       :key="reaction.icon"
       :icon="reaction.icon"
