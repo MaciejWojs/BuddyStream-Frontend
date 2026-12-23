@@ -29,12 +29,10 @@ export interface ChatPermissions {
   canBlock: boolean
 }
 
-interface ChatError {
+export interface ChatError {
   code: string
   message: string
 }
-
-type Ack<Result> = (result: Result | ChatError) => void
 
 interface ChatJoined extends ChatPermissions {
   messages: ChatMessage[]
@@ -51,13 +49,13 @@ export interface ChatServerEvents {
   'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }
 
-// Always send these with an ack: it is the only answer to a payload that the backend rejects.
-export interface ChatClientEvents {
-  'chat:join': (data: { streamId: string }, ack: Ack<ChatJoined>) => void
-  'chat:send': (data: { streamId: string; body: string }, ack: Ack<{ id: string }>) => void
-  'chat:delete': (data: { streamId: string; messageId: string }, ack: Ack<{ id: string }>) => void
-  'chat:restore': (data: { streamId: string; messageId: string }, ack: Ack<ChatMessage>) => void
-  'chat:block': (data: { streamId: string; userId: string; seconds: number }, ack: Ack<{ expiresAt: string }>) => void
-  'chat:unblock': (data: { streamId: string; userId: string }, ack: Ack<{ userId: string }>) => void
-  'chat:moderation': (data: { streamId: string }, ack: Ack<{ messages: RemovedMessage[]; blocks: ChatBlock[] }>) => void
+/** What each command takes, besides the stream, and what it answers. */
+export interface ChatCommands {
+  'chat:join': [data: object, result: ChatJoined]
+  'chat:send': [data: { body: string }, result: { id: string }]
+  'chat:delete': [data: { messageId: string }, result: { id: string }]
+  'chat:restore': [data: { messageId: string }, result: ChatMessage]
+  'chat:block': [data: { userId: string; seconds: number }, result: { expiresAt: string }]
+  'chat:unblock': [data: { userId: string }, result: { userId: string }]
+  'chat:moderation': [data: object, result: { messages: RemovedMessage[]; blocks: ChatBlock[] }]
 }
