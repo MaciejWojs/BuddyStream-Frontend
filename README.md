@@ -55,10 +55,13 @@ Notifications come from `GET /events`. The backend does not store them, so they 
 bun run format:check
 bun run lint
 bun run typecheck
+bun run test
 ```
 
 `lint` runs `bun lint` for the scripts and ESLint for the templates, which Bun cannot read. `typecheck` also finds
 unknown components and unused variables. `bun run format` and `bun run lint:fix` rewrite files.
+
+The tests in `tests/nuxt` run in Vitest with the Nuxt environment, so auto-imports work there as in the app.
 
 Husky runs all of them before a commit and checks that its message is a conventional one.
 
