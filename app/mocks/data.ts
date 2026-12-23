@@ -322,12 +322,10 @@ export const recordingMessages: ChatMessage[] = [
   said(szach, 3216, 'I od razu spadła')
 ]
 
-export const OWN_STREAM_ID = 'wlasna'
-
 /** What the signed-in user is broadcasting. */
 export const createOwnStream = (owner: UserSummary): StreamSummary => ({
   ...stream(
-    OWN_STREAM_ID,
+    SAMPLE_OWN_STREAM,
     owner,
     'Pierwszy lot przez pas asteroid',
     'kosmos_ty',

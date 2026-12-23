@@ -10,9 +10,12 @@ export interface ChannelIngest {
   streamKey: string
 }
 
-export interface ChannelDetails {
+export interface ChannelSummary {
   owner: UserSummary
   followers: number
+}
+
+export interface ChannelDetails extends ChannelSummary {
   stream: StreamSummary | null
   recordings: Recording[]
 }

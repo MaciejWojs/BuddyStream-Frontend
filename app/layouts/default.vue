@@ -41,7 +41,9 @@
 
 <script setup lang="ts">
 const { user } = storeToRefs(useUserStore())
-const { items: following } = storeToRefs(useFollowingStore())
+const followingStore = useFollowingStore()
+const { items: following } = storeToRefs(followingStore)
+if (user.value) await callOnce(`following-${user.value.id}`, followingStore.load)
 const { data: streams } = await useAsyncData('streams', useStreams())
 
 function getStream(owner: UserSummary) {

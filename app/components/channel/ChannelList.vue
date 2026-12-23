@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string; channels: Pick<ChannelDetails, 'owner' | 'followers'>[] }>()
+defineProps<{ title: string; channels: ChannelSummary[] }>()
 </script>
 
 <style scoped>
