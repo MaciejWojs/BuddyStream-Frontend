@@ -5,7 +5,10 @@
       <div v-if="item" class="details">
         <div class="row">
           <h1>{{ item.title }}</h1>
-          <ViewerCount v-if="'viewers' in item && item.viewers !== undefined && item.status === 'live'" :count="item.viewers" />
+          <ViewerCount
+            v-if="'viewers' in item && item.viewers !== undefined && item.status === 'live'"
+            :count="item.viewers"
+          />
         </div>
         <div class="row">
           <UserLink :owner="item.owner" :size="3.5">

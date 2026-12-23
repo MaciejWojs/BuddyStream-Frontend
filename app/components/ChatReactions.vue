@@ -28,10 +28,10 @@ const reactions = [
   { icon: 'lucide:smile', label: 'Uśmiech', color: 'var(--color-brand-text)', left: '7rem' }
 ]
 
-const flying = ref<(typeof reactions[number] & { id: number })[]>([])
+const flying = ref<((typeof reactions)[number] & { id: number })[]>([])
 let lastId = 0
 
-function send(reaction: typeof reactions[number]) {
+function send(reaction: (typeof reactions)[number]) {
   flying.value.push({ ...reaction, id: ++lastId })
   setTimeout(() => flying.value.shift(), 1200)
 }
@@ -63,7 +63,9 @@ div {
   }
 
   @keyframes fade {
-    to { opacity: 0; }
+    to {
+      opacity: 0;
+    }
   }
 }
 </style>

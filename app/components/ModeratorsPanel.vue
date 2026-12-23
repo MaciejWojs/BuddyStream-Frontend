@@ -9,7 +9,14 @@
     </ul>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
-      <FormField name="moderator" label="Nazwa użytkownika" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus />
+      <FormField
+        name="moderator"
+        label="Nazwa użytkownika"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        autofocus
+      />
       <AppButton type="submit" variant="secondary" :pending="isSubmitting">Dodaj</AppButton>
     </form>
     <AppButton v-else variant="outline" icon="lucide:plus" @click="adding = true">Dodaj moderatora</AppButton>
@@ -30,7 +37,7 @@ const { handleSubmit, isSubmitting, setErrors, resetForm } = useForm({
 })
 
 const submit = handleSubmit(async ({ moderator }) => {
-  if (!await add(moderator)) return setErrors({ moderator: 'Nie ma takiego użytkownika.' })
+  if (!(await add(moderator))) return setErrors({ moderator: 'Nie ma takiego użytkownika.' })
   resetForm()
   adding.value = false
 })

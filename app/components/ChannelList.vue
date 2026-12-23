@@ -3,7 +3,9 @@
     <h2>{{ title }}</h2>
     <ul>
       <li v-for="{ owner, followers } in channels" :key="owner.id">
-        <UserLink :owner><p>{{ formatFollowers(followers) }}</p></UserLink>
+        <UserLink :owner>
+          <p>{{ formatFollowers(followers) }}</p>
+        </UserLink>
         <FollowButton :owner />
       </li>
     </ul>
@@ -11,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string, channels: Pick<ChannelDetails, 'owner' | 'followers'>[] }>()
+defineProps<{ title: string; channels: Pick<ChannelDetails, 'owner' | 'followers'>[] }>()
 </script>
 
 <style scoped>

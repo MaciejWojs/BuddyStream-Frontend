@@ -29,6 +29,6 @@ export function describeChatError(error: unknown) {
 /** `21:10`, or `20 gru, 21:10` on another day. */
 export function formatBlockEnd(expiresAt: string) {
   const end = new Date(expiresAt)
-  const day = end.toDateString() === new Date().toDateString() ? {} : { day: 'numeric', month: 'short' } as const
+  const day = end.toDateString() === new Date().toDateString() ? {} : ({ day: 'numeric', month: 'short' } as const)
   return end.toLocaleString('pl', { ...day, hour: '2-digit', minute: '2-digit' })
 }

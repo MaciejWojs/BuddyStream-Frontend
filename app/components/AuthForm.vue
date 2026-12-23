@@ -8,7 +8,11 @@
 </template>
 
 <script setup lang="ts">
-const { action, pending, failure = '' } = defineProps<{
+const {
+  action,
+  pending,
+  failure = ''
+} = defineProps<{
   action: string
   pending: boolean
   failure?: string
@@ -16,9 +20,13 @@ const { action, pending, failure = '' } = defineProps<{
 const emit = defineEmits<{ submit: [] }>()
 
 const form = useTemplateRef('form')
-watch(() => pending, (isPending) => {
-  if (!isPending) form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-}, { flush: 'post' })
+watch(
+  () => pending,
+  isPending => {
+    if (!isPending) form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  },
+  { flush: 'post' }
+)
 </script>
 
 <style scoped>

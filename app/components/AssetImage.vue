@@ -7,11 +7,11 @@
     :style="{ backgroundImage: placeholder ? `url('${placeholder}')` : undefined }"
     alt=""
     decoding="async"
-  >
+  />
 </template>
 
 <script setup lang="ts">
-const { assetKey } = defineProps<{ assetKey: string, placeholder?: string | null, loading?: 'lazy' }>()
+const { assetKey } = defineProps<{ assetKey: string; placeholder?: string | null; loading?: 'lazy' }>()
 
 const { assetsBase } = useRuntimeConfig().public
 // Sample pictures come from `public`, and one that was just picked in mock mode from the browser.

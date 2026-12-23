@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ live?: boolean, label?: string }>()
+defineProps<{ live?: boolean; label?: string }>()
 </script>
 
 <style scoped>

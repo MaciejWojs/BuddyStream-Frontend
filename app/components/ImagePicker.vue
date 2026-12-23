@@ -17,7 +17,7 @@ const { open, onChange } = useFileDialog({ accept: 'image/*', multiple: false, r
 const pending = ref(false)
 const failure = ref('')
 
-onChange(async (files) => {
+onChange(async files => {
   const image = files?.[0]
   if (!image) return
 
@@ -26,9 +26,10 @@ onChange(async (files) => {
   try {
     await upload(image)
   } catch (error) {
-    failure.value = (error as FetchError).status === 422
-      ? 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG lub WebP.'
-      : 'Nie udało się wgrać zdjęcia. Spróbuj ponownie za chwilę.'
+    failure.value =
+      (error as FetchError).status === 422
+        ? 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG lub WebP.'
+        : 'Nie udało się wgrać zdjęcia. Spróbuj ponownie za chwilę.'
   } finally {
     pending.value = false
   }

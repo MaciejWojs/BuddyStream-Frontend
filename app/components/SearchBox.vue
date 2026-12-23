@@ -9,7 +9,7 @@
       aria-label="Szukaj"
       placeholder="Szukaj nadawców i transmisji"
       enterkeyhint="search"
-    >
+    />
   </form>
 </template>
 
@@ -18,7 +18,13 @@ const route = useRoute()
 const query = ref('')
 
 // Keeps the words on the page with the results and clears them after leaving it.
-watch(() => route.query.q, (q) => { query.value = String(q ?? '') }, { immediate: true })
+watch(
+  () => route.query.q,
+  q => {
+    query.value = String(q ?? '')
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>

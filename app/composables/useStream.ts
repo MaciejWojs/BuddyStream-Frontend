@@ -16,6 +16,6 @@ export function useStream() {
 
   return async (id: string): Promise<StreamDetails> => {
     if (id === OWN_STREAM_ID && user.value) return createOwnStream(user.value)
-    return streams.find(stream => stream.id === id) ?? await api<StreamDetails>(`/streams/${id}`)
+    return streams.find(stream => stream.id === id) ?? (await api<StreamDetails>(`/streams/${id}`))
   }
 }

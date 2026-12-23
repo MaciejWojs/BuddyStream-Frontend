@@ -4,7 +4,14 @@
     <div class="content">
       <p class="meta">
         <span class="author" :class="{ moderator: message.moderator }">{{ author }}</span>
-        <Icon v-if="message.moderator" name="lucide:shield-check" size="1rem" class="moderator" role="img" aria-label="Moderator" />
+        <Icon
+          v-if="message.moderator"
+          name="lucide:shield-check"
+          size="1rem"
+          class="moderator"
+          role="img"
+          aria-label="Moderator"
+        />
         <span v-if="message.at !== undefined">{{ formatDuration(message.at) }}</span>
         <time v-else :datetime="message.createdAt">{{ time }}</time>
         <span v-if="message.updatedAt">edytowano</span>
@@ -12,7 +19,13 @@
       <p class="body">{{ message.body }}</p>
     </div>
     <div v-if="removable || blockable" class="tools">
-      <button v-if="blockable" type="button" :aria-label="`Zablokuj: ${author}`" :title="`Zablokuj: ${author}`" @click="emit('block')">
+      <button
+        v-if="blockable"
+        type="button"
+        :aria-label="`Zablokuj: ${author}`"
+        :title="`Zablokuj: ${author}`"
+        @click="emit('block')"
+      >
         <Icon name="lucide:ban" size="1.125rem" aria-hidden="true" />
       </button>
       <button v-if="removable" type="button" aria-label="Usuń wiadomość" title="Usuń wiadomość" @click="emit('remove')">
@@ -31,7 +44,7 @@ const { message } = defineProps<{
   removable?: boolean
   blockable?: boolean
 }>()
-const emit = defineEmits<{ remove: [], block: [] }>()
+const emit = defineEmits<{ remove: []; block: [] }>()
 
 const time = computed(() =>
   new Date(message.createdAt).toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit' })

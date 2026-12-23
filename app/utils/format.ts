@@ -21,5 +21,5 @@ export function formatRecordings(count: number) {
 /** Seconds as `1:42:10`. */
 export function formatDuration(seconds: number) {
   const pad = (value: number) => String(Math.floor(value)).padStart(2, '0')
-  return `${Math.floor(seconds / 3600)}:${pad(seconds / 60 % 60)}:${pad(seconds % 60)}`
+  return `${Math.floor(seconds / 3600)}:${pad((seconds / 60) % 60)}:${pad(seconds % 60)}`
 }
