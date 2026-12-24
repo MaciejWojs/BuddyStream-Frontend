@@ -1,5 +1,5 @@
 <template>
-  <!-- MOCK: nobody else sees them, the backend has no reactions yet. -->
+  <!-- MOCK: nobody else sees them, the backend has only likes and dislikes. -->
   <div role="group" aria-label="Reakcje">
     <BaseIconButton
       v-for="reaction in reactions"

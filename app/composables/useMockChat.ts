@@ -8,6 +8,7 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
   const own = stream.id === SAMPLE_OWN_STREAM
   const permissions = ref<ChatPermissions>({ canDelete: own, canRestore: own, canBlock: own })
   const blockedUntil = ref<string | null>(null)
+  const reactions = ref<StreamReactions>({ likes: 214, dislikes: 6, own: null })
   const removed = ref<RemovedMessage[]>([])
   const blocks = ref<ChatBlock[]>([])
 
@@ -26,6 +27,15 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
     if (!message) return
     messages.value = messages.value.filter(({ id }) => id !== messageId)
     removed.value.unshift({ ...message, deletedAt: new Date().toISOString(), deletedBy: user.value!.id })
+  }
+
+  async function react(reaction: StreamReaction | null) {
+    const { likes, dislikes, own } = reactions.value
+    reactions.value = {
+      likes: likes - Number(own === 'like') + Number(reaction === 'like'),
+      dislikes: dislikes - Number(own === 'dislike') + Number(reaction === 'dislike'),
+      own: reaction
+    }
   }
 
   const moderation = {
@@ -70,5 +80,5 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
   if (stream.status !== 'live') pause()
   onMounted(join)
 
-  return { messages, status, permissions, blockedUntil, join, send, remove, moderation }
+  return { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation }
 }

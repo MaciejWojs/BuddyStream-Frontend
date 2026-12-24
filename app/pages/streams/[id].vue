@@ -22,6 +22,7 @@
     </template>
 
     <template #actions>
+      <StreamReactions v-if="stream?.status === 'live'" :reactions :react :disabled="status !== 'joined'" />
       <span v-if="stream?.status === 'live' && stream.startedAt">
         Na antenie: <BaseElapsedTime :since="stream.startedAt" />
       </span>
@@ -57,7 +58,7 @@ if (!sample && !useUserStore().isLoggedIn) await navigateTo('/login')
 useHead({ title: stream.value?.title ?? 'Transmisja' })
 if (stream.value?.description) useSeoMeta({ description: stream.value.description })
 
-const { messages, status, permissions, blockedUntil, join, send, remove, moderation } = sample
+const { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation } = sample
   ? useMockChat(stream.value as StreamSummary)
   : useChat(id, refresh)
 

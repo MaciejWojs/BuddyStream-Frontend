@@ -32,11 +32,12 @@ const message: ChatMessage = {
   createdAt: '2026-12-23T20:00:00.000Z'
 }
 const permissions = { canDelete: false, canRestore: false, canBlock: false }
+const reactions: StreamReactions = { likes: 2, dislikes: 1, own: 'like' }
 
 let wrapper: VueWrapper
 
 async function openChat(answer: object = {}) {
-  socket.emitWithAck.mockResolvedValueOnce({ messages: [], blockedUntil: null, ...permissions, ...answer })
+  socket.emitWithAck.mockResolvedValueOnce({ messages: [], reactions, blockedUntil: null, ...permissions, ...answer })
   let chat!: ReturnType<typeof useChat>
   wrapper = await mountSuspended({
     setup() {
@@ -103,6 +104,17 @@ describe('useChat', () => {
 
     await receive('chat.message.restored', message)
     expect(chat.messages.value).toEqual([message])
+  })
+
+  it('keeps the own reaction when others react', async () => {
+    const chat = await openChat()
+    await receive('chat.reactions.changed', { streamId: 'stream', likes: 2, dislikes: 2 })
+    expect(chat.reactions.value).toEqual({ likes: 2, dislikes: 2, own: 'like' })
+
+    socket.emitWithAck.mockResolvedValueOnce({ likes: 1, dislikes: 2, own: null })
+    await chat.react(null)
+    expect(socket.emitWithAck).toHaveBeenLastCalledWith('chat:react', { streamId: 'stream', reaction: null })
+    expect(chat.reactions.value).toEqual({ likes: 1, dislikes: 2, own: null })
   })
 
   it('lets the user write again when the block ends', async () => {

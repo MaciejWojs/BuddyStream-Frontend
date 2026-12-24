@@ -29,6 +29,14 @@ export interface ChatPermissions {
   canBlock: boolean
 }
 
+export type StreamReaction = 'like' | 'dislike'
+
+export interface StreamReactions {
+  likes: number
+  dislikes: number
+  own: StreamReaction | null
+}
+
 export interface ChatError {
   code: string
   message: string
@@ -36,6 +44,7 @@ export interface ChatError {
 
 interface ChatJoined extends ChatPermissions {
   messages: ChatMessage[]
+  reactions: StreamReactions
   blockedUntil: string | null
 }
 
@@ -46,6 +55,7 @@ export interface ChatServerEvents {
   'chat.message.restored': (message: ChatMessage) => void
   'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
   'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
+  'chat.reactions.changed': (counts: Omit<StreamReactions, 'own'>) => void
   'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }
 
@@ -57,5 +67,6 @@ export interface ChatCommands {
   'chat:restore': [data: { messageId: string }, result: ChatMessage]
   'chat:block': [data: { userId: string; seconds: number }, result: { expiresAt: string }]
   'chat:unblock': [data: { userId: string }, result: { userId: string }]
+  'chat:react': [data: { reaction: StreamReaction | null }, result: StreamReactions]
   'chat:moderation': [data: object, result: { messages: RemovedMessage[]; blocks: ChatBlock[] }]
 }
