@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="months">
     <p>{{ summary }}</p>
     <BaseChart
       v-if="months.length"
@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-const { months } = defineProps<{ months: StreamMonth[] }>()
+const { months } = defineProps<{ months: StreamMonth[] | null }>()
 
 const HOUR_MS = 60 * 60_000
 
@@ -36,7 +36,7 @@ const summary = computed(() => {
 
 function find(date: Date) {
   const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-  return months.find(({ month }) => month === key)
+  return months?.find(({ month }) => month === key)
 }
 </script>
 

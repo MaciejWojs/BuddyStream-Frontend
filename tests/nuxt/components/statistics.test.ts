@@ -8,8 +8,8 @@ import StatisticsPage from '~/pages/studio/statistics.vue'
 import { createUser } from '../createUser'
 import { FakeEventSource, stubServerEvents } from '../stubServerEvents'
 
-const { getMonths } = vi.hoisted(() => ({ getMonths: vi.fn(async () => []) }))
-mockNuxtImport('useStreamMonths', () => () => getMonths)
+const { api } = vi.hoisted(() => ({ api: vi.fn() }))
+mockNuxtImport('useSessionApi', () => () => api)
 
 const statistics: LiveStatistics = {
   viewers: 40,
@@ -25,6 +25,8 @@ async function receive(data: LiveStatistics | null) {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
+  api.mockResolvedValue([{ month: '2026-12', averageMs: 5_400_000, streams: 2 }])
   stubServerEvents()
   useUserStore().user = createUser()
 })
@@ -46,14 +48,55 @@ describe('the statistics page', () => {
     expect(page.get('ol').text()).toContain('22 wiadomości')
     expect(page.text()).toContain('Na żywo')
 
-    getMonths.mockClear()
+    api.mockClear()
     await receive(null)
     expect(page.get('dd').text()).toBe('40')
     expect(page.text()).toContain('Ostatnia transmisja się skończyła.')
-    expect(getMonths).toHaveBeenCalledOnce()
+    expect(api).toHaveBeenCalledOnce()
 
     page.unmount()
     expect(FakeEventSource.all[0]!.readyState).toBe(FakeEventSource.CLOSED)
+  })
+})
+
+describe('the statistics page opened again', () => {
+  async function visit() {
+    const page = await mountSuspended(StatisticsPage)
+    await flushPromises()
+    return page
+  }
+
+  it('shows the last numbers and charts before new ones come', async () => {
+    const first = await visit()
+    await receive(statistics)
+    first.unmount()
+
+    api.mockReturnValue(new Promise(() => {}))
+    const again = await visit()
+    expect(again.get('dd').text()).toBe('40')
+    expect(again.findAll('table')).toHaveLength(3)
+    expect(again.text()).toContain('Łączymy ze statystykami…')
+    again.unmount()
+  })
+
+  it('does not show them to somebody else', async () => {
+    const first = await visit()
+    await receive(statistics)
+    first.unmount()
+
+    useUserStore().user = createUser({ id: 'somebody' })
+    const other = await visit()
+    expect(other.find('dd').exists()).toBe(false)
+    other.unmount()
+  })
+
+  it('keeps the months when they cannot be read again', async () => {
+    const first = await visit()
+    first.unmount()
+    api.mockRejectedValue(new Error('offline'))
+    const again = await visit()
+    expect(again.findAll('table')).toHaveLength(1)
+    again.unmount()
   })
 })
 
