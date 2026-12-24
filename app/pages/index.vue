@@ -21,13 +21,13 @@
     <StreamGrid v-if="others.length" title="Na żywo teraz" :items="others.slice(0, 8)" more="/streams" />
 
     <StreamGrid v-if="recordings?.length" title="Nowe nagrania" :items="recordings.slice(0, 4)" more="/recordings" />
-    <NoRecordings v-else />
+    <NoRecordings v-else :failed="!!error" />
   </div>
 </template>
 
 <script setup lang="ts">
 const { items: streams } = storeToRefs(useLiveStreamsStore())
-const { data: recordings } = await useAsyncData('recordings', useRecordings())
+const { data: recordings, error } = await useAsyncData('recordings', useRecordings())
 
 const featured = computed(() => streams.value[0])
 const others = computed(() => streams.value.slice(1))

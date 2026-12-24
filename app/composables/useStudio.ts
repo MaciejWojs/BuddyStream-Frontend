@@ -4,7 +4,7 @@ const CHECK_MS = 5000
 export async function useStudio() {
   const getOwnChannel = useOwnChannel()
   const own = useAsyncData('own-channel', getOwnChannel)
-  const { data: channel } = own
+  const { data: channel, error } = own
   const stream = computed(() => channel.value?.stream)
   const live = computed(() => stream.value?.status === 'live')
   // Nothing tells the page that the stream has started or ended.
@@ -51,5 +51,7 @@ export async function useStudio() {
   if (import.meta.client) watch(() => channel.value?.id, loadIngest, { immediate: true })
 
   await own
+  // Otherwise it would look as if there were no channel yet.
+  if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać kanału', fatal: true })
   return { stream, live, ingest, ingestFailure, save, uploadThumbnail }
 }

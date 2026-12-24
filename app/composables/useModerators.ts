@@ -2,11 +2,22 @@
 export function useModerators() {
   const api = useSessionApi()
   const path = '/users/me/moderators'
-  const { data: items, refresh } = useAsyncData('moderators', () => api<UserSummary[]>(path), { default: () => [] })
+  const load = () => api<UserSummary[]>(path)
+  const { data: items, error } = useAsyncData('moderators', load, { default: () => [] })
+
+  /** After a failure the old list stays, while `refresh` would clear it. */
+  async function reload() {
+    try {
+      items.value = await load()
+      error.value = undefined
+    } catch {
+      // The next change reads it again.
+    }
+  }
 
   async function add(username: string) {
     await api(path, { method: 'POST', body: { username } })
-    await refresh()
+    await reload()
   }
 
   async function remove(id: string) {
@@ -14,9 +25,9 @@ export function useModerators() {
       await api(`${path}/${id}`, { method: 'DELETE' })
     } finally {
       // Refused when another tab has done it first.
-      await refresh()
+      await reload()
     }
   }
 
-  return { items, add, remove }
+  return { items, error, add, remove }
 }

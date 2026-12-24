@@ -24,7 +24,7 @@ async function open() {
   return {
     wrapper,
     async add(name: string) {
-      await wrapper.get('button').trigger('click')
+      await wrapper.findAll('button').at(-1)!.trigger('click')
       await wrapper.get('input').setValue(name)
       await wrapper.get('form').trigger('submit')
     }
@@ -43,6 +43,24 @@ describe('ModeratorsPanel', () => {
     await wrapper.get('[aria-label="Usuń moderatora: nina_rysuje"]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(false))
     expect(api).toHaveBeenCalledWith('/users/me/moderators/nina', { method: 'DELETE' })
+  })
+
+  it('keeps the list when it cannot be read again', async () => {
+    moderators = [nina]
+    const { add, wrapper } = await open()
+    await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(true))
+    api.mockResolvedValueOnce(undefined).mockRejectedValueOnce({ status: 500 })
+
+    await add('ada')
+    await vi.waitFor(() => expect(wrapper.find('form').exists()).toBe(false))
+    expect(wrapper.get('li').text()).toContain('nina_rysuje')
+  })
+
+  it('does not say that there are no moderators when they cannot be read', async () => {
+    api.mockRejectedValueOnce({ status: 500 })
+    const { wrapper } = await open()
+
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Nie udało się pobrać moderatorów.'))
   })
 
   it('says why somebody was not added', async () => {
