@@ -10,7 +10,7 @@ export function useMockChat(streamId: string, live = true): ReturnType<typeof us
   const blockedUntil = ref<string | null>(null)
   const reactions = ref<StreamReactions>({ likes: 214, dislikes: 6, own: null })
   const removed = ref<RemovedMessage[]>([])
-  const blocks = ref<ChatBlock[]>([])
+  const blocks = ref<PlacedBlock[]>([])
 
   async function join() {
     const { chatMessages } = await import('~/mocks/data')

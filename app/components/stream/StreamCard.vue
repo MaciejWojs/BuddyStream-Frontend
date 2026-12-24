@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ item: StreamSummary | Recording; loading?: 'lazy' }>()
+defineProps<{ item: LiveStream | Recording; loading?: 'lazy' }>()
 </script>
 
 <style scoped>

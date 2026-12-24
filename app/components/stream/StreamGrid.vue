@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 defineProps<{
-  items: (StreamSummary | Recording)[]
+  items: (LiveStream | Recording)[]
   title?: string
   /** Page with all of them. */
   more?: string

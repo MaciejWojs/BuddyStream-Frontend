@@ -42,7 +42,7 @@ const { moderation } = defineProps<{
 }>()
 
 const messages = ref<RemovedMessage[]>([])
-const blocks = ref<ChatBlock[]>([])
+const blocks = ref<PlacedBlock[]>([])
 const failure = ref('')
 
 async function attempt(action: () => Promise<void>) {

@@ -1,6 +1,7 @@
 import {
   channels,
   createOwnStream,
+  endedStream,
   following,
   mockUser,
   moderators,
@@ -8,8 +9,6 @@ import {
   recordings,
   streams
 } from './data'
-
-const isLive = ({ status }: StreamSummary) => status === 'live'
 
 let followed = following.map(({ id }) => id)
 let chosenModerators = [...moderators]
@@ -19,7 +18,7 @@ function search(query: string) {
     texts.some(text => text.toLocaleLowerCase('pl').includes(query.trim().toLocaleLowerCase('pl')))
   return {
     channels: channels.filter(({ owner }) => matches(owner.username)),
-    streams: streams.filter(stream => isLive(stream) && matches(stream.title, stream.owner.username)),
+    streams: streams.filter(stream => matches(stream.title, stream.owner.username)),
     recordings: recordings.filter(({ owner, title }) => matches(title, owner.username))
   }
 }
@@ -29,7 +28,7 @@ function findChannel(username: string) {
   return (
     channel && {
       ...channel,
-      stream: streams.find(stream => stream.owner.username === username && isLive(stream)) ?? null,
+      stream: streams.find(stream => stream.owner.username === username) ?? null,
       recordings: recordings.filter(({ owner }) => owner.username === username)
     }
   )
@@ -50,9 +49,13 @@ export async function sampleApi(
 
   switch ([method, resource, id && ':id', action].filter(Boolean).join(' ')) {
     case 'GET streams':
-      return streams.filter(isLive).sort((a, b) => b.viewers - a.viewers)
+      return streams.toSorted((a, b) => b.viewers - a.viewers)
     case 'GET streams :id':
-      return (id === SAMPLE_OWN_STREAM ? createOwnStream(mockUser) : streams.find(stream => stream.id === id)) ?? null
+      return (
+        (id === SAMPLE_OWN_STREAM
+          ? createOwnStream(mockUser)
+          : [...streams, endedStream].find(stream => stream.id === id)) ?? null
+      )
     case 'GET recordings':
       return recordings
     case 'GET recordings :id': {
