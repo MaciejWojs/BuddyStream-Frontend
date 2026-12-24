@@ -44,3 +44,76 @@ jobs:
             echo "Audit failed, review the audit manually"
             exit 1
           fi
+
+  # In the browser, with the last released backend.
+  e2e:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: e2e
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: e2e
+        ports:
+          - 55433:5432
+      backend:
+        image: ghcr.io/maciejwojs/buddy-stream-backend:latest
+        ports:
+          - 3000:3000
+        env:
+          DATABASE_URL: postgresql://e2e:e2e@db:5432/e2e?sslmode=disable
+          ACCESS_TOKEN_SECRET: only-for-the-tests
+          CLIENT_ORIGIN: http://localhost:3001
+          SEED_ENABLED: true
+          S3_ACCESS_KEY_ID: none
+          S3_SECRET_ACCESS_KEY: none
+          S3_BUCKET: none
+          S3_REGION: none
+        options: >-
+          --health-cmd "wget -qO- http://127.0.0.1:3000/api/v1/system/health/ready"
+          --health-interval 2s
+          --health-retries 30
+
+    env:
+      E2E_OWNER_EMAIL: owner@example.com
+      E2E_OWNER_PASSWORD: Bardzo-Dlugie-Haslo-7391!
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Install the browser
+        run: bunx playwright install --with-deps --only-shell chromium
+
+      # Found by the port, because `act` does not know the ids of the services.
+      - name: Prepare the database
+        run: |
+          docker exec $(docker ps --quiet --filter publish=3000) sh -ec '
+            atlas migrate apply --dir file:///backend/atlas/migrations --url "$DATABASE_URL"
+            /backend/app seed
+          '
+
+      # Only Amazon IVS can start a stream, and there is none here.
+      - name: Prepare an account that is live
+        run: |
+          post() {
+            curl --silent --show-error --fail-with-body --cookie jar --cookie-jar jar --json "$2" "http://localhost:3000/api/v1$1"
+          }
+          account="{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_OWNER_PASSWORD\",\"username\":\"owner\"}"
+          post /auth/register "$account"
+          post /auth/login "$account"
+          channel=$(post /channels '{}' | jq --raw-output .id)
+          post "/channels/$channel/streams" '{"title":"Poranna kawa","description":"Rozmowy przy kawie"}'
+          docker exec $(docker ps --quiet --filter publish=55433) \
+            psql --username=e2e --command="update streams set status = 'live', started_at = now()"
+
+      - name: Test in the browser
+        run: bun run test:e2e
