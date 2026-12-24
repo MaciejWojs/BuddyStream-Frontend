@@ -21,8 +21,16 @@ export const registerSchema = z.object({
     .regex(/^\S*$/, {
       error: ({ input }) => `Nazwa nie może mieć spacji. Spróbuj: ${String(input).trim().replace(/\s+/g, '_')}`
     })
+    .regex(/^[a-zA-Z0-9_-]*$/, 'Użyj tylko liter bez polskich znaków, cyfr, _ i -.')
+    .regex(/^_{0,2}[a-zA-Z]/, 'Zacznij od litery. Przed nią mogą być najwyżej dwa znaki _.')
     .min(3, 'Nazwa musi mieć co najmniej 3 znaki.')
-    .max(100, 'Nazwa może mieć najwyżej 100 znaków.'),
+    .refine(name => !/[_-]{3}/.test(name), 'Użyj najwyżej dwóch znaków _ lub - obok siebie.')
+    .refine(name => !name.endsWith('-'), 'Nazwa nie może kończyć się znakiem -.')
+    .refine(
+      name => name.replace(/[^_-]/g, '').length * 2 <= name.length,
+      'Znaki _ i - mogą zająć najwyżej połowę nazwy.'
+    )
+    .max(30, 'Nazwa może mieć najwyżej 30 znaków.'),
   email,
   password: password
     .min(14, 'Hasło musi mieć co najmniej 14 znaków.')
