@@ -1,26 +1,26 @@
 const LATE_SAMPLE_MS = 10_000
+const LIMIT = 50
 
 /**
  * Who went live, from `GET /events`, for as long as the component is mounted. Needs a signed-in user.
- * The backend does not store the events yet, so the list starts empty after every reload.
+ * The backend does not store the events yet, so only this tab remembers them.
  */
 export function useNotifications() {
   const { mocks } = useRuntimeConfig().public
-  const { user } = storeToRefs(useUserStore())
 
-  // Per user, so that the next one to sign in does not see them.
-  const items = useState<UserNotification[]>(`notifications-${user.value!.id}`, () => [])
+  const remembered = useRemembered<UserNotification[]>('notifications')
+  const items = computed(() => remembered.value ?? [])
   const unread = computed(() => items.value.filter(({ read }) => !read).length)
   /** The one that came last while the page was open. */
   const latest = shallowRef<UserNotification>()
 
   function add(notification: UserNotification) {
-    items.value.unshift(notification)
+    remembered.value = [notification, ...items.value].slice(0, LIMIT)
     latest.value = notification
   }
 
   function markAllRead() {
-    for (const item of items.value) item.read = true
+    remembered.value = items.value.map(item => ({ ...item, read: true }))
   }
 
   useServerEvents('/events', {
@@ -41,7 +41,7 @@ export function useNotifications() {
 
   async function showSamples() {
     const { notifications } = await import('~/mocks/data')
-    if (!items.value.length) items.value = structuredClone(notifications)
+    if (!items.value.length) remembered.value = notifications
     showLateSample()
   }
 

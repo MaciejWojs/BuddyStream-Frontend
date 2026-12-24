@@ -45,7 +45,7 @@ bun run dev
 To see every screen without the backend, with a signed-in sample user, run `bun run dev:mock`.
 
 Recordings appear only when the backend is connected to the bucket that IVS writes to.
-Notifications come from `GET /events`. The backend does not store them, so they are gone after a reload.
+Notifications come from `GET /events`. The backend does not store them, so only the tab remembers them.
 
 ## Types of the API
 
