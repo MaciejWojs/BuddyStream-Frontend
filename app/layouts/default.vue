@@ -45,12 +45,14 @@ const followingStore = useFollowingStore()
 const { items: following } = storeToRefs(followingStore)
 // The page works without the list as well.
 if (user.value) await callOnce(`following-${user.value.id}`, () => followingStore.load().catch(() => {}))
-const getStreams = useStreams()
-const { data: streams } = await useAsyncData('streams', getStreams)
-usePolling(streams, getStreams, 30_000)
+const liveStreams = useLiveStreamsStore()
+const { items: streams } = storeToRefs(liveStreams)
+// Also after coming back from the pages without this layout.
+await callOnce('live-streams', liveStreams.load, { mode: 'navigation' })
+useIntervalFn(liveStreams.load, 30_000)
 
 function getStream(owner: UserSummary) {
-  return streams.value?.find(stream => stream.owner.id === owner.id)
+  return streams.value.find(stream => stream.owner.id === owner.id)
 }
 
 const links = computed(() => [

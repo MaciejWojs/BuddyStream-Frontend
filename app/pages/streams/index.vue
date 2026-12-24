@@ -1,7 +1,7 @@
 <template>
   <div>
     <h1>Na żywo teraz</h1>
-    <StreamGrid v-if="streams?.length" :items="streams" />
+    <StreamGrid v-if="streams.length" :items="streams" />
     <BaseEmptyState
       v-else
       icon="lucide:radio"
@@ -14,7 +14,7 @@
 <script setup lang="ts">
 useHead({ title: 'Na żywo teraz' })
 
-const { data: streams } = await useAsyncData('streams', useStreams())
+const { items: streams } = storeToRefs(useLiveStreamsStore())
 </script>
 
 <style scoped>
