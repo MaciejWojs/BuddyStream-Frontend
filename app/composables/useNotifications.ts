@@ -24,9 +24,9 @@ export function useNotifications() {
   }
 
   useServerEvents('/events', {
-    stream_started: ({ data, lastEventId }) => {
+    stream_started: ({ data, id }) => {
       const { streamId, title, startedAt, owner } = JSON.parse(data) as StreamStarted
-      add({ id: lastEventId, read: false, createdAt: startedAt, stream: { id: streamId, title, owner } })
+      add({ id, read: false, createdAt: startedAt, stream: { id: streamId, title, owner } })
     }
   })
 
