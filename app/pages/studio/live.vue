@@ -1,10 +1,10 @@
 <template>
-  <div v-if="user" class="studio">
+  <div v-if="stream" class="studio">
     <div class="content">
       <header>
         <StatusBadge live />
-        <h1>Na antenie: <BaseElapsedTime :since="stream.startedAt" /></h1>
-        <BaseButton variant="danger" @click="dialog?.showModal()">Zakończ transmisję</BaseButton>
+        <h1>Na antenie: <BaseElapsedTime v-if="stream.startedAt" :since="stream.startedAt" /></h1>
+        <p>Żeby skończyć, zatrzymaj nadawanie w programie.</p>
       </header>
 
       <div class="overview">
@@ -12,15 +12,15 @@
         <dl>
           <div class="live">
             <dt>widzów teraz</dt>
-            <dd>{{ formatNumber(stream.viewers) }}</dd>
+            <dd>{{ statistics ? formatNumber(statistics.viewers) : '–' }}</dd>
           </div>
           <div>
-            <dt>wiadomości na czacie</dt>
-            <dd>{{ formatNumber(530 + messages.length) }}</dd>
+            <dt>osób pisało na czacie</dt>
+            <dd>{{ statistics ? formatNumber(statistics.chatters) : '–' }}</dd>
           </div>
           <div>
-            <dt>nowych obserwujących</dt>
-            <dd>12</dd>
+            <dt>wiadomości na minutę średnio</dt>
+            <dd>{{ statistics ? formatNumber(Math.round(statistics.messagesPerMinute * 10) / 10) : '–' }}</dd>
           </div>
         </dl>
       </div>
@@ -31,7 +31,7 @@
             <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
             <div>
               <p>Miniatura na stronie głównej</p>
-              <BaseImagePicker :upload="changeThumbnail">Zmień miniaturę</BaseImagePicker>
+              <BaseImagePicker :upload="uploadThumbnail">Zmień miniaturę</BaseImagePicker>
             </div>
           </div>
         </BasePanel>
@@ -39,16 +39,7 @@
       </div>
     </div>
 
-    <ChatPanel :messages :status :send :remove :permissions :moderation />
-
-    <dialog ref="dialog" aria-labelledby="end-title" closedby="any">
-      <h2 id="end-title">Zakończyć transmisję?</h2>
-      <p>Widzowie stracą obraz, a czat się zamknie. Nagranie pojawi się na twoim kanale.</p>
-      <form method="dialog">
-        <BaseButton type="submit" variant="outline">Nadawaj dalej</BaseButton>
-        <BaseButton variant="danger" @click="navigateTo(`/channels/${user.username}`)">Zakończ</BaseButton>
-      </form>
-    </dialog>
+    <ChatPanel :messages :status :send :remove :permissions :moderation @retry="join" />
   </div>
 </template>
 
@@ -56,18 +47,15 @@
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Na antenie' })
 
-const { user } = storeToRefs(useUserStore())
-const dialog = useTemplateRef('dialog')
+const { stream, live, uploadThumbnail } = await useStudio()
+if (!live.value) await navigateTo('/studio')
+watch(live, () => navigateTo('/studio'))
 
-// MOCK: the backend never marks a stream as live yet, so this page always shows the sample one.
-const getStream = useStream()
-const { data } = await useAsyncData('own-stream', () => getStream(SAMPLE_OWN_STREAM))
-const stream = ref(data.value as StreamSummary)
-const { messages, status, permissions, send, remove, moderation } = useMockChat(stream.value)
+const { statistics } = useLiveStatistics()
 
-async function changeThumbnail(image: File) {
-  stream.value.thumbnail_key = URL.createObjectURL(image)
-}
+const { mocks } = useRuntimeConfig().public
+const id = stream.value?.id ?? ''
+const { messages, status, permissions, join, send, remove, moderation } = mocks ? useMockChat(id) : useChat(id)
 </script>
 
 <style scoped>
@@ -93,8 +81,10 @@ header {
   gap: 1rem;
 }
 
-header .button {
+header p {
   margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 .overview {
@@ -149,30 +139,6 @@ dd {
 
 .picture p {
   margin-bottom: 0.75rem;
-}
-
-dialog {
-  width: 28rem;
-  padding: 1.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
-}
-
-dialog p {
-  margin: 0.75rem 0 1.5rem;
-  color: var(--color-text-muted);
-}
-
-dialog form {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
 }
 
 @media (width < 60rem) {

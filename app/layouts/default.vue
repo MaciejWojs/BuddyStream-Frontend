@@ -43,8 +43,11 @@
 const { user } = storeToRefs(useUserStore())
 const followingStore = useFollowingStore()
 const { items: following } = storeToRefs(followingStore)
-if (user.value) await callOnce(`following-${user.value.id}`, followingStore.load)
-const { data: streams } = await useAsyncData('streams', useStreams())
+// The page works without the list as well.
+if (user.value) await callOnce(`following-${user.value.id}`, () => followingStore.load().catch(() => {}))
+const getStreams = useStreams()
+const { data: streams } = await useAsyncData('streams', getStreams)
+usePolling(streams, getStreams, 30_000)
 
 function getStream(owner: UserSummary) {
   return streams.value?.find(stream => stream.owner.id === owner.id)

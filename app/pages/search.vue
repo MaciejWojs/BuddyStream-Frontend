@@ -11,7 +11,7 @@
     <template v-else-if="results">
       <ChannelList v-if="results.channels.length" title="Kanały" :channels="results.channels" />
       <StreamGrid v-if="results.streams.length" title="Na żywo" :items="results.streams" />
-      <StreamGrid v-if="results.recordings.length" title="Nagrania" :items="results.recordings" />
+      <StreamGrid v-if="results.recordings?.length" title="Nagrania" :items="results.recordings" />
     </template>
   </div>
 </template>

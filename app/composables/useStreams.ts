@@ -1,5 +1,5 @@
-/** `GET /streams`: everything that is live, most watched first. MOCK, the backend has no such endpoint yet. */
+/** `GET /streams`: everything that is live, most watched first. */
 export function useStreams() {
-  const api = useSampleApi()
+  const api = useApi()
   return () => api<StreamSummary[]>('/streams')
 }

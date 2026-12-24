@@ -1,21 +1,21 @@
 <template>
-  <div v-if="user">
+  <div>
     <div class="heading">
-      <h1>{{ draft.stream ? 'Twoja transmisja' : 'Przygotuj transmisję' }}</h1>
-      <StatusBadge v-if="draft.stream" :live label="Czeka na sygnał" />
+      <h1>{{ stream ? 'Twoja transmisja' : 'Przygotuj transmisję' }}</h1>
+      <StatusBadge v-if="stream" :live label="Czeka na sygnał" />
       <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">Statystyki</BaseButton>
     </div>
 
     <div class="columns">
       <BasePanel title="Co zobaczą widzowie">
-        <template v-if="draft.stream">
-          <h3>{{ draft.stream.title }}</h3>
-          <p class="description">{{ draft.stream.description }}</p>
+        <template v-if="stream">
+          <h3>{{ stream.title }}</h3>
+          <p class="description">{{ stream.description }}</p>
           <div class="picker">
             <BaseImagePicker :upload="uploadThumbnail">
-              {{ draft.thumbnail ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
+              {{ stream.thumbnail_key ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
             </BaseImagePicker>
-            <BaseButton :to="`/streams/${draft.stream.id}`" variant="outline" icon="lucide:message-square">
+            <BaseButton :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
               Otwórz stronę transmisji
             </BaseButton>
           </div>
@@ -31,12 +31,12 @@
 
       <div class="column">
         <StreamThumbnail
-          v-if="draft.thumbnail || !draft.stream"
-          :thumbnail-key="draft.thumbnail?.thumbnail_key"
-          :placeholder="draft.thumbnail?.thumbnail_placeholder"
+          v-if="stream?.thumbnail_key || !stream"
+          :thumbnail-key="stream?.thumbnail_key"
+          :placeholder="stream?.thumbnail_placeholder"
         />
         <BaseEmptyState
-          v-if="draft.stream"
+          v-if="stream"
           icon="lucide:radio"
           :title="live ? 'Jesteś na antenie' : 'Czekamy na obraz z programu nadawczego'"
           :text="
@@ -45,7 +45,7 @@
               : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
           "
         >
-          <BaseButton v-if="live" :to="`/streams/${draft.stream.id}`" variant="secondary">Zobacz transmisję</BaseButton>
+          <BaseButton v-if="live" to="/studio/live" variant="secondary">Otwórz panel transmisji</BaseButton>
         </BaseEmptyState>
         <BasePanel title="Połącz program nadawczy">
           <div v-if="ingest" class="fields">
@@ -68,8 +68,7 @@ import { useForm } from 'vee-validate'
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Nadawaj' })
 
-const { user } = storeToRefs(useUserStore())
-const { draft, live, ingest, ingestFailure, create, uploadThumbnail } = useStudio()
+const { stream, live, ingest, ingestFailure, create, uploadThumbnail } = await useStudio()
 
 const { handleSubmit, isSubmitting } = useForm({
   validationSchema: streamSchema,
@@ -78,8 +77,6 @@ const { handleSubmit, isSubmitting } = useForm({
 const failure = ref('')
 
 const messages = {
-  'channel.already_exists':
-    'Twój kanał powstał w innej przeglądarce. Na razie tylko w niej możesz przygotować transmisję.',
   'stream.already_active': 'Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.'
 }
 

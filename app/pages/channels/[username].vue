@@ -9,7 +9,7 @@
       />
       <div>
         <h1>{{ channel.owner.username }}</h1>
-        <p>{{ formatFollowers(channel.followers) }}, {{ formatRecordings(channel.recordings.length) }}</p>
+        <p>{{ formatFollowers(channel.followers) }}</p>
       </div>
       <BaseButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">
         Ustawienia konta
@@ -37,7 +37,7 @@
       text="Zaobserwuj kanał, a damy znać, gdy zacznie się transmisja."
     />
 
-    <StreamGrid v-if="channel.recordings.length" title="Nagrania" :items="channel.recordings" />
+    <StreamGrid v-if="channel.recordings?.length" title="Nagrania" :items="channel.recordings" />
     <NoRecordings v-else />
   </div>
 </template>
@@ -48,8 +48,15 @@ const { user } = storeToRefs(useUserStore())
 const own = computed(() => channel.value?.owner.id === user.value?.id)
 
 const getChannel = useChannel()
-const { data: channel } = await useAsyncData(`channel-${username}`, () => getChannel(username))
-if (!channel.value) throw createError({ status: 404, message: 'Nie ma takiego kanału', fatal: true })
+const { data: channel, error } = await useAsyncData(`channel-${username}`, () => getChannel(username))
+if (!channel.value) {
+  const failed = error.value && error.value.status !== 404
+  throw createError({
+    status: failed ? 500 : 404,
+    message: failed ? 'Nie udało się pobrać kanału' : 'Nie ma takiego kanału',
+    fatal: true
+  })
+}
 
 useHead({ title: username })
 </script>

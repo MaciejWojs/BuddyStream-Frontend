@@ -20,13 +20,16 @@ export interface StreamSummary {
   followers: number
 }
 
-export interface StreamDetails extends Omit<StreamSummary, 'viewers' | 'startedAt' | 'followers'> {
+export interface StreamDetails extends Omit<StreamSummary, 'startedAt'> {
   startedAt: string | null
   /** Only while the stream is live. */
   playbackUrl?: string | null
-  /** MOCK: the backend counts neither of these yet. */
-  viewers?: number
-  followers?: number
+}
+
+export interface OwnStream extends Stream {
+  startedAt: string | null
+  thumbnail_key: string | null
+  thumbnail_placeholder: string | null
 }
 
 export interface StreamThumbnail {

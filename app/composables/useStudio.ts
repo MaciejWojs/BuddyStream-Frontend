@@ -1,64 +1,49 @@
-interface Draft {
-  channelId?: string
-  stream?: Stream
-  thumbnail?: StreamThumbnail
-}
-
 const CHECK_MS = 5000
 
-/** The stream that the signed-in user prepares, and what the broadcasting program needs. */
-export function useStudio() {
-  const { user } = storeToRefs(useUserStore())
-  // The backend cannot list a user's channel or stream yet, so the browser remembers what it has created.
-  const draft = useLocalStorage<Draft>(`studio-${user.value?.id}`, {}, { initOnMounted: true })
+/** The channel of the signed-in user with the stream they prepare, and what the broadcasting program needs. */
+export async function useStudio() {
+  const getOwnChannel = useOwnChannel()
+  const own = useAsyncData('own-channel', getOwnChannel)
+  const { data: channel } = own
+  const stream = computed(() => channel.value?.stream)
+  const live = computed(() => stream.value?.status === 'live')
+  // Nothing tells the page that the stream has started or ended.
+  usePolling(channel, getOwnChannel, CHECK_MS)
 
   const createChannel = useCreateChannel()
   const createStream = useCreateStream()
   const changeThumbnail = useChangeStreamThumbnail()
 
   async function create(body: StreamBody) {
-    draft.value.channelId ??= (await createChannel()).id
-    draft.value.stream = await createStream(draft.value.channelId, body)
+    const { id } = channel.value ?? (await createChannel())
+    await createStream(id, body)
+    channel.value = await getOwnChannel()
   }
 
   async function uploadThumbnail(image: File) {
-    draft.value.thumbnail = await changeThumbnail(draft.value.stream!.id, image)
+    await changeThumbnail(stream.value!.id, image)
+    channel.value = await getOwnChannel()
   }
 
   const getIngest = useChannelIngest()
   const ingest = ref<ChannelIngest>()
   const ingestFailure = ref('')
 
-  watch(
-    () => draft.value.channelId,
-    async channelId => {
-      if (!channelId) return
-      try {
-        ingest.value = await getIngest(channelId)
-      } catch (error) {
-        ingestFailure.value = describeApiError(
-          error,
-          { 'channel.video.not_configured': 'Ten kanał nie ma jeszcze wideo, więc nie ma też klucza.' },
-          'Nie udało się pobrać klucza. Odśwież stronę.'
-        )
-      }
-    },
-    { immediate: true }
-  )
-
-  const getStream = useStream()
-  const live = ref(false)
-
-  async function checkStream() {
-    const id = draft.value.stream?.id
-    if (!id) return
-    const { status } = await getStream(id)
-    live.value = status === 'live'
-    // Makes room for the next one.
-    if (status === 'ended') draft.value = { channelId: draft.value.channelId }
+  async function loadIngest(channelId?: string) {
+    if (!channelId) return
+    try {
+      ingest.value = await getIngest(channelId)
+    } catch (error) {
+      ingestFailure.value = describeApiError(
+        error,
+        { 'channel.video.not_configured': 'Ten kanał nie ma jeszcze wideo, więc nie ma też klucza.' },
+        'Nie udało się pobrać klucza. Odśwież stronę.'
+      )
+    }
   }
-  useIntervalFn(checkStream, CHECK_MS)
-  watch(() => draft.value.stream?.id, checkStream)
+  // Only in the browser, so that the key is never a part of the page.
+  if (import.meta.client) watch(() => channel.value?.id, loadIngest, { immediate: true })
 
-  return { draft, live, ingest, ingestFailure, create, uploadThumbnail }
+  await own
+  return { stream, live, ingest, ingestFailure, create, uploadThumbnail }
 }

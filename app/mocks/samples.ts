@@ -25,7 +25,7 @@ function search(query: string) {
 }
 
 function findChannel(username: string) {
-  const channel = channels.find(({ owner }) => owner.username === username)
+  const channel = [...channels, { owner: mockUser, followers: 0 }].find(({ owner }) => owner.username === username)
   return (
     channel && {
       ...channel,
@@ -41,7 +41,7 @@ function addModerator(username: string) {
   return user
 }
 
-/** Answers the endpoints that the backend does not have yet. What is missing comes back as null. */
+/** Answers with the sample data. What is missing comes back as null. */
 export async function sampleApi(
   path: string,
   { method = 'GET', query, body }: { method?: string; query?: { q: string }; body?: { username: string } } = {}
@@ -79,6 +79,6 @@ export async function sampleApi(
       chosenModerators = chosenModerators.filter(user => user.id !== item)
       return null
     default:
-      throw new Error(`No sample data for ${method} ${path}`)
+      return {}
   }
 }

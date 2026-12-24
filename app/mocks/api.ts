@@ -1,7 +1,13 @@
-import { mockUser } from './data'
+import { createOwnStream, mockUser } from './data'
+import { sampleApi } from './samples'
+
+let ownChannel: OwnChannel | null = null
 
 /** Answers the endpoints that the backend does have, so that the app also runs without it (`bun run dev:mock`). */
-export async function mockApi(path: string, { method = 'GET', body }: { method?: string; body?: unknown } = {}) {
+export async function mockApi(
+  path: string,
+  { method = 'GET', query, body }: { method?: string; query?: { q: string }; body?: unknown } = {}
+) {
   const image = body instanceof FormData && URL.createObjectURL(body.get('image') as File)
 
   switch (`${method} ${path}`) {
@@ -14,21 +20,27 @@ export async function mockApi(path: string, { method = 'GET', body }: { method?:
       return Object.assign(mockUser, { avatar_key: image })
     case 'GET /statistics/months':
       return []
+    case 'GET /users/me/channel':
+      return structuredClone(ownChannel)
     case 'POST /channels':
-      return { id: 'mock-channel', ownerId: mockUser.id, createdAt: new Date().toISOString() }
+      return (ownChannel = {
+        id: 'mock-channel',
+        ownerId: mockUser.id,
+        createdAt: new Date().toISOString(),
+        stream: null
+      })
     case 'GET /channels/mock-channel/ingest':
       return { server: 'rtmps://ingest.buddystream.example/app/', streamKey: 'przykladowy-klucz-transmisji' }
     case 'POST /channels/mock-channel/streams':
-      return {
-        id: SAMPLE_OWN_STREAM,
+      return (ownChannel!.stream = {
+        ...createOwnStream(mockUser),
         channelId: 'mock-channel',
-        status: 'ready',
         createdAt: new Date().toISOString(),
         ...(body as StreamBody)
-      }
+      })
     case `PUT /streams/${SAMPLE_OWN_STREAM}/thumbnail`:
-      return { thumbnail_key: image, thumbnail_placeholder: null }
+      return Object.assign(ownChannel!.stream!, { thumbnail_key: image, thumbnail_placeholder: null })
     default:
-      return {}
+      return sampleApi(path, { method, query, body: body as { username: string } })
   }
 }
