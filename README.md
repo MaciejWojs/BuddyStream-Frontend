@@ -45,8 +45,8 @@ bun run dev
 To see every screen without the backend, with a signed-in sample user, run `bun run dev:mock`.
 
 Moderators use sample data from `app/mocks` even with the backend, because it has no endpoints for them yet.
-The composable names the endpoint it expects; to connect it, call `useApi` instead of `useSampleApi`. Recordings
-are empty with the backend, for the same reason.
+The composable names the endpoint it expects; to connect it, call `useApi` instead of `useSampleApi`.
+Recordings appear only when the backend is connected to the bucket that IVS writes to.
 Notifications come from `GET /events`. The backend does not store them, so they are gone after a reload.
 
 ## Types of the API

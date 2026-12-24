@@ -164,21 +164,19 @@ function recording(
   owner: UserSummary,
   title: string,
   picture: string,
-  duration: number,
+  seconds: number,
   days: number,
-  likes: number,
   description: string
 ): Recording {
   return {
     id,
     title,
     description,
-    duration,
-    likes,
+    durationMs: seconds * 1000,
     owner,
     thumbnail_key: `/mocks/scenes/${picture}`,
     thumbnail_placeholder: null,
-    recordedAt: ago(days * DAY),
+    startedAt: ago(days * DAY),
     followers: followersOf(owner)
   }
 }
@@ -191,7 +189,6 @@ export const recordings: Recording[] = [
     'kosmos',
     11321,
     1,
-    188,
     'Cała droga do pierścieni z wyłączonymi osłonami.'
   ),
   recording(
@@ -201,7 +198,6 @@ export const recordings: Recording[] = [
     'gory',
     8048,
     2,
-    214,
     'Nocleg w schronisku, naprawa liny i pierwsza próba wejścia na grań.'
   ),
   recording(
@@ -211,7 +207,6 @@ export const recordings: Recording[] = [
     'rysunek',
     5840,
     3,
-    97,
     'Wasze pytania o linię, nacisk i cierpliwość.'
   ),
   recording(
@@ -221,7 +216,6 @@ export const recordings: Recording[] = [
     'kod',
     6723,
     4,
-    61,
     'Prawdziwa baza w testach i dlaczego to wcale nie jest wolne.'
   ),
   recording(
@@ -231,21 +225,11 @@ export const recordings: Recording[] = [
     'las',
     6513,
     5,
-    143,
     'Widzowie wybierają, czego nie wolno mi zabrać.'
   ),
-  recording(
-    'most',
-    marta,
-    'Ile wytrzyma ten most?',
-    'platforma',
-    9065,
-    7,
-    120,
-    'Budujemy most i sprawdzamy go po swojemu.'
-  ),
-  recording('wyscigi', marta, 'Odpoczynek od gór: wyścigi', 'wyscig', 3949, 9, 58, 'Krótka przerwa od wspinaczki.'),
-  recording('kosmos', marta, 'Pierwszy raz w kosmosie', 'kosmos', 12012, 14, 176, 'Nie wiem, co robię, ale lecę.')
+  recording('most', marta, 'Ile wytrzyma ten most?', 'platforma', 9065, 7, 'Budujemy most i sprawdzamy go po swojemu.'),
+  recording('wyscigi', marta, 'Odpoczynek od gór: wyścigi', 'wyscig', 3949, 9, 'Krótka przerwa od wspinaczki.'),
+  recording('kosmos', marta, 'Pierwszy raz w kosmosie', 'kosmos', 12012, 14, 'Nie wiem, co robię, ale lecę.')
 ]
 
 export const following = [marta, zosia, ada, kuba, igor, lena]

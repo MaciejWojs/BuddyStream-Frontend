@@ -1,6 +1,5 @@
-/** `GET /recordings`, newest first. MOCK: the backend has none yet, so without mocks the list is empty. */
+/** `GET /recordings`, newest first. */
 export function useRecordings() {
-  const { mocks } = useRuntimeConfig().public
-  const api = useSampleApi()
-  return async () => (mocks ? api<Recording[]>('/recordings') : [])
+  const api = useApi()
+  return () => api<Recording[]>('/recordings')
 }
