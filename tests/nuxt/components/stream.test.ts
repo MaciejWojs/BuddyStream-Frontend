@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-import { StreamReactions, VideoPlayer } from '#components'
+import { StreamForm, StreamReactions, VideoPlayer } from '#components'
 
 const player = vi.hoisted(() => ({
   addEventListener: vi.fn(),
@@ -78,5 +78,41 @@ describe('VideoPlayer', () => {
     await wrapper.get('input[type=range]').setValue(120)
     expect(player.seekTo).toHaveBeenCalledWith(120)
     expect(onUpdate).toHaveBeenCalledWith(120)
+  })
+})
+
+describe('StreamForm', () => {
+  const saved = { title: 'Wieczór', description: 'Rozmowa' }
+
+  it('changes a stream that is there already', async () => {
+    const save = vi.fn(async () => {})
+    const wrapper = await mountSuspended(StreamForm, { props: { stream: saved, save } })
+    await wrapper.get('[name=title]').setValue('Noc')
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(wrapper.get('[role=status]').text()).toContain('Zapisano.'))
+    expect(save).toHaveBeenCalledWith({ title: 'Noc', description: 'Rozmowa' })
+  })
+
+  it('takes over a change from another tab, but not over what is being written', async () => {
+    const wrapper = await mountSuspended(StreamForm, { props: { stream: saved, save: async () => {} } })
+    const title = wrapper.get<HTMLInputElement>('[name=title]').element
+    await wrapper.setProps({ stream: { ...saved, title: 'Noc' } })
+    await vi.waitFor(() => expect(title.value).toBe('Noc'))
+
+    await wrapper.get('[name=title]').setValue('Moje')
+    await wrapper.setProps({ stream: { ...saved, title: 'Dzień' } })
+    await flushPromises()
+    expect(title.value).toBe('Moje')
+  })
+
+  it('says why a stream was not created', async () => {
+    const save = vi.fn().mockRejectedValue({ status: 409, data: { code: 'stream.already_active' } })
+    const wrapper = await mountSuspended(StreamForm, { props: { save } })
+    await wrapper.get('[name=title]').setValue('Noc')
+    await wrapper.get('[name=description]').setValue('Sowy')
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(wrapper.get('[role=status]').text()).toContain('Masz już przygotowaną transmisję.'))
   })
 })

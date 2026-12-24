@@ -6,8 +6,13 @@ const joinFailures: Record<string, ChatStatus> = {
   'chat.payload.invalid': 'not_found'
 }
 
+interface StreamListeners {
+  onEnded?: () => void
+  onChanged?: (appearance: StreamAppearance) => void
+}
+
 /** The chat of one stream, connected for as long as the component is mounted. */
-export function useChat(streamId: string, onEnded?: () => void) {
+export function useChat(streamId: string, { onEnded, onChanged }: StreamListeners = {}) {
   const { user } = storeToRefs(useUserStore())
 
   const messages = ref<ChatMessage[]>([])
@@ -121,6 +126,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
   socket.on('chat.block.lifted', ({ userId }) => {
     if (userId === user.value?.id) setBlockedUntil(null)
   })
+  socket.on('stream.changed', stream => onChanged?.(stream))
   socket.on('stream.ended', () => onEnded?.())
 
   return { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation }

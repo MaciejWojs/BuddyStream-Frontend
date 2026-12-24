@@ -26,7 +26,8 @@
       </div>
 
       <div class="panels">
-        <BasePanel :title="stream.title">
+        <BasePanel title="Co widzą widzowie">
+          <StreamForm :stream :save />
           <div class="picture">
             <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
             <div>
@@ -47,7 +48,7 @@
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Na antenie' })
 
-const { stream, live, uploadThumbnail } = await useStudio()
+const { stream, live, save, uploadThumbnail } = await useStudio()
 if (!live.value) await navigateTo('/studio')
 watch(live, () => navigateTo('/studio'))
 
@@ -132,6 +133,7 @@ dd {
 
 .picture {
   display: grid;
+  margin-top: 1.5rem;
   grid-template-columns: minmax(0, 11rem) 1fr;
   align-items: center;
   gap: 1rem;

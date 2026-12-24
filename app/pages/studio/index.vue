@@ -8,25 +8,15 @@
 
     <div class="columns">
       <BasePanel title="Co zobaczą widzowie">
-        <template v-if="stream">
-          <h3>{{ stream.title }}</h3>
-          <p class="description">{{ stream.description }}</p>
-          <div class="picker">
-            <BaseImagePicker :upload="uploadThumbnail">
-              {{ stream.thumbnail_key ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
-            </BaseImagePicker>
-            <BaseButton :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
-              Otwórz stronę transmisji
-            </BaseButton>
-          </div>
-        </template>
-
-        <form v-else novalidate @submit.prevent="submit">
-          <BaseField name="title" label="Tytuł" autocomplete="off" :limit="STREAM_TEXT_LIMIT" />
-          <BaseField name="description" label="Opis" multiline :limit="STREAM_TEXT_LIMIT" />
-          <p class="failure" role="alert">{{ failure }}</p>
-          <BaseButton type="submit" :pending="isSubmitting">Utwórz transmisję</BaseButton>
-        </form>
+        <StreamForm :stream :save />
+        <div v-if="stream" class="picker">
+          <BaseImagePicker :upload="uploadThumbnail">
+            {{ stream.thumbnail_key ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
+          </BaseImagePicker>
+          <BaseButton :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
+            Otwórz stronę transmisji
+          </BaseButton>
+        </div>
       </BasePanel>
 
       <div class="column">
@@ -63,31 +53,10 @@
 </template>
 
 <script setup lang="ts">
-import { useForm } from 'vee-validate'
-
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Nadawaj' })
 
-const { stream, live, ingest, ingestFailure, create, uploadThumbnail } = await useStudio()
-
-const { handleSubmit, isSubmitting } = useForm({
-  validationSchema: streamSchema,
-  initialValues: { title: '', description: '' }
-})
-const failure = ref('')
-
-const messages = {
-  'stream.already_active': 'Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.'
-}
-
-const submit = handleSubmit(async body => {
-  failure.value = ''
-  try {
-    await create(body)
-  } catch (error) {
-    failure.value = describeApiError(error, messages)
-  }
-})
+const { stream, live, ingest, ingestFailure, save, uploadThumbnail } = await useStudio()
 </script>
 
 <style scoped>
@@ -115,22 +84,6 @@ const submit = handleSubmit(async body => {
   gap: 1.5rem;
 }
 
-form {
-  display: grid;
-  justify-items: start;
-  gap: 0.5rem;
-}
-
-form > .field {
-  width: 100%;
-}
-
-h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  overflow-wrap: anywhere;
-}
-
 .description {
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
@@ -142,11 +95,6 @@ h3 {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
-}
-
-.failure {
-  color: var(--color-error-text);
-  font-size: 0.875rem;
 }
 
 @media (width < 48rem) {
