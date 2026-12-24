@@ -4,6 +4,7 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <AppSnackbar />
 </template>
 
 <script setup lang="ts">
