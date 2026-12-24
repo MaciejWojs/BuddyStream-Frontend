@@ -1,3 +1,6 @@
+/** The stream that the signed-in user broadcasts in the sample data. */
+export const SAMPLE_OWN_STREAM = 'wlasna'
+
 /** Stands in for `useChat` on sample streams, which the backend does not know. Somebody writes every few seconds. */
 export function useMockChat(streamId: string, live = true): ReturnType<typeof useChat> {
   const { user } = storeToRefs(useUserStore())
