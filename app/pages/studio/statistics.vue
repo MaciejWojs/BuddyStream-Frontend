@@ -60,9 +60,9 @@ useHead({ title: 'Statystyki' })
 
 const { statistics, status } = useLiveStatistics()
 const { months, load } = useStreamMonths()
-// The stream that has just ended counts too.
-watch(status, (now, before) => {
-  if (before === 'live' && now === 'not_live') load()
+// The stream that has just ended counts too, even if it ended while the connection was lost.
+watch(status, now => {
+  if (now === 'not_live') load()
 })
 
 const notices = {
