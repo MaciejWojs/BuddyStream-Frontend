@@ -60,7 +60,8 @@ const submit = handleSubmit(async body => {
   } catch (error) {
     const { code } = readApiError(error)
     if (code === 'user.already_exists') setErrors({ email: 'Ten e-mail ma już konto. Zaloguj się.' })
-    else if (code === 'user.username.taken') setErrors({ username: 'Ta nazwa jest już zajęta. Wybierz inną.' })
+    else if (code === 'user.username.taken' || code === 'user.username.reserved')
+      setErrors({ username: 'Ta nazwa jest już zajęta. Wybierz inną.' })
     else failure.value = describeApiError(error, {})
   }
 })
