@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 function createMessage(id: string, createdAt = '2026-12-23T20:00:00.000Z'): ChatMessage {
-  return { id, authorId: 'author', streamId: 'stream', body: id, createdAt }
+  const author = { id: 'author', username: 'autor', avatar_key: null, avatar_placeholder: null }
+  return { id, author, authorId: author.id, streamId: 'stream', body: id, createdAt }
 }
 
 describe('addChatMessage', () => {

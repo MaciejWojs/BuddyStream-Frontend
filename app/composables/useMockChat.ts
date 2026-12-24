@@ -41,6 +41,10 @@ export function useMockChat(streamId: string, live = true): ReturnType<typeof us
     }
   }
 
+  /** The people of the chat are only in its messages. */
+  const findAuthor = (userId: string) =>
+    [...messages.value, ...removed.value].find(({ authorId }) => authorId === userId)!.author
+
   const moderation = {
     async restore(messageId: string) {
       insertChatMessage(
@@ -52,7 +56,7 @@ export function useMockChat(streamId: string, live = true): ReturnType<typeof us
     async block(userId: string, seconds: number) {
       const expiresAt = new Date(Date.now() + seconds * 1000).toISOString()
       await moderation.unblock(userId)
-      blocks.value.push({ userId, blockedBy: user.value!.id, expiresAt })
+      blocks.value.push({ user: findAuthor(userId), userId, blockedBy: user.value!.id, expiresAt })
       return expiresAt
     },
     async unblock(userId: string) {

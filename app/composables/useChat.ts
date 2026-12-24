@@ -45,6 +45,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
     // The backend sends the message only to the others.
     addChatMessage(messages.value, {
       id,
+      author: user.value!,
       authorId: user.value!.id,
       streamId,
       body,

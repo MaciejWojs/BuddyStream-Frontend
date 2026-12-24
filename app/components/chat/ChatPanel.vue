@@ -6,7 +6,6 @@
         v-if="moderation && (permissions?.canRestore || permissions?.canBlock)"
         :moderation
         :permissions
-        :get-name
       />
       <ChatSettings v-model="settings" />
     </div>
@@ -14,11 +13,10 @@
     <ChatMessageList v-if="status === 'joined' && messages.length" v-slot="{ message }" :messages>
       <ChatMessageItem
         :message
-        v-bind="getAuthor(message)"
         :removable="!closedNote && !!remove && (permissions?.canDelete || message.authorId === user?.id)"
         :blockable="!closedNote && permissions?.canBlock && message.authorId !== user?.id"
         @remove="removeMessage(message.id)"
-        @block="askToBlock(message.authorId)"
+        @block="askToBlock(message.author)"
       />
     </ChatMessageList>
     <div v-else class="notice" role="status">
@@ -42,7 +40,12 @@
     </p>
     <ChatComposer v-else v-model:failure="failure" class="footer" :status :send="send!" />
 
-    <ChatBlockDialog v-if="permissions?.canBlock" ref="blockDialog" :name="getName(blockTarget)" @confirm="block" />
+    <ChatBlockDialog
+      v-if="permissions?.canBlock"
+      ref="blockDialog"
+      :name="blockTarget?.username ?? ''"
+      @confirm="block"
+    />
   </section>
 </template>
 
@@ -83,19 +86,6 @@ const notices = {
   failed: 'Nie udało się połączyć z czatem.'
 }
 
-// Real messages carry only the id of their author, and the backend has no way yet to look up a name.
-function getAuthor({ author, authorId }: Pick<ChatMessage, 'author' | 'authorId'>) {
-  const known = author ?? (authorId === user.value?.id ? user.value : null)
-  return known
-    ? { author: known.username, avatarKey: known.avatar_key, placeholder: known.avatar_placeholder }
-    : { author: `Widz ${authorId.slice(-4)}` }
-}
-
-/** Somebody in the moderation list may have written nothing that is still here. */
-function getName(userId: string) {
-  return getAuthor(messages.find(({ authorId }) => authorId === userId) ?? { authorId: userId }).author
-}
-
 const { failure, undo, undoable, attempt, revert } = useUndo()
 
 const removeMessage = (id: string) =>
@@ -105,18 +95,18 @@ const removeMessage = (id: string) =>
   })
 
 const blockDialog = useTemplateRef('blockDialog')
-const blockTarget = ref('')
+const blockTarget = ref<UserSummary>()
 
-function askToBlock(userId: string) {
-  blockTarget.value = userId
+function askToBlock(author: UserSummary) {
+  blockTarget.value = author
   blockDialog.value?.open()
 }
 
 const block = (seconds: number) =>
   attempt(async () => {
-    const userId = blockTarget.value
-    const end = await moderation!.block(userId, seconds)
-    return { text: `${getName(userId)}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(userId) }
+    const { id, username } = blockTarget.value!
+    const end = await moderation!.block(id, seconds)
+    return { text: `${username}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(id) }
   })
 </script>
 

@@ -1,12 +1,12 @@
 export interface ChatMessage {
   id: string
+  author: UserSummary
   authorId: string
   streamId: string
   body: string
   createdAt: string
   updatedAt?: string
   /** MOCK from here on: the backend sends none of these yet. */
-  author?: UserSummary
   moderator?: boolean
   /** In a recording, the second it was written in. */
   at?: number
@@ -18,7 +18,7 @@ export interface RemovedMessage extends ChatMessage {
 }
 
 /** The socket does not say when it was placed. */
-export type PlacedBlock = Omit<ChatBlock, 'createdAt'>
+export type PlacedBlock = Omit<ChatBlock, 'createdAt'> & { user: UserSummary }
 
 export interface ChatPermissions {
   canDelete: boolean
