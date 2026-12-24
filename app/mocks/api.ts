@@ -12,6 +12,8 @@ export async function mockApi(path: string, { method = 'GET', body }: { method?:
       return Object.assign(mockUser, body)
     case 'PUT /users/me/avatar':
       return Object.assign(mockUser, { avatar_key: image })
+    case 'GET /statistics/months':
+      return []
     case 'POST /channels':
       return { id: 'mock-channel', ownerId: mockUser.id, createdAt: new Date().toISOString() }
     case 'GET /channels/mock-channel/ingest':

@@ -18,6 +18,22 @@ export function formatRecordings(count: number) {
   return `${formatNumber(count)} ${form}`
 }
 
+export function formatMessages(count: number) {
+  return `${formatNumber(count)} ${count === 1 ? 'wiadomość' : 'wiadomości'}`
+}
+
+export function formatStreams(count: number) {
+  const form = { one: 'transmisja', few: 'transmisje' }[plural.select(count) as 'one' | 'few'] ?? 'transmisji'
+  return `${formatNumber(count)} ${form}`
+}
+
+/** Milliseconds as `1 godz. 30 min`. */
+export function formatLength(ms: number) {
+  const minutes = Math.round(ms / 60_000)
+  const hours = Math.floor(minutes / 60)
+  return [hours && `${hours} godz.`, (minutes % 60 || !hours) && `${minutes % 60} min`].filter(Boolean).join(' ')
+}
+
 /** Seconds as `1:42:10`. */
 export function formatDuration(seconds: number) {
   const pad = (value: number) => String(Math.floor(value)).padStart(2, '0')
