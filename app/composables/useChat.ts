@@ -26,12 +26,16 @@ export function useChat(streamId: string, onEnded?: () => void) {
     }
   })
 
+  /** Came while joining, so it is newer than what the answer may say. */
+  let newerPermissions: ChatPermissions | undefined
+
   async function join() {
     status.value = 'connecting'
+    newerPermissions = undefined
     try {
       const joined = await ask('chat:join', {})
       messages.value = joined.messages
-      permissions.value = joined
+      permissions.value = newerPermissions ?? joined
       reactions.value = joined.reactions
       setBlockedUntil(joined.blockedUntil)
       status.value = 'joined'
@@ -106,6 +110,10 @@ export function useChat(streamId: string, onEnded?: () => void) {
   socket.on('chat.message.deleted', ({ id }) => drop(id))
   socket.on('chat.message.restored', message => insertChatMessage(messages.value, message))
   socket.on('chat.reactions.changed', ({ likes, dislikes }) => Object.assign(reactions.value, { likes, dislikes }))
+  socket.on('chat.permissions.changed', changed => {
+    if (status.value === 'joined') permissions.value = changed
+    else newerPermissions = changed
+  })
   // The whole room hears about every block.
   socket.on('chat.block.placed', ({ userId, expiresAt }) => {
     if (userId === user.value?.id) setBlockedUntil(expiresAt)

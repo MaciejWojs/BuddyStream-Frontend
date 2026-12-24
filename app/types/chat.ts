@@ -52,6 +52,8 @@ export interface ChatServerEvents {
   'chat.message.restored': (message: ChatMessage) => void
   'chat.block.placed': (block: Pick<PlacedBlock, 'userId' | 'expiresAt'>) => void
   'chat.block.lifted': (block: Pick<PlacedBlock, 'userId'>) => void
+  /** Only to the user whose roles have changed. */
+  'chat.permissions.changed': (permissions: ChatPermissions) => void
   'chat.reactions.changed': (counts: Omit<StreamReactions, 'own'>) => void
   'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }

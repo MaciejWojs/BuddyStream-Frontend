@@ -27,6 +27,7 @@
     </div>
 
     <div role="status">
+      <p v-if="notice" class="undo">{{ notice }}</p>
       <p v-if="undoable && undo" class="undo">
         <span>{{ undo.text }}</span>
         <BaseButton variant="secondary" @click="revert">Cofnij</BaseButton>
@@ -85,6 +86,16 @@ const notices = {
   not_found: 'Nie ma takiej transmisji.',
   failed: 'Nie udało się połączyć z czatem.'
 }
+
+const isModerator = computed(
+  () => permissions && (permissions.canDelete || permissions.canRestore || permissions.canBlock)
+)
+const notice = refAutoReset('', 8000)
+watch(isModerator, (now, before) => {
+  // Before joining it is not known yet.
+  if (before === undefined) return
+  notice.value = now ? 'Jesteś teraz moderatorem tego czatu.' : 'Nie jesteś już moderatorem tego czatu.'
+})
 
 const { failure, undo, undoable, attempt, revert } = useUndo()
 

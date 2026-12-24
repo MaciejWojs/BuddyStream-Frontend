@@ -118,6 +118,26 @@ describe('useChat', () => {
     expect(chat.reactions.value).toEqual({ likes: 1, dislikes: 2, own: null })
   })
 
+  it('takes over the permissions that change while the chat is open', async () => {
+    const chat = await openChat()
+    const granted = { canDelete: true, canRestore: true, canBlock: true }
+    await receive('chat.permissions.changed', granted)
+    expect(chat.permissions.value).toEqual(granted)
+  })
+
+  it('does not let a late answer to the join bring back old permissions', async () => {
+    const chat = await openChat()
+    const answer = Promise.withResolvers<object>()
+    socket.emitWithAck.mockReturnValueOnce(answer.promise)
+    await receive('connect')
+    await receive('chat.permissions.changed', permissions)
+    answer.resolve({ messages: [], reactions, blockedUntil: null, canDelete: true, canRestore: true, canBlock: true })
+    await flushPromises()
+
+    expect(chat.status.value).toBe('joined')
+    expect(chat.permissions.value).toEqual(permissions)
+  })
+
   it('lets the user write again when the block ends', async () => {
     const chat = await openChat()
     vi.useFakeTimers()
