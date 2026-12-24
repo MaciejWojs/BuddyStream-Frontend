@@ -46,7 +46,7 @@
       </div>
 
       <div class="column">
-        <ModeratorsPanel title="Moderatorzy na twoim czacie">
+        <ModeratorsPanel id="moderators" title="Moderatorzy na twoim czacie">
           <p class="note">Mogą usuwać wiadomości podczas twoich transmisji.</p>
         </ModeratorsPanel>
         <BasePanel title="To urządzenie">
