@@ -6,9 +6,15 @@ export function useApi() {
     return mock as unknown as typeof $fetch
   }
 
+  const event = useRequestEvent()
   return $fetch.create({
     baseURL: (import.meta.server && config.apiBase) || config.public.apiBase,
     credentials: 'include',
-    headers: useRequestHeaders(['cookie'])
+    headers: useRequestHeaders(['cookie']),
+    onRequest({ options }) {
+      // Renewed during this SSR, so the cookie of the visitor is out of date.
+      const accessToken = event?.context.accessToken
+      if (accessToken) options.headers.set('cookie', `accessToken=${accessToken}`)
+    }
   })
 }
