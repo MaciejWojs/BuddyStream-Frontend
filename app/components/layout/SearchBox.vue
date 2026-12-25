@@ -1,16 +1,19 @@
 <template>
-  <form role="search" action="/search" @submit.prevent="navigateTo({ path: '/search', query: { q: query } })">
-    <Icon name="lucide:search" size="1.25rem" aria-hidden="true" />
-    <input
-      v-model="query"
-      type="search"
-      name="q"
-      required
-      aria-label="Szukaj"
-      placeholder="Szukaj nadawców i transmisji"
-      enterkeyhint="search"
-    />
-  </form>
+  <div class="search">
+    <form role="search" action="/search" @submit.prevent="navigateTo({ path: '/search', query: { q: query } })">
+      <Icon name="lucide:search" size="1.25rem" aria-hidden="true" />
+      <input
+        v-model="query"
+        type="search"
+        name="q"
+        required
+        aria-label="Szukaj"
+        placeholder="Szukaj nadawców i transmisji"
+        enterkeyhint="search"
+      />
+    </form>
+    <CommandPalette />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -28,7 +31,8 @@ watch(
 </script>
 
 <style scoped>
-form {
+/* The hint of the palette lies over the field. */
+.search {
   position: relative;
 }
 
@@ -43,7 +47,7 @@ form > :deep(svg) {
 input {
   width: 100%;
   height: 2.75rem;
-  padding: 0 1rem 0 3rem;
+  padding: 0 5rem 0 3rem;
   border: 1px solid var(--color-field-line);
   border-radius: var(--radius);
   background: var(--color-surface);

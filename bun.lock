@@ -8,6 +8,7 @@
         "@nuxt/fonts": "1.2.2",
         "@nuxt/icon": "^2.6.5",
         "@pinia/nuxt": "1.0.4",
+        "@tanstack/vue-hotkeys": "^1.1.0",
         "@tanstack/vue-virtual": "^3.14.4",
         "@vueuse/nuxt": "15.1.0",
         "amazon-ivs-player": "1.59.0",
@@ -435,7 +436,11 @@
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
 
+    "@tanstack/hotkeys": ["@tanstack/hotkeys@1.1.0", "", {}, "sha512-p3/D+XIgHS3x3JVD6zD14z13INQsBoPAzIMkB8byrp1uLKxg5PIy2dLthC2foq6ZXTWHv3gRI6TTfVewJQA9Gw=="],
+
     "@tanstack/virtual-core": ["@tanstack/virtual-core@3.22.2", "", {}, "sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg=="],
+
+    "@tanstack/vue-hotkeys": ["@tanstack/vue-hotkeys@1.1.0", "", { "dependencies": { "@tanstack/hotkeys": "1.1.0" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-GJdxE0pREpQPG4KyQKd1XkPoYyzHxf0IYaM7lAowuHD4MlF2LVgz7XV5xr+s9QgpXYpn4MzTsOhSHE9Hn0Z9vg=="],
 
     "@tanstack/vue-virtual": ["@tanstack/vue-virtual@3.14.4", "", { "dependencies": { "@tanstack/virtual-core": "3.22.2" }, "peerDependencies": { "vue": "^2.7.0 || ^3.0.0" } }, "sha512-uXU2S/MEGXRSFmfybCgeRRFNDV77LaPqEcsIRadm2UyQ93efdn1aL4g5fVTj/dbim64l7cV51IBwRycP2eTPjA=="],
 
