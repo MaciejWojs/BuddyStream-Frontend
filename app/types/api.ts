@@ -2419,7 +2419,94 @@ export interface paths {
     }
     options?: never
     head?: never
-    patch?: never
+    /**
+     * Change stream title and description
+     * @description Works also during and after the stream. Everybody who watches it gets `stream.changed` over Socket.IO.
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description Identifier of the stream */
+          streamId: string
+        }
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      /** @description New title and description */
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @description Title of the stream */
+            title: string
+            /** @description Description of the stream */
+            description: string
+          }
+        }
+      }
+      responses: {
+        /** @description Stream changed */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Stream']
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
     trace?: never
   }
   '/api/v1/streams/{streamId}/thumbnail': {

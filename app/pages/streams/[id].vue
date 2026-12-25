@@ -55,14 +55,19 @@ const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => getSt
 const { mocks } = useRuntimeConfig().public
 if (!mocks && !useUserStore().isLoggedIn) await navigateTo('/login')
 
-useHead({ title: stream.value?.title ?? 'Transmisja' })
-if (stream.value?.description) useSeoMeta({ description: stream.value.description })
+useHead({ title: () => stream.value?.title ?? 'Transmisja' })
+useSeoMeta({ description: () => stream.value?.description })
 
 const { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation } = mocks
   ? useMockChat(id, stream.value?.status === 'live')
-  : useChat(id, refresh)
+  : useChat(id, {
+      onEnded: refresh,
+      onChanged: appearance => {
+        if (stream.value) stream.value = { ...stream.value, ...appearance }
+      }
+    })
 
-// Nothing tells the page that a stream has started, only that it has ended. Later only the viewers change.
+// Nothing tells the page that a stream has started, only that it has changed or ended. Later this reads the viewers.
 usePolling(
   stream,
   () => getStream(id),

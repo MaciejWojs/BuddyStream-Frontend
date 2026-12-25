@@ -35,6 +35,7 @@ const message: ChatMessage = {
 const permissions = { canDelete: false, canRestore: false, canBlock: false }
 const reactions: StreamReactions = { likes: 2, dislikes: 1, own: 'like' }
 
+const onChanged = vi.fn()
 let wrapper: VueWrapper
 
 async function openChat(answer: object = {}) {
@@ -42,7 +43,7 @@ async function openChat(answer: object = {}) {
   let chat!: ReturnType<typeof useChat>
   wrapper = await mountSuspended({
     setup() {
-      chat = useChat('stream')
+      chat = useChat('stream', { onChanged })
       return () => null
     }
   })
@@ -105,6 +106,14 @@ describe('useChat', () => {
 
     await receive('chat.message.restored', message)
     expect(chat.messages.value).toEqual([message])
+  })
+
+  it('passes on what the owner has changed in the stream', async () => {
+    const chat = await openChat()
+    const appearance = { title: 'Noc', description: 'Sowy', thumbnail_key: null, thumbnail_placeholder: null }
+    await receive('stream.changed', { streamId: 'stream', ...appearance })
+    expect(onChanged).toHaveBeenCalledWith(expect.objectContaining(appearance))
+    expect(chat.status.value).toBe('joined')
   })
 
   it('keeps the own reaction when others react', async () => {

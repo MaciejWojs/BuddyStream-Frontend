@@ -22,9 +22,9 @@ definePageMeta({ middleware: 'auth' })
 useHead({ title: 'Obserwowani' })
 
 const { items, ids } = storeToRefs(useFollowingStore())
-const { data: streams } = await useAsyncData('streams', useStreams())
+const { items: streams } = storeToRefs(useLiveStreamsStore())
 
-const live = computed(() => streams.value?.filter(({ owner }) => ids.value.includes(owner.id)) ?? [])
+const live = computed(() => streams.value.filter(({ owner }) => ids.value.includes(owner.id)))
 </script>
 
 <style scoped>

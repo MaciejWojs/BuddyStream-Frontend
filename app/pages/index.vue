@@ -26,11 +26,11 @@
 </template>
 
 <script setup lang="ts">
-const { data: streams } = await useAsyncData('streams', useStreams())
+const { items: streams } = storeToRefs(useLiveStreamsStore())
 const { data: recordings } = await useAsyncData('recordings', useRecordings())
 
-const featured = computed(() => streams.value?.[0])
-const others = computed(() => streams.value?.slice(1) ?? [])
+const featured = computed(() => streams.value[0])
+const others = computed(() => streams.value.slice(1))
 </script>
 
 <style scoped>

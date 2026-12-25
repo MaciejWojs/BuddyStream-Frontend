@@ -58,6 +58,8 @@ if (!channel.value) {
   })
 }
 
+usePolling(channel, () => getChannel(username))
+
 useHead({ title: username })
 </script>
 

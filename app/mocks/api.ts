@@ -38,6 +38,8 @@ export async function mockApi(
         createdAt: new Date().toISOString(),
         ...(body as StreamBody)
       })
+    case `PATCH /streams/${SAMPLE_OWN_STREAM}`:
+      return Object.assign(ownChannel!.stream!, body)
     case `PUT /streams/${SAMPLE_OWN_STREAM}/thumbnail`:
       return Object.assign(ownChannel!.stream!, { thumbnail_key: image, thumbnail_placeholder: null })
     default:

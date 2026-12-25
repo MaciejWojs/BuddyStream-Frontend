@@ -45,6 +45,9 @@ interface ChatJoined extends ChatPermissions {
   blockedUntil: string | null
 }
 
+/** What the owner can change while people are watching. */
+export type StreamAppearance = Pick<StreamDetails, 'title' | 'description' | 'thumbnail_key' | 'thumbnail_placeholder'>
+
 export interface ChatServerEvents {
   'chat.message.sent': (message: ChatMessage) => void
   'chat.message.edited': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
@@ -55,6 +58,7 @@ export interface ChatServerEvents {
   /** Only to the user whose roles have changed. */
   'chat.permissions.changed': (permissions: ChatPermissions) => void
   'chat.reactions.changed': (counts: Omit<StreamReactions, 'own'>) => void
+  'stream.changed': (stream: StreamAppearance & { streamId: string }) => void
   'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }
 

@@ -12,11 +12,17 @@ export async function useStudio() {
 
   const createChannel = useCreateChannel()
   const createStream = useCreateStream()
+  const changeDetails = useChangeStreamDetails()
   const changeThumbnail = useChangeStreamThumbnail()
 
-  async function create(body: StreamBody) {
-    const { id } = channel.value ?? (await createChannel())
-    await createStream(id, body)
+  /** Creates the stream, or changes the one that is there. */
+  async function save(body: StreamBody) {
+    if (stream.value) {
+      await changeDetails(stream.value.id, body)
+    } else {
+      const { id } = channel.value ?? (await createChannel())
+      await createStream(id, body)
+    }
     channel.value = await getOwnChannel()
   }
 
@@ -45,5 +51,5 @@ export async function useStudio() {
   if (import.meta.client) watch(() => channel.value?.id, loadIngest, { immediate: true })
 
   await own
-  return { stream, live, ingest, ingestFailure, create, uploadThumbnail }
+  return { stream, live, ingest, ingestFailure, save, uploadThumbnail }
 }
