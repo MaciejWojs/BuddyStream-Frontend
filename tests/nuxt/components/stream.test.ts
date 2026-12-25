@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { StreamForm, StreamReactions, VideoPlayer } from '#components'
 
@@ -11,7 +11,9 @@ const player = vi.hoisted(() => ({
   getPosition: () => 0,
   load: vi.fn(),
   play: vi.fn(),
-  seekTo: vi.fn()
+  seekTo: vi.fn(),
+  setMuted: vi.fn(),
+  setVolume: vi.fn()
 }))
 vi.mock('amazon-ivs-player', () => ({
   create: () => player,
@@ -78,6 +80,66 @@ describe('VideoPlayer', () => {
     await wrapper.get('input[type=range]').setValue(120)
     expect(player.seekTo).toHaveBeenCalledWith(120)
     expect(onUpdate).toHaveBeenCalledWith(120)
+  })
+
+  describe('with the keyboard', () => {
+    async function openPlayer() {
+      const wrapper = await mountSuspended(VideoPlayer, {
+        props: { item: recording, time: 10 },
+        attachTo: document.body
+      })
+      await vi.waitFor(() => expect(player.setVolume).toHaveBeenCalled())
+      return wrapper
+    }
+
+    async function press(key: string, target: Element = document.body) {
+      for (const type of ['keydown', 'keyup']) {
+        target.dispatchEvent(new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true }))
+      }
+      await nextTick()
+    }
+
+    beforeEach(() => {
+      localStorage.clear()
+      vi.clearAllMocks()
+    })
+
+    it('mutes, and goes back and forward', async () => {
+      const wrapper = await openPlayer()
+      await press('m')
+      expect(player.setMuted).toHaveBeenLastCalledWith(true)
+      expect(wrapper.get<HTMLInputElement>('.volume').element.value).toBe('0')
+
+      await press('ArrowRight')
+      expect(player.seekTo).toHaveBeenLastCalledWith(15)
+      wrapper.unmount()
+    })
+
+    it('leaves the keys to the field that somebody writes in', async () => {
+      const wrapper = await openPlayer()
+      const field = document.body.appendChild(document.createElement('input'))
+      field.focus()
+      await press('m', field)
+      expect(player.setMuted).not.toHaveBeenCalledWith(true)
+      field.remove()
+      wrapper.unmount()
+    })
+
+    it('changes the volume only when the focus is in the player, and remembers it', async () => {
+      const wrapper = await openPlayer()
+      await press('ArrowDown')
+      expect(player.setVolume).toHaveBeenLastCalledWith(1)
+
+      const root = wrapper.get<HTMLElement>('.player').element
+      root.focus()
+      await press('ArrowDown', root)
+      expect(player.setVolume).toHaveBeenLastCalledWith(0.95)
+      wrapper.unmount()
+
+      const again = await openPlayer()
+      expect(player.setVolume).toHaveBeenLastCalledWith(0.95)
+      again.unmount()
+    })
   })
 })
 
