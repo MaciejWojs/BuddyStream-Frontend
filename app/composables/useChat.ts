@@ -15,6 +15,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
   const status = ref<ChatStatus>('connecting')
   /** Until then the user can only read. */
   const blockedUntil = ref<string | null>(null)
+  const reactions = ref<StreamReactions>({ likes: 0, dislikes: 0, own: null })
 
   const { socket, ask } = useChatSocket(streamId, {
     onLost: () => {
@@ -31,6 +32,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
       const joined = await ask('chat:join', {})
       messages.value = joined.messages
       permissions.value = joined
+      reactions.value = joined.reactions
       setBlockedUntil(joined.blockedUntil)
       status.value = 'joined'
     } catch (error) {
@@ -53,6 +55,11 @@ export function useChat(streamId: string, onEnded?: () => void) {
   async function remove(messageId: string) {
     await ask('chat:delete', { messageId })
     drop(messageId)
+  }
+
+  /** `null` takes the reaction back. */
+  async function react(reaction: StreamReaction | null) {
+    reactions.value = await ask('chat:react', { reaction })
   }
 
   /** Refused without the matching one of `permissions`. */
@@ -97,6 +104,7 @@ export function useChat(streamId: string, onEnded?: () => void) {
   })
   socket.on('chat.message.deleted', ({ id }) => drop(id))
   socket.on('chat.message.restored', message => insertChatMessage(messages.value, message))
+  socket.on('chat.reactions.changed', ({ likes, dislikes }) => Object.assign(reactions.value, { likes, dislikes }))
   // The whole room hears about every block.
   socket.on('chat.block.placed', ({ userId, expiresAt }) => {
     if (userId === user.value?.id) setBlockedUntil(expiresAt)
@@ -106,5 +114,5 @@ export function useChat(streamId: string, onEnded?: () => void) {
   })
   socket.on('stream.ended', () => onEnded?.())
 
-  return { messages, status, permissions, blockedUntil, join, send, remove, moderation }
+  return { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation }
 }
