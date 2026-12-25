@@ -39,7 +39,6 @@
 </template>
 
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
@@ -59,10 +58,10 @@ const submit = handleSubmit(async body => {
     await userStore.register(body)
     await navigateTo('/', { replace: true })
   } catch (error) {
-    const code = (error as FetchError).data?.code
+    const { code } = readApiError(error)
     if (code === 'user.already_exists') setErrors({ email: 'Ten e-mail ma już konto. Zaloguj się.' })
     else if (code === 'user.username.taken') setErrors({ username: 'Ta nazwa jest już zajęta. Wybierz inną.' })
-    else failure.value = 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'
+    else failure.value = describeApiError(error, {})
   }
 })
 </script>

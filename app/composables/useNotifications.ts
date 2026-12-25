@@ -1,20 +1,4 @@
-import type { FetchError } from 'ofetch'
 import { lateNotification, notifications } from '~/mocks/data'
-
-export interface UserNotification {
-  id: string
-  read: boolean
-  createdAt: string
-  stream: Pick<StreamSummary, 'id' | 'title' | 'owner'>
-}
-
-/** Data of the `stream_started` event. */
-interface StreamStarted {
-  streamId: string
-  title: string
-  startedAt: string
-  owner: UserSummary
-}
 
 const RETRY_MS = 10_000
 
@@ -71,7 +55,7 @@ export function useNotifications() {
     try {
       await refresh()
     } catch (error) {
-      const { status = 0 } = error as FetchError
+      const { status = 0 } = readApiError(error)
       if (status < 400 || status >= 500) retryLater()
       return
     }

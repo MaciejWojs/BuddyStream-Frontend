@@ -1,8 +1,3 @@
-export interface StreamThumbnail {
-  thumbnail_key: string
-  thumbnail_placeholder: string
-}
-
 /** `PUT /streams/:streamId/thumbnail` */
 export function useChangeStreamThumbnail() {
   const api = useSessionApi()

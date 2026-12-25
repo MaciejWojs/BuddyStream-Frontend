@@ -62,7 +62,6 @@
 </template>
 
 <script setup lang="ts">
-import type { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 
 definePageMeta({ middleware: 'auth', compactNav: true })
@@ -87,7 +86,7 @@ const { handleSubmit, isSubmitting } = useForm({
 })
 const failure = ref('')
 
-const messages: Record<string, string> = {
+const messages = {
   'channel.already_exists':
     'Twój kanał powstał w innej przeglądarce. Na razie tylko w niej możesz przygotować transmisję.',
   'stream.already_active': 'Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.'
@@ -99,7 +98,7 @@ const submit = handleSubmit(async body => {
     draft.value.channelId ??= (await createChannel()).id
     draft.value.stream = await createStream(draft.value.channelId, body)
   } catch (error) {
-    failure.value = messages[(error as FetchError).data?.code] ?? 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'
+    failure.value = describeApiError(error, messages)
   }
 })
 
@@ -114,10 +113,11 @@ watch(
     try {
       ingest.value = await getIngest(channelId)
     } catch (error) {
-      ingestFailure.value =
-        (error as FetchError).data?.code === 'channel.video.not_configured'
-          ? 'Ten kanał powstał, zanim dodaliśmy wideo, więc nie ma klucza.'
-          : 'Nie udało się pobrać klucza. Odśwież stronę.'
+      ingestFailure.value = describeApiError(
+        error,
+        { 'channel.video.not_configured': 'Ten kanał powstał, zanim dodaliśmy wideo, więc nie ma klucza.' },
+        'Nie udało się pobrać klucza. Odśwież stronę.'
+      )
     }
   },
   { immediate: true }
