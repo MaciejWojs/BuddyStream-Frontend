@@ -2,14 +2,14 @@
   <div>
     <h1>Nagrania</h1>
     <StreamGrid v-if="recordings?.length" :items="recordings" />
-    <NoRecordings v-else />
+    <NoRecordings v-else :failed="!!error" />
   </div>
 </template>
 
 <script setup lang="ts">
 useHead({ title: 'Nagrania' })
 
-const { data: recordings } = await useAsyncData('recordings', useRecordings())
+const { data: recordings, error } = await useAsyncData('recordings', useRecordings())
 </script>
 
 <style scoped>

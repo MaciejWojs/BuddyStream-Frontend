@@ -11,6 +11,7 @@
         />
       </li>
     </ul>
+    <p v-else-if="error" class="failure" role="alert">Nie udało się pobrać moderatorów. Odśwież stronę.</p>
     <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
@@ -33,7 +34,7 @@ import { useForm } from 'vee-validate'
 
 defineProps<{ title: string }>()
 
-const { items, add, remove } = useModerators()
+const { items, error, add, remove } = useModerators()
 const adding = ref(false)
 
 const messages = {
