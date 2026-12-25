@@ -9,7 +9,7 @@
     </StreamThumbnail>
     <div class="details">
       <slot />
-      <AppButton :to="`/streams/${stream.id}`" :variant icon="lucide:play">{{ action }}</AppButton>
+      <BaseButton :to="`/streams/${stream.id}`" :variant icon="lucide:play">{{ action }}</BaseButton>
     </div>
   </section>
 </template>

@@ -10,8 +10,8 @@
         </label>
       </fieldset>
       <div class="actions">
-        <AppButton variant="outline" @click="dialog?.close()">Anuluj</AppButton>
-        <AppButton type="submit" variant="danger">Zablokuj</AppButton>
+        <BaseButton variant="outline" @click="dialog?.close()">Anuluj</BaseButton>
+        <BaseButton type="submit" variant="danger">Zablokuj</BaseButton>
       </div>
     </form>
   </dialog>

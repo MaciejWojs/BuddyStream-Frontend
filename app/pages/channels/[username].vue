@@ -11,9 +11,9 @@
         <h1>{{ channel.owner.username }}</h1>
         <p>{{ formatFollowers(channel.followers) }}, {{ formatRecordings(channel.recordings.length) }}</p>
       </div>
-      <AppButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">
+      <BaseButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">
         Ustawienia konta
-      </AppButton>
+      </BaseButton>
       <FollowButton v-else :owner="channel.owner" />
     </header>
 
@@ -22,15 +22,15 @@
       <h2>{{ channel.stream.title }}</h2>
       <p>{{ channel.stream.description }}</p>
     </FeaturedStream>
-    <EmptyState
+    <BaseEmptyState
       v-else-if="own"
       icon="lucide:radio"
       title="Teraz nie nadajesz"
       text="Obserwujący dostaną powiadomienie, gdy zaczniesz."
     >
-      <AppButton to="/studio" icon="lucide:radio">Przygotuj transmisję</AppButton>
-    </EmptyState>
-    <EmptyState
+      <BaseButton to="/studio" icon="lucide:radio">Przygotuj transmisję</BaseButton>
+    </BaseEmptyState>
+    <BaseEmptyState
       v-else
       icon="lucide:radio"
       title="Teraz poza anteną"

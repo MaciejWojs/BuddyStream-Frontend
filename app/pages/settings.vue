@@ -4,7 +4,7 @@
 
     <div class="columns">
       <div class="column">
-        <AppPanel title="Zdjęcie profilowe">
+        <BasePanel title="Zdjęcie profilowe">
           <div class="picture">
             <UserAvatar
               :name="user.username"
@@ -14,12 +14,12 @@
             />
             <div>
               <p>Widać je na czacie, na kanale i w kartach transmisji.</p>
-              <ImagePicker :upload="uploadAvatar">Wgraj zdjęcie</ImagePicker>
+              <BaseImagePicker :upload="uploadAvatar">Wgraj zdjęcie</BaseImagePicker>
             </div>
           </div>
-        </AppPanel>
+        </BasePanel>
 
-        <AppPanel title="Dane konta">
+        <BasePanel title="Dane konta">
           <AccountField
             name="username"
             label="Nazwa użytkownika"
@@ -42,16 +42,16 @@
             :save="email => changeEmail({ email })"
             taken="Ten e-mail należy do innego konta."
           />
-        </AppPanel>
+        </BasePanel>
       </div>
 
       <div class="column">
         <ModeratorsPanel title="Moderatorzy na twoim czacie">
           <p class="note">Mogą usuwać wiadomości podczas twoich transmisji.</p>
         </ModeratorsPanel>
-        <AppPanel title="To urządzenie">
-          <AppButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</AppButton>
-        </AppPanel>
+        <BasePanel title="To urządzenie">
+          <BaseButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</BaseButton>
+        </BasePanel>
       </div>
     </div>
   </div>

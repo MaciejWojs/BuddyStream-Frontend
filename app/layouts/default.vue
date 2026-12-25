@@ -7,7 +7,7 @@
       <SearchBox />
       <div class="account">
         <template v-if="user">
-          <AppButton to="/studio" icon="lucide:radio"><span class="label">Nadawaj</span></AppButton>
+          <BaseButton to="/studio" icon="lucide:radio"><span class="label">Nadawaj</span></BaseButton>
           <NotificationsMenu />
           <NuxtLink :to="`/channels/${user.username}`" class="profile" aria-label="Twój kanał" title="Twój kanał">
             <UserAvatar :name="user.username" :avatar-key="user.avatar_key" :placeholder="user.avatar_placeholder" />
@@ -15,7 +15,7 @@
         </template>
         <template v-else>
           <NuxtLink to="/login">Zaloguj się</NuxtLink>
-          <AppButton to="/register">Załóż konto</AppButton>
+          <BaseButton to="/register">Załóż konto</BaseButton>
         </template>
       </div>
     </header>

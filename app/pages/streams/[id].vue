@@ -12,7 +12,7 @@
         <template v-if="stream">
           <h2>Transmisja się skończyła</h2>
           <p v-if="sample">Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
-          <AppButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</AppButton>
+          <BaseButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</BaseButton>
         </template>
         <template v-else>
           <h1 class="visually-hidden">Transmisja</h1>
@@ -23,7 +23,7 @@
 
     <template #actions>
       <span v-if="stream?.status === 'live' && stream.startedAt">
-        Na antenie: <ElapsedTime :since="stream.startedAt" />
+        Na antenie: <BaseElapsedTime :since="stream.startedAt" />
       </span>
     </template>
 

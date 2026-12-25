@@ -3,7 +3,7 @@
     <h1>Załóż konto</h1>
 
     <AuthForm action="Załóż konto" :pending="isSubmitting" :failure @submit="submit">
-      <FormField
+      <BaseField
         name="username"
         label="Nazwa użytkownika"
         autocomplete="nickname"
@@ -13,7 +13,7 @@
         enterkeyhint="next"
       />
       <!-- People sign in with the e-mail, so this is what password managers should save as the username. -->
-      <FormField
+      <BaseField
         name="email"
         label="E-mail"
         type="email"

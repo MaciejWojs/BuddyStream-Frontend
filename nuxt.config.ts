@@ -11,6 +11,8 @@ export default defineNuxtConfig({
       vueCompilerOptions: { checkUnknownComponents: true }
     }
   },
+  // A component is called by the name of its file, whatever folder it is in.
+  components: [{ path: '~/components', pathPrefix: false }],
   // The component gallery is only for development.
   $production: { ignore: ['app/pages/components.vue'] },
   devServer: { port: 3001 },

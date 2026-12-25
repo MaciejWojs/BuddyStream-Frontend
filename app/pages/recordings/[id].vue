@@ -5,9 +5,9 @@
     </template>
 
     <template #actions>
-      <AppButton variant="secondary" icon="lucide:heart" :class="{ liked }" :aria-pressed="liked" @click="like">
+      <BaseButton variant="secondary" icon="lucide:heart" :class="{ liked }" :aria-pressed="liked" @click="like">
         Podoba mi się: {{ formatNumber(recording.likes + Number(liked)) }}
-      </AppButton>
+      </BaseButton>
     </template>
 
     <template #before-description>

@@ -2,14 +2,14 @@
   <div class="following">
     <h1>Obserwowani</h1>
 
-    <EmptyState
+    <BaseEmptyState
       v-if="!items.length"
       icon="lucide:users"
       title="Nikogo jeszcze nie obserwujesz"
       text="Kanały, które zaobserwujesz, znajdziesz w tym miejscu."
     >
-      <AppButton to="/streams">Zobacz, kto nadaje</AppButton>
-    </EmptyState>
+      <BaseButton to="/streams">Zobacz, kto nadaje</BaseButton>
+    </BaseEmptyState>
 
     <StreamGrid v-if="live.length" title="Na żywo teraz" :items="live" />
 

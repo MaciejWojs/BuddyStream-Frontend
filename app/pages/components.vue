@@ -3,17 +3,17 @@
   <div class="gallery">
     <h1>Komponenty</h1>
 
-    <AppPanel title="Przyciski">
+    <BasePanel title="Przyciski">
       <div class="row">
-        <AppButton icon="lucide:radio">Główny</AppButton>
-        <AppButton variant="secondary" icon="lucide:upload">Drugi</AppButton>
-        <AppButton variant="outline" icon="lucide:log-out">Z ramką</AppButton>
-        <AppButton variant="danger">Koniec</AppButton>
-        <AppButton pending>W toku</AppButton>
+        <BaseButton icon="lucide:radio">Główny</BaseButton>
+        <BaseButton variant="secondary" icon="lucide:upload">Drugi</BaseButton>
+        <BaseButton variant="outline" icon="lucide:log-out">Z ramką</BaseButton>
+        <BaseButton variant="danger">Koniec</BaseButton>
+        <BaseButton pending>W toku</BaseButton>
       </div>
-    </AppPanel>
+    </BasePanel>
 
-    <AppPanel title="Awatary i odznaki">
+    <BasePanel title="Awatary i odznaki">
       <div class="row">
         <UserAvatar name="maciek" :size="1.75" />
         <UserAvatar name="kasia_w" />
@@ -22,12 +22,12 @@
         <StatusBadge label="1:12:09" />
         <StatusBadge label="Czeka na sygnał" />
       </div>
-    </AppPanel>
+    </BasePanel>
 
-    <AppPanel title="Pola">
-      <FormField name="sample" label="Etykieta" hint="Pomoc" :limit="255" />
-      <FormField name="sampleText" label="Dłuższy tekst" multiline :limit="255" />
-    </AppPanel>
+    <BasePanel title="Pola">
+      <BaseField name="sample" label="Etykieta" hint="Pomoc" :limit="255" />
+      <BaseField name="sampleText" label="Dłuższy tekst" multiline :limit="255" />
+    </BasePanel>
 
     <section>
       <h2>Karty transmisji</h2>
@@ -45,14 +45,14 @@
       </p>
     </section>
 
-    <AppPanel title="Obserwowane kanały">
+    <BasePanel title="Obserwowane kanały">
       <div class="narrow">
         <ChannelRow :owner="streams[0]!.owner" :stream="streams[0]" />
         <ChannelRow :owner="plainUser" />
       </div>
-    </AppPanel>
+    </BasePanel>
 
-    <AppPanel title="Wiadomości">
+    <BasePanel title="Wiadomości">
       <ul class="narrow">
         <ChatMessageItem author="kasia_w" :message="{ body: 'jest, wycisz i odcisz', createdAt }" />
         <ChatMessageItem author="bartek99" :message="{ body: 'a'.repeat(60), createdAt, updatedAt: createdAt }" />
@@ -64,11 +64,11 @@
           blockable
         />
       </ul>
-    </AppPanel>
+    </BasePanel>
 
-    <EmptyState icon="lucide:users" title="Pusty stan" text="Mówi, czego tu brakuje i skąd się weźmie.">
-      <AppButton>Działanie</AppButton>
-    </EmptyState>
+    <BaseEmptyState icon="lucide:users" title="Pusty stan" text="Mówi, czego tu brakuje i skąd się weźmie.">
+      <BaseButton>Działanie</BaseButton>
+    </BaseEmptyState>
   </div>
 </template>
 

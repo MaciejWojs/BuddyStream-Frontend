@@ -3,7 +3,7 @@
     <label :for="id">{{ label }}</label>
     <div class="control">
       <input :id :value :type="secret ? 'password' : 'text'" readonly autocomplete="off" />
-      <IconButton
+      <BaseIconButton
         :icon="copied ? 'lucide:check' : 'lucide:copy'"
         :label="copied ? 'Skopiowano' : `Kopiuj: ${label}`"
         @click="copy()"

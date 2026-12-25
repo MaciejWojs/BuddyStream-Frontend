@@ -1,8 +1,8 @@
 <template>
   <div>
-    <AppButton variant="secondary" icon="lucide:upload" :pending @click="open()">
+    <BaseButton variant="secondary" icon="lucide:upload" :pending @click="open()">
       <slot />
-    </AppButton>
+    </BaseButton>
     <p class="failure" role="alert">{{ failure }}</p>
   </div>
 </template>

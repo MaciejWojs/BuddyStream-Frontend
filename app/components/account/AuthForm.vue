@@ -3,7 +3,7 @@
   <form ref="form" method="post" novalidate @submit.prevent="emit('submit')">
     <slot />
     <p class="failure" role="alert">{{ failure }}</p>
-    <AppButton type="submit" :pending>{{ action }}</AppButton>
+    <BaseButton type="submit" :pending>{{ action }}</BaseButton>
   </form>
 </template>
 

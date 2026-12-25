@@ -1,12 +1,12 @@
 <template>
   <div>
-    <IconButton
+    <BaseIconButton
       icon="lucide:bell"
       :label="unread ? `Powiadomienia, nowe: ${unread}` : 'Powiadomienia'"
       popovertarget="notifications"
     >
       <span v-if="unread" class="dot" />
-    </IconButton>
+    </BaseIconButton>
 
     <section id="notifications" ref="menu" popover aria-label="Powiadomienia" @toggle="onToggle">
       <h2>Powiadomienia</h2>
@@ -21,7 +21,7 @@
     <div role="status">
       <div v-if="shown && latest" class="toast">
         <NotificationLink :key="latest.id" :stream="latest.stream" :created-at="latest.createdAt" @click="hide" />
-        <IconButton icon="lucide:x" label="Zamknij" @click="hide" />
+        <BaseIconButton icon="lucide:x" label="Zamknij" @click="hide" />
       </div>
     </div>
   </div>

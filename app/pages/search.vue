@@ -2,7 +2,7 @@
   <div class="results">
     <h1>{{ query ? `Wyniki dla „${query}”` : 'Szukaj' }}</h1>
 
-    <EmptyState
+    <BaseEmptyState
       v-if="empty"
       icon="lucide:search"
       :title="query ? 'Nic nie pasuje' : 'Czego szukasz?'"

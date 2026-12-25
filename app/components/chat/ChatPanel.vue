@@ -8,7 +8,7 @@
         :permissions
         :get-name
       />
-      <IconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
+      <BaseIconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
       <div id="chat-settings" popover>
         <label><input v-model="settings.times" type="checkbox" /> Pokazuj czas wiadomości</label>
         <label><input v-model="settings.large" type="checkbox" /> Większy tekst</label>
@@ -30,16 +30,16 @@
       </ol>
       <div v-else class="notice" role="status">
         <p>{{ notices[status] }}</p>
-        <AppButton v-if="status === 'not_live' || status === 'failed'" variant="secondary" @click="emit('retry')">
+        <BaseButton v-if="status === 'not_live' || status === 'failed'" variant="secondary" @click="emit('retry')">
           Sprawdź ponownie
-        </AppButton>
+        </BaseButton>
       </div>
     </div>
 
     <div role="status">
       <p v-if="undoable && undo" class="undo">
         <span>{{ undo.text }}</span>
-        <AppButton variant="secondary" @click="revert">Cofnij</AppButton>
+        <BaseButton variant="secondary" @click="revert">Cofnij</BaseButton>
       </p>
     </div>
 

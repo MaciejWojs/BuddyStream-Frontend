@@ -3,7 +3,7 @@
     <h1>Zaloguj się</h1>
 
     <AuthForm action="Zaloguj się" :pending="isSubmitting" :failure @submit="submit">
-      <FormField
+      <BaseField
         name="email"
         label="E-mail"
         type="email"

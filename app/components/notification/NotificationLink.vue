@@ -8,7 +8,7 @@
     <span>
       <strong>{{ stream.owner.username }} jest na żywo</strong>
       <span class="title">{{ stream.title }}</span>
-      <RelativeTime :datetime="createdAt" />
+      <BaseRelativeTime :datetime="createdAt" />
     </span>
   </NuxtLink>
 </template>

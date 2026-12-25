@@ -1,5 +1,5 @@
 <template>
-  <AppButton
+  <BaseButton
     v-if="owner.id !== user?.id"
     :variant="followed ? 'secondary' : 'primary'"
     :icon="followed ? 'lucide:check' : 'lucide:plus'"
@@ -7,7 +7,7 @@
     @click="user ? following.toggle(owner.id) : navigateTo('/login')"
   >
     {{ followed ? 'Obserwujesz' : 'Obserwuj' }}
-  </AppButton>
+  </BaseButton>
 </template>
 
 <script setup lang="ts">

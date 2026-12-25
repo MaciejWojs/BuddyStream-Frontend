@@ -1,5 +1,5 @@
 <template>
-  <FormField
+  <BaseField
     v-bind="props"
     :type="visible ? 'text' : 'password'"
     class="password"
@@ -32,7 +32,7 @@
         </svg>
       </button>
     </template>
-  </FormField>
+  </BaseField>
 </template>
 
 <script setup lang="ts">

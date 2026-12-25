@@ -3,8 +3,8 @@
     <div class="content">
       <header>
         <StatusBadge live />
-        <h1>Na antenie: <ElapsedTime :since="stream.startedAt" /></h1>
-        <AppButton variant="danger" @click="dialog?.showModal()">Zakończ transmisję</AppButton>
+        <h1>Na antenie: <BaseElapsedTime :since="stream.startedAt" /></h1>
+        <BaseButton variant="danger" @click="dialog?.showModal()">Zakończ transmisję</BaseButton>
       </header>
 
       <div class="overview">
@@ -26,15 +26,15 @@
       </div>
 
       <div class="panels">
-        <AppPanel :title="stream.title">
+        <BasePanel :title="stream.title">
           <div class="picture">
             <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
             <div>
               <p>Miniatura na stronie głównej</p>
-              <ImagePicker :upload="changeThumbnail">Zmień miniaturę</ImagePicker>
+              <BaseImagePicker :upload="changeThumbnail">Zmień miniaturę</BaseImagePicker>
             </div>
           </div>
-        </AppPanel>
+        </BasePanel>
         <ModeratorsPanel title="Moderatorzy czatu" />
       </div>
     </div>
@@ -45,8 +45,8 @@
       <h2 id="end-title">Zakończyć transmisję?</h2>
       <p>Widzowie stracą obraz, a czat się zamknie. Nagranie pojawi się na twoim kanale.</p>
       <form method="dialog">
-        <AppButton type="submit" variant="outline">Nadawaj dalej</AppButton>
-        <AppButton variant="danger" @click="navigateTo(`/channels/${user.username}`)">Zakończ</AppButton>
+        <BaseButton type="submit" variant="outline">Nadawaj dalej</BaseButton>
+        <BaseButton variant="danger" @click="navigateTo(`/channels/${user.username}`)">Zakończ</BaseButton>
       </form>
     </dialog>
   </div>

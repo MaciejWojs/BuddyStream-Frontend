@@ -17,7 +17,7 @@
         </NuxtLink>
         <p class="username">{{ item.owner.username }}</p>
         <p v-if="'viewers' in item" class="note live">{{ formatViewers(item.viewers) }}</p>
-        <p v-else class="note"><RelativeTime :datetime="item.recordedAt" /></p>
+        <p v-else class="note"><BaseRelativeTime :datetime="item.recordedAt" /></p>
       </div>
     </div>
   </article>
