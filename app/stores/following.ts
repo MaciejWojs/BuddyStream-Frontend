@@ -4,17 +4,40 @@ export const useFollowingStore = defineStore('following', () => {
   const items = ref<ChannelSummary[]>([])
   const ids = computed(() => items.value.map(({ owner }) => owner.id))
 
+  /** Changes that the backend has not confirmed yet. */
+  const pending = new Set<string>()
+
   async function load() {
-    items.value = await api<ChannelSummary[]>('/users/me/following')
+    const saved = await api<ChannelSummary[]>('/users/me/following')
+    // Without the change it could bring back the old state. The list is read again after the last one.
+    if (!pending.size) items.value = saved
   }
 
-  /** `POST` or `DELETE /users/:userId/follow` */
-  async function toggle(userId: string) {
+  /** `POST` or `DELETE /users/:userId/follow`. Shown at once, and taken back when the backend refuses. */
+  async function toggle(owner: UserSummary) {
+    if (pending.has(owner.id)) return
+    pending.add(owner.id)
+
+    const index = ids.value.indexOf(owner.id)
+    const followed = index !== -1
+    const channel = items.value[index] ?? { owner, followers: 1 }
+    const add = (at: number) => (items.value = items.value.toSpliced(at, 0, channel))
+    const remove = () => (items.value = items.value.filter(item => item.owner.id !== owner.id))
+
+    if (followed) remove()
+    else add(items.value.length)
     try {
-      await api(`/users/${userId}/follow`, { method: ids.value.includes(userId) ? 'DELETE' : 'POST' })
+      await api(`/users/${owner.id}/follow`, { method: followed ? 'DELETE' : 'POST' })
+    } catch (error) {
+      const { code = '' } = readApiError(error)
+      // Another tab has done it first.
+      if (['follow.already_exists', 'follow.not_following'].includes(code)) return
+      if (followed) add(index)
+      else remove()
+      throw error
     } finally {
-      // Refused when another tab has done it first.
-      await load()
+      pending.delete(owner.id)
+      load().catch(() => {})
     }
   }
 

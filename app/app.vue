@@ -1,8 +1,10 @@
 <template>
   <NuxtRouteAnnouncer />
+  <NuxtLoadingIndicator color="var(--color-brand)" />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <AppSnackbar />
 </template>
 
 <script setup lang="ts">
