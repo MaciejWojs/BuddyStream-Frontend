@@ -3,6 +3,7 @@ bun lint --no-script --staged --fix --fix-suggestions
 bun fmt --staged
 bun eslint --max-warnings=0
 bun typecheck
+bun run test
 
 if ! bun audit; then
     echo "Audit failed, review the audit manually"
