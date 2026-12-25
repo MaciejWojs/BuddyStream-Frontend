@@ -4,9 +4,14 @@
     <ul v-if="items.length">
       <li v-for="user in items" :key="user.id">
         <UserLink :owner="user" :size="2.25" />
-        <BaseIconButton icon="lucide:x" :label="`Usuń moderatora: ${user.username}`" @click="remove(user.id)" />
+        <BaseIconButton
+          icon="lucide:x"
+          :label="`Usuń moderatora: ${user.username}`"
+          @click="removeModerator(user.id)"
+        />
       </li>
     </ul>
+    <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
       <BaseField
@@ -31,16 +36,39 @@ defineProps<{ title: string }>()
 const { items, add, remove } = useModerators()
 const adding = ref(false)
 
+const messages = {
+  'role.assignment.user_not_found': 'Nie ma takiego użytkownika.',
+  'role.assignment.already_exists': 'Ta osoba jest już moderatorem.',
+  'role.streamer.self': 'Na swoim czacie masz już wszystkie uprawnienia.',
+  // A name that nobody can have.
+  422: 'Nie ma takiego użytkownika.'
+}
+
 const { handleSubmit, isSubmitting, setErrors, resetForm } = useForm({
   validationSchema: moderatorSchema,
   initialValues: { moderator: '' }
 })
 
 const submit = handleSubmit(async ({ moderator }) => {
-  if (!(await add(moderator))) return setErrors({ moderator: 'Nie ma takiego użytkownika.' })
-  resetForm()
-  adding.value = false
+  try {
+    await add(moderator)
+    resetForm()
+    adding.value = false
+  } catch (error) {
+    setErrors({ moderator: describeApiError(error, messages) })
+  }
 })
+
+const failure = ref('')
+
+async function removeModerator(id: string) {
+  failure.value = ''
+  try {
+    await remove(id)
+  } catch (error) {
+    failure.value = describeApiError(error, { 'role.assignment.not_found': '' })
+  }
+}
 </script>
 
 <style scoped>
@@ -63,6 +91,11 @@ form {
   grid-template-columns: 1fr auto;
   align-items: end;
   gap: 0.75rem;
+}
+
+.failure {
+  margin-bottom: 0.75rem;
+  color: var(--color-error-text);
 }
 
 /* Lines the button up with the input, above the row of its error. */

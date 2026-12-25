@@ -36,7 +36,11 @@ function findChannel(username: string) {
 
 function addModerator(username: string) {
   const user = channels.find(({ owner }) => owner.username === username)?.owner
-  if (user && !chosenModerators.includes(user)) chosenModerators = [...chosenModerators, user]
+  if (!user) throw Object.assign(new Error(), { status: 404, data: { code: 'role.assignment.user_not_found' } })
+  if (chosenModerators.includes(user)) {
+    throw Object.assign(new Error(), { status: 409, data: { code: 'role.assignment.already_exists' } })
+  }
+  chosenModerators = [...chosenModerators, user]
   return user
 }
 
@@ -78,7 +82,7 @@ export async function sampleApi(
     case 'GET users :id moderators':
       return chosenModerators
     case 'POST users :id moderators':
-      return addModerator(body!.username) ?? null
+      return addModerator(body!.username)
     case 'DELETE users :id moderators':
       chosenModerators = chosenModerators.filter(user => user.id !== item)
       return null
