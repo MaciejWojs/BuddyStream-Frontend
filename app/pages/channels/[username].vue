@@ -37,7 +37,7 @@
       text="Zaobserwuj kanał, a damy znać, gdy zacznie się transmisja."
     />
 
-    <StreamGrid v-if="channel.recordings?.length" title="Nagrania" :items="channel.recordings" />
+    <StreamGrid v-if="channel.recordings.length" title="Nagrania" :items="channel.recordings" />
     <NoRecordings v-else />
   </div>
 </template>

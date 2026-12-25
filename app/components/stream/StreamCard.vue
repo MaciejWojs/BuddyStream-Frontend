@@ -2,7 +2,7 @@
   <article>
     <StreamThumbnail :thumbnail-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" :loading>
       <StatusBadge v-if="'viewers' in item" live />
-      <StatusBadge v-else :label="formatDuration(item.duration)" />
+      <StatusBadge v-else :label="formatDuration(item.durationMs / 1000)" />
     </StreamThumbnail>
     <div class="details">
       <UserAvatar
@@ -17,7 +17,7 @@
         </NuxtLink>
         <p class="username">{{ item.owner.username }}</p>
         <p v-if="'viewers' in item" class="note live">{{ formatViewers(item.viewers) }}</p>
-        <p v-else class="note"><BaseRelativeTime :datetime="item.recordedAt" /></p>
+        <p v-else class="note"><BaseRelativeTime :datetime="item.startedAt" /></p>
       </div>
     </div>
   </article>

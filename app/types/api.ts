@@ -72,7 +72,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description User with the live stream */
+        /** @description User with the live stream and the newest recordings */
         200: {
           headers: {
             [name: string]: unknown
@@ -91,6 +91,117 @@ export interface paths {
               code: string
               message: string
             }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/recordings/{streamId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the recording of a stream */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description Identifier of the stream */
+          streamId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Recording */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['RecordingDetails']
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/recordings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List the recordings */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Up to 50 recordings, the newest first */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Recording'][]
           }
         }
         /** @description Internal Server Error */
@@ -185,7 +296,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Search for channels and live streams */
+    /** Search for channels, live streams and recordings */
     get: {
       parameters: {
         query: {
@@ -198,7 +309,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Up to 20 channels with the most followers, and live streams */
+        /** @description Up to 20 channels with the most followers, live streams and recordings */
         200: {
           headers: {
             [name: string]: unknown
@@ -1234,6 +1345,262 @@ export interface paths {
     put?: never
     post?: never
     delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/me/moderators': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List the moderators of your chat */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description Moderators by name */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UserSummary'][]
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    put?: never
+    /** Make a user a moderator of your chat */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody: {
+        content: {
+          'application/json': {
+            /**
+             * @description Username of the user
+             * @example john_doe
+             */
+            username: string
+          }
+        }
+      }
+      responses: {
+        /** @description Moderator added */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UserSummary']
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the operation conflicts with the current state */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/me/moderators/{userId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Take the moderator role in your chat away */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description Identifier of the moderator */
+          userId: string
+        }
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description Moderator removed */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the operation conflicts with the current state */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
     options?: never
     head?: never
     patch?: never
@@ -2594,8 +2961,51 @@ export interface components {
     ChannelPage: {
       followers: number
       owner: components['schemas']['UserSummary']
+      recordings: components['schemas']['Recording'][]
       /** @description Present only while the channel is live */
       stream: components['schemas']['LiveStream'] | null
+    }
+    Recording: {
+      followers: number
+      owner: components['schemas']['UserSummary']
+      description: string
+      durationMs: number
+      /**
+       * Format: uuid
+       * @description Identifier of the stream
+       */
+      id: string
+      /**
+       * Format: date-time
+       * @description Timestamp of the resource
+       * @example 2026-12-24T12:00:00.000Z
+       */
+      startedAt: string
+      thumbnail_key: string | null
+      thumbnail_placeholder: string | null
+      title: string
+    }
+    RecordingDetails: {
+      followers: number
+      owner: components['schemas']['UserSummary']
+      description: string
+      durationMs: number
+      /**
+       * Format: uuid
+       * @description Identifier of the stream
+       */
+      id: string
+      /**
+       * Format: date-time
+       * @description Timestamp of the resource
+       * @example 2026-12-24T12:00:00.000Z
+       */
+      startedAt: string
+      thumbnail_key: string | null
+      thumbnail_placeholder: string | null
+      title: string
+      /** @description HLS address for the Amazon IVS player */
+      playbackUrl: string
     }
     ChannelSummary: {
       followers: number
@@ -2603,6 +3013,7 @@ export interface components {
     }
     SearchResults: {
       channels: components['schemas']['ChannelSummary'][]
+      recordings: components['schemas']['Recording'][]
       streams: components['schemas']['LiveStream'][]
     }
     User: {
@@ -2830,6 +3241,8 @@ export interface components {
 export type LiveStream = components['schemas']['LiveStream']
 export type UserSummary = components['schemas']['UserSummary']
 export type ChannelPage = components['schemas']['ChannelPage']
+export type Recording = components['schemas']['Recording']
+export type RecordingDetails = components['schemas']['RecordingDetails']
 export type ChannelSummary = components['schemas']['ChannelSummary']
 export type SearchResults = components['schemas']['SearchResults']
 export type User = components['schemas']['User']

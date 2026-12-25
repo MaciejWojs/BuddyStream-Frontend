@@ -1,5 +1,5 @@
 <template>
-  <!-- MOCK: recordings and sample streams are a still picture with working controls. -->
+  <!-- Sample streams and recordings are a still picture with working controls. -->
   <div ref="player" class="player" :class="{ paused }">
     <video
       v-if="playbackUrl"
@@ -7,6 +7,7 @@
       playsinline
       @play="paused = false"
       @pause="paused = true"
+      @timeupdate="onTimeUpdate"
       @volumechange="muted = video!.muted"
     />
     <BaseAssetImage
@@ -15,17 +16,18 @@
       :placeholder="item.thumbnail_placeholder"
     />
 
-    <p v-if="!supported" class="unsupported" role="alert">Ta przeglądarka nie odtworzy transmisji.</p>
+    <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <div class="controls">
       <input
         v-if="duration"
-        v-model.number="time"
+        :value="time"
         type="range"
         min="0"
         :max="duration"
         aria-label="Pozycja w nagraniu"
         :aria-valuetext="`${formatDuration(time)} z ${formatDuration(duration)}`"
+        @input="seek"
         :style="{ '--progress': `${(time / duration) * 100}%` }"
       />
       <div class="row">
@@ -51,19 +53,19 @@
 </template>
 
 <script setup lang="ts">
-const { item } = defineProps<{ item: StreamDetails | Recording }>()
+const { item } = defineProps<{ item: StreamDetails | RecordingDetails }>()
 
 /** Second of the recording. */
 const time = defineModel<number>('time', { default: 0 })
 
-const duration = computed(() => ('duration' in item ? item.duration : 0))
-const playbackUrl = computed(() => ('playbackUrl' in item ? item.playbackUrl : null))
+const duration = computed(() => ('durationMs' in item ? item.durationMs / 1000 : 0))
+const playbackUrl = computed(() => item.playbackUrl)
 const paused = ref(!!playbackUrl.value)
 const muted = ref(false)
 const quality = ref('1080p')
 
 const video = useTemplateRef('video')
-const { player, play, supported } = useLivePlayer(video, () => playbackUrl.value)
+const { player, play, failure } = useVideoPlayer(video, () => playbackUrl.value, !duration.value)
 
 // The events of the video then change the buttons.
 function togglePlay() {
@@ -77,10 +79,20 @@ function toggleSound() {
   else muted.value = !muted.value
 }
 
+function seek(event: Event) {
+  const position = Number((event.target as HTMLInputElement).value)
+  time.value = position
+  player.value?.seekTo(position)
+}
+
+function onTimeUpdate() {
+  time.value = Math.min(player.value?.getPosition() ?? 0, duration.value)
+}
+
 const { toggle } = useFullscreen(useTemplateRef('player'))
 
 useIntervalFn(() => {
-  if (duration.value && !paused.value) time.value = Math.min(time.value + 1, duration.value)
+  if (duration.value && !playbackUrl.value && !paused.value) time.value = Math.min(time.value + 1, duration.value)
 }, 1000)
 </script>
 
@@ -111,7 +123,7 @@ useIntervalFn(() => {
   height: 100%;
 }
 
-.unsupported {
+.failure {
   position: absolute;
   inset: 0;
   display: grid;

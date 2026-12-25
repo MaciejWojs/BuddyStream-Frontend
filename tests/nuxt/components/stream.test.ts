@@ -2,7 +2,36 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-import { StreamReactions } from '#components'
+import { StreamReactions, VideoPlayer } from '#components'
+
+const player = vi.hoisted(() => ({
+  addEventListener: vi.fn(),
+  attachHTMLVideoElement: vi.fn(),
+  delete: vi.fn(),
+  getPosition: () => 0,
+  load: vi.fn(),
+  play: vi.fn(),
+  seekTo: vi.fn()
+}))
+vi.mock('amazon-ivs-player', () => ({
+  create: () => player,
+  isPlayerSupported: true,
+  PlayerEventType: {},
+  PlayerState: {}
+}))
+
+const recording: RecordingDetails = {
+  id: 'recording',
+  title: 'Noc w lesie',
+  description: '',
+  durationMs: 245_986,
+  followers: 0,
+  owner: { id: 'owner', username: 'marta', avatar_key: null, avatar_placeholder: null },
+  playbackUrl: 'https://recordings.example/master.m3u8',
+  startedAt: '2026-12-24T11:12:49.000Z',
+  thumbnail_key: null,
+  thumbnail_placeholder: null
+}
 
 const openReactions = (own: StreamReaction | null, react = vi.fn(async () => {})) =>
   mountSuspended(StreamReactions, { props: { reactions: { likes: 12, dislikes: 3, own }, react } })
@@ -34,5 +63,20 @@ describe('StreamReactions', () => {
     await flushPromises()
 
     expect(wrapper.get('[role=alert]').text()).toContain('Za szybko')
+  })
+})
+
+describe('VideoPlayer', () => {
+  it('moves a recording to the chosen position', async () => {
+    // Like on the page, the parent holds the position.
+    const onUpdate = vi.fn()
+    const wrapper = await mountSuspended(VideoPlayer, {
+      props: { item: recording, time: 0, 'onUpdate:time': onUpdate }
+    })
+    await vi.waitFor(() => expect(player.load).toHaveBeenCalledWith(recording.playbackUrl))
+
+    await wrapper.get('input[type=range]').setValue(120)
+    expect(player.seekTo).toHaveBeenCalledWith(120)
+    expect(onUpdate).toHaveBeenCalledWith(120)
   })
 })

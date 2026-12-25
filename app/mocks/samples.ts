@@ -59,8 +59,9 @@ export async function sampleApi(
     case 'GET recordings':
       return recordings
     case 'GET recordings :id': {
+      // Without an address the player shows a still picture.
       const recording = recordings.find(recording => recording.id === id)
-      return recording ? { ...recording, messages: recordingMessages } : null
+      return recording ? { ...recording, messages: recordingMessages, playbackUrl: '' } : null
     }
     case 'GET channels :id':
       return findChannel(id) ?? null

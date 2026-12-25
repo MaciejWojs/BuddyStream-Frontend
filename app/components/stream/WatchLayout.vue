@@ -1,5 +1,5 @@
 <template>
-  <div class="watch">
+  <div class="watch" :class="{ wide: !$slots.chat }">
     <div class="content">
       <slot name="video" />
       <div v-if="item" class="details">
@@ -27,8 +27,8 @@
 </template>
 
 <script setup lang="ts">
-/** A video with its description, next to the chat. Fills the area beside the navigation. */
-defineProps<{ item?: StreamDetails | Recording | null }>()
+/** A video with its description, next to the chat if there is one. Fills the area beside the navigation. */
+defineProps<{ item?: StreamDetails | RecordingDetails | null }>()
 </script>
 
 <style scoped>
@@ -38,6 +38,10 @@ defineProps<{ item?: StreamDetails | Recording | null }>()
   height: calc(100vh - var(--header-height));
   /* Without the padding of the page. */
   margin: -2rem;
+}
+
+.wide {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .content {
@@ -84,6 +88,10 @@ h1 {
   .watch {
     grid-template: auto 36rem / minmax(0, 1fr);
     height: auto;
+  }
+
+  .wide {
+    grid-template-rows: auto;
   }
 
   .row {

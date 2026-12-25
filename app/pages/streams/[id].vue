@@ -11,7 +11,7 @@
         <Icon :name="stream ? 'lucide:clock' : 'lucide:radio'" size="2.5rem" aria-hidden="true" />
         <template v-if="stream">
           <h2>Transmisja się skończyła</h2>
-          <p v-if="mocks">Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
+          <p>Nagranie, jeśli powstało, pojawi się na kanale po kilku minutach.</p>
           <BaseButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</BaseButton>
         </template>
         <template v-else>
