@@ -1,5 +1,3 @@
-import { OWN_STREAM_ID, chatMessages, chatReplies } from '~/mocks/data'
-
 /** Stands in for `useChat` on sample streams, which the backend does not know. Somebody writes every few seconds. */
 export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
   const { user } = storeToRefs(useUserStore())
@@ -7,13 +5,14 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
   const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
 
   // The signed-in user moderates only their own stream.
-  const own = stream.id === OWN_STREAM_ID
+  const own = stream.id === SAMPLE_OWN_STREAM
   const permissions = ref<ChatPermissions>({ canDelete: own, canRestore: own, canBlock: own })
   const blockedUntil = ref<string | null>(null)
   const removed = ref<RemovedMessage[]>([])
   const blocks = ref<ChatBlock[]>([])
 
   async function join() {
+    const { chatMessages } = await import('~/mocks/data')
     messages.value = structuredClone(chatMessages)
     status.value = 'joined'
   }
@@ -64,7 +63,10 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
   }
 
   let next = 0
-  const { pause } = useIntervalFn(() => add(chatReplies[next++ % chatReplies.length]!), 6000)
+  const { pause } = useIntervalFn(async () => {
+    const { chatReplies } = await import('~/mocks/data')
+    add(chatReplies[next++ % chatReplies.length]!)
+  }, 6000)
   if (stream.status !== 'live') pause()
   onMounted(join)
 

@@ -53,8 +53,6 @@
 </template>
 
 <script setup lang="ts">
-import { createOwnStream } from '~/mocks/data'
-
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Na antenie' })
 
@@ -62,7 +60,9 @@ const { user } = storeToRefs(useUserStore())
 const dialog = useTemplateRef('dialog')
 
 // MOCK: the backend never marks a stream as live yet, so this page always shows the sample one.
-const stream = useState('own-stream', () => createOwnStream(user.value!))
+const getStream = useStream()
+const { data } = await useAsyncData('own-stream', () => getStream(SAMPLE_OWN_STREAM))
+const stream = ref(data.value as StreamSummary)
 const { messages, status, permissions, send, remove, moderation } = useMockChat(stream.value)
 
 async function changeThumbnail(image: File) {

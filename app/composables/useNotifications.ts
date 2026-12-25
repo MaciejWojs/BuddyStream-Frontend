@@ -1,5 +1,3 @@
-import { lateNotification, notifications } from '~/mocks/data'
-
 const RETRY_MS = 10_000
 
 /**
@@ -12,9 +10,7 @@ export function useNotifications() {
   const refresh = useRefresh()
 
   // Per user, so that the next one to sign in does not see them.
-  const items = useState<UserNotification[]>(`notifications-${user.value!.id}`, () =>
-    mocks ? structuredClone(notifications) : []
-  )
+  const items = useState<UserNotification[]>(`notifications-${user.value!.id}`, () => [])
   const unread = computed(() => items.value.filter(({ read }) => !read).length)
   /** The one that came last while the page was open. */
   const latest = shallowRef<UserNotification>()
@@ -63,8 +59,22 @@ export function useNotifications() {
     if (source === closed) open()
   }
 
-  if (mocks) useTimeoutFn(() => add({ ...lateNotification, createdAt: new Date().toISOString() }), RETRY_MS)
-  else onMounted(open)
+  const { start: showLateSample } = useTimeoutFn(
+    async () => {
+      const { lateNotification } = await import('~/mocks/data')
+      add({ ...lateNotification, createdAt: new Date().toISOString() })
+    },
+    RETRY_MS,
+    { immediate: false }
+  )
+
+  async function showSamples() {
+    const { notifications } = await import('~/mocks/data')
+    if (!items.value.length) items.value = structuredClone(notifications)
+    showLateSample()
+  }
+
+  onMounted(mocks ? showSamples : open)
   onBeforeUnmount(() => {
     source?.close()
     source = undefined
