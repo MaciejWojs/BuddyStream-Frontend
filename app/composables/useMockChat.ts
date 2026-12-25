@@ -1,11 +1,11 @@
 /** Stands in for `useChat` on sample streams, which the backend does not know. Somebody writes every few seconds. */
-export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
+export function useMockChat(streamId: string, live = true): ReturnType<typeof useChat> {
   const { user } = storeToRefs(useUserStore())
   const messages = ref<ChatMessage[]>([])
   const status = ref<'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'>('connecting')
 
   // The signed-in user moderates only their own stream.
-  const own = stream.id === SAMPLE_OWN_STREAM
+  const own = streamId === SAMPLE_OWN_STREAM
   const permissions = ref<ChatPermissions>({ canDelete: own, canRestore: own, canBlock: own })
   const blockedUntil = ref<string | null>(null)
   const reactions = ref<StreamReactions>({ likes: 214, dislikes: 6, own: null })
@@ -66,7 +66,7 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
       id: crypto.randomUUID(),
       authorId: author.id,
       author,
-      streamId: stream.id,
+      streamId,
       body,
       createdAt: new Date().toISOString()
     })
@@ -77,7 +77,7 @@ export function useMockChat(stream: StreamSummary): ReturnType<typeof useChat> {
     const { chatReplies } = await import('~/mocks/data')
     add(chatReplies[next++ % chatReplies.length]!)
   }, 6000)
-  if (stream.status !== 'live') pause()
+  if (!live) pause()
   onMounted(join)
 
   return { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation }

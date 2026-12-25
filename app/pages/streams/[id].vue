@@ -11,7 +11,7 @@
         <Icon :name="stream ? 'lucide:clock' : 'lucide:radio'" size="2.5rem" aria-hidden="true" />
         <template v-if="stream">
           <h2>Transmisja się skończyła</h2>
-          <p v-if="sample">Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
+          <p v-if="mocks">Nagranie jeszcze się przetwarza. Pojawi się na kanale, gdy będzie gotowe.</p>
           <BaseButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</BaseButton>
         </template>
         <template v-else>
@@ -51,21 +51,23 @@ const id = useRoute().params.id as string
 const getStream = useStream()
 const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => getStream(id))
 
-// The chat of real streams is only for signed-in users.
-const sample = stream.value?.viewers !== undefined
-if (!sample && !useUserStore().isLoggedIn) await navigateTo('/login')
+// The chat is only for signed-in users.
+const { mocks } = useRuntimeConfig().public
+if (!mocks && !useUserStore().isLoggedIn) await navigateTo('/login')
 
 useHead({ title: stream.value?.title ?? 'Transmisja' })
 if (stream.value?.description) useSeoMeta({ description: stream.value.description })
 
-const { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation } = sample
-  ? useMockChat(stream.value as StreamSummary)
+const { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation } = mocks
+  ? useMockChat(id, stream.value?.status === 'live')
   : useChat(id, refresh)
 
-// Nothing tells the page that a stream has started, only that it has ended.
-useIntervalFn(() => {
-  if (stream.value?.status === 'ready') refresh()
-}, 5000)
+// Nothing tells the page that a stream has started, only that it has ended. Later only the viewers change.
+usePolling(
+  stream,
+  () => getStream(id),
+  () => (stream.value?.status === 'ready' ? 5000 : 30_000)
+)
 watch(
   () => stream.value?.status,
   status => {

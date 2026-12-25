@@ -1,11 +1,12 @@
 interface SearchResults {
   channels: ChannelSummary[]
   streams: StreamSummary[]
-  recordings: Recording[]
+  /** MOCK: the backend has no recordings yet. */
+  recordings?: Recording[]
 }
 
-/** `GET /search?q=`. MOCK, the backend has no such endpoint yet. */
+/** `GET /search?q=` */
 export function useSearch() {
-  const api = useSampleApi()
+  const api = useApi()
   return (q: string) => api<SearchResults>('/search', { query: { q } })
 }

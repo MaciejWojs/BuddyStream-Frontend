@@ -10,6 +10,11 @@ export interface ChannelIngest {
   streamKey: string
 }
 
+/** With the stream that has not ended. */
+export interface OwnChannel extends Channel {
+  stream: OwnStream | null
+}
+
 export interface ChannelSummary {
   owner: UserSummary
   followers: number
@@ -17,5 +22,6 @@ export interface ChannelSummary {
 
 export interface ChannelDetails extends ChannelSummary {
   stream: StreamSummary | null
-  recordings: Recording[]
+  /** MOCK: the backend has none yet. */
+  recordings?: Recording[]
 }
