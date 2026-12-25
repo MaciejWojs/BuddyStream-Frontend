@@ -23,7 +23,7 @@
           <AccountField
             name="username"
             label="Nazwa użytkownika"
-            hint="Od 3 do 100 znaków, bez spacji."
+            hint="Od 3 do 30 znaków: litery bez polskich znaków, cyfry, _ i -. Zacznij od litery."
             autocomplete="nickname"
             autocapitalize="none"
             spellcheck="false"
