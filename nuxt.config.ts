@@ -9,7 +9,8 @@ export default defineNuxtConfig({
     tsConfig: {
       compilerOptions: { noUnusedLocals: true, noUnusedParameters: true },
       vueCompilerOptions: { checkUnknownComponents: true }
-    }
+    },
+    nodeTsConfig: { include: ['../playwright.config.ts', '../tests/e2e/**/*.ts'] }
   },
   // A component is called by the name of its file, whatever folder it is in.
   components: [{ path: '~/components', pathPrefix: false }],
