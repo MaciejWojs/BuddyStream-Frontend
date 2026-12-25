@@ -9,8 +9,15 @@ import { createUser } from '../createUser'
 const ROW = 60
 const WINDOW = 600
 
+const createSummary = (id: string): UserSummary => ({
+  id,
+  username: `nazwa-${id}`,
+  avatar_key: null,
+  avatar_placeholder: null
+})
 const createMessage = (id: string, authorId = 'author'): ChatMessage => ({
   id,
+  author: createSummary(authorId),
   authorId,
   streamId: 'stream',
   body: `treść ${id}`,
@@ -68,10 +75,10 @@ describe('ChatPanel', () => {
     await flushPromises()
   }
 
-  it('shows the messages, and a name only where it is known', async () => {
-    await mountPanel({ messages: [createMessage('1', 'abcd1234'), createMessage('2', 'viewer')] })
+  it('shows the messages with the names of their authors', async () => {
+    await mountPanel({ messages: [createMessage('1'), createMessage('2', 'viewer')] })
     expect(getBodies()).toEqual(['treść 1', 'treść 2'])
-    expect(wrapper.findAll('.author').map(author => author.text())).toEqual(['Widz 1234', 'widz'])
+    expect(wrapper.findAll('.author').map(author => author.text())).toEqual(['nazwa-author', 'nazwa-viewer'])
   })
 
   it('offers to try again when the connection failed', async () => {
@@ -142,7 +149,7 @@ describe('ChatPanel', () => {
     await flushPromises()
 
     expect(moderation.block).toHaveBeenCalledWith('author', 3600)
-    expect(wrapper.get('.undo').text()).toContain('blokada do')
+    expect(wrapper.get('.undo').text()).toContain('nazwa-author: blokada do')
   })
 
   it('has no tools once the chat is closed', async () => {
@@ -162,10 +169,12 @@ describe('ChatModeration', () => {
   it('reads what can be undone each time it opens, and drops what was undone', async () => {
     moderation.list.mockResolvedValue({
       messages: [{ ...createMessage('1'), deletedAt: '2026-12-23T20:05:00.000Z', deletedBy: 'viewer' }],
-      blocks: [{ userId: 'author', blockedBy: 'viewer', expiresAt: '2026-12-23T21:00:00.000Z' }]
+      blocks: [
+        { user: createSummary('author'), userId: 'author', blockedBy: 'viewer', expiresAt: '2026-12-23T21:00:00.000Z' }
+      ]
     })
     wrapper = await mountSuspended(ChatModeration, {
-      props: { permissions: moderatorPermissions, moderation, getName: (id: string) => id }
+      props: { permissions: moderatorPermissions, moderation }
     })
     await wrapper.get('[popover]').trigger('toggle', { newState: 'closed' })
     expect(moderation.list).not.toHaveBeenCalled()
@@ -174,7 +183,7 @@ describe('ChatModeration', () => {
     await flushPromises()
     expect(wrapper.findAll('li')).toHaveLength(2)
 
-    await wrapper.get('[aria-label="Odblokuj: author"]').trigger('click')
+    await wrapper.get('[aria-label="Odblokuj: nazwa-author"]').trigger('click')
     await wrapper.get('[aria-label="Przywróć: treść 1"]').trigger('click')
     await flushPromises()
     expect(moderation.unblock).toHaveBeenCalledWith('author')

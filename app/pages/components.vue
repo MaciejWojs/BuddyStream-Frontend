@@ -54,12 +54,13 @@
 
     <BasePanel title="Wiadomości">
       <ul class="narrow">
-        <ChatMessageItem author="kasia_w" :message="{ body: 'jest, wycisz i odcisz', createdAt }" />
-        <ChatMessageItem author="bartek99" :message="{ body: 'a'.repeat(60), createdAt, updatedAt: createdAt }" />
-        <ChatMessageItem author="maciek" :message="{ body: 'moja wiadomość', createdAt }" removable />
+        <ChatMessageItem :message="{ author: createAuthor('kasia_w'), body: 'jest, wycisz i odcisz', createdAt }" />
         <ChatMessageItem
-          author="zosia_noca"
-          :message="{ body: 'cudza, gdy moderujesz', createdAt }"
+          :message="{ author: createAuthor('bartek99'), body: 'a'.repeat(60), createdAt, updatedAt: createdAt }"
+        />
+        <ChatMessageItem :message="{ author: createAuthor('maciek'), body: 'moja wiadomość', createdAt }" removable />
+        <ChatMessageItem
+          :message="{ author: createAuthor('zosia_noca'), body: 'cudza, gdy moderujesz', createdAt }"
           removable
           blockable
         />
@@ -83,6 +84,7 @@ const plainUser = {
   avatar_key: null,
   avatar_placeholder: null
 }
+const createAuthor = (username: string) => ({ ...plainUser, username })
 const longTitle =
   'testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac'
 

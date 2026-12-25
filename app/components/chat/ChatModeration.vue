@@ -6,11 +6,11 @@
     <template v-if="permissions.canBlock">
       <h3>Zablokowani</h3>
       <ul v-if="blocks.length">
-        <li v-for="{ userId, expiresAt } in blocks" :key="userId">
+        <li v-for="{ userId, user, expiresAt } in blocks" :key="userId">
           <p>
-            <strong>{{ getName(userId) }}</strong> do {{ formatBlockEnd(expiresAt) }}
+            <strong>{{ user.username }}</strong> do {{ formatBlockEnd(expiresAt) }}
           </p>
-          <BaseButton variant="secondary" :aria-label="`Odblokuj: ${getName(userId)}`" @click="unblock(userId)">
+          <BaseButton variant="secondary" :aria-label="`Odblokuj: ${user.username}`" @click="unblock(userId)">
             Odblokuj
           </BaseButton>
         </li>
@@ -21,9 +21,9 @@
     <template v-if="permissions.canRestore">
       <h3>Usunięte wiadomości</h3>
       <ul v-if="messages.length">
-        <li v-for="{ id, body, authorId } in messages" :key="id">
+        <li v-for="{ id, body, author } in messages" :key="id">
           <p>
-            <strong>{{ getName(authorId) }}</strong> {{ body }}
+            <strong>{{ author.username }}</strong> {{ body }}
           </p>
           <BaseButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</BaseButton>
         </li>
@@ -38,7 +38,6 @@
 const { moderation } = defineProps<{
   permissions: ChatPermissions
   moderation: ReturnType<typeof useChat>['moderation']
-  getName: (userId: string) => string
 }>()
 
 const messages = ref<RemovedMessage[]>([])

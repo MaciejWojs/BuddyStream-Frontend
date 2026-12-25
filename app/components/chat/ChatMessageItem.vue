@@ -1,9 +1,14 @@
 <template>
   <div class="message">
-    <UserAvatar :name="author" :avatar-key :placeholder :size="1.75" />
+    <UserAvatar
+      :name="message.author.username"
+      :avatar-key="message.author.avatar_key"
+      :placeholder="message.author.avatar_placeholder"
+      :size="1.75"
+    />
     <div class="content">
       <p class="meta">
-        <span class="author" :class="{ moderator: message.moderator }">{{ author }}</span>
+        <span class="author" :class="{ moderator: message.moderator }">{{ message.author.username }}</span>
         <Icon
           v-if="message.moderator"
           name="lucide:shield-check"
@@ -22,8 +27,8 @@
       <button
         v-if="blockable"
         type="button"
-        :aria-label="`Zablokuj: ${author}`"
-        :title="`Zablokuj: ${author}`"
+        :aria-label="`Zablokuj: ${message.author.username}`"
+        :title="`Zablokuj: ${message.author.username}`"
         @click="emit('block')"
       >
         <Icon name="lucide:ban" size="1.125rem" aria-hidden="true" />
@@ -37,10 +42,7 @@
 
 <script setup lang="ts">
 const { message } = defineProps<{
-  message: Pick<ChatMessage, 'body' | 'createdAt' | 'updatedAt' | 'moderator' | 'at'>
-  author: string
-  avatarKey?: string | null
-  placeholder?: string | null
+  message: Pick<ChatMessage, 'author' | 'body' | 'createdAt' | 'updatedAt' | 'moderator' | 'at'>
   removable?: boolean
   blockable?: boolean
 }>()

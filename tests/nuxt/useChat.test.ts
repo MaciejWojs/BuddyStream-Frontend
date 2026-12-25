@@ -26,6 +26,7 @@ const receive = async (event: string, data?: unknown) => {
 
 const message: ChatMessage = {
   id: 'message',
+  author: { id: 'author', username: 'autor', avatar_key: null, avatar_placeholder: null },
   authorId: 'author',
   streamId: 'stream',
   body: 'Cześć',
@@ -82,7 +83,7 @@ describe('useChat', () => {
     socket.emitWithAck.mockResolvedValueOnce({ id: 'own' })
     await chat.send('Hej')
 
-    expect(chat.messages.value).toMatchObject([{ id: 'own', authorId: 'viewer', body: 'Hej' }])
+    expect(chat.messages.value).toMatchObject([{ id: 'own', author: { username: 'widz' }, body: 'Hej' }])
   })
 
   it('throws the refusal and keeps the message out of the chat', async () => {
