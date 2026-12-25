@@ -5,8 +5,8 @@
     <BaseEmptyState
       v-else
       icon="lucide:radio"
-      title="Nikt teraz nie nadaje"
-      text="Zajrzyj później albo obejrzyj nagrania."
+      :title="failed ? 'Nie udało się pobrać transmisji' : 'Nikt teraz nie nadaje'"
+      :text="failed ? 'Spróbujemy ponownie za chwilę.' : 'Zajrzyj później albo obejrzyj nagrania.'"
     />
   </div>
 </template>
@@ -14,7 +14,7 @@
 <script setup lang="ts">
 useHead({ title: 'Na żywo teraz' })
 
-const { items: streams } = storeToRefs(useLiveStreamsStore())
+const { items: streams, failed } = storeToRefs(useLiveStreamsStore())
 </script>
 
 <style scoped>

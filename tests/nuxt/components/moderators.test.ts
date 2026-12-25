@@ -54,6 +54,7 @@ describe('ModeratorsPanel', () => {
     await add('ada')
     await vi.waitFor(() => expect(wrapper.find('form').exists()).toBe(false))
     expect(wrapper.get('li').text()).toContain('nina_rysuje')
+    expect(wrapper.text()).toContain('Nie udało się pobrać moderatorów.')
   })
 
   it('does not say that there are no moderators when they cannot be read', async () => {

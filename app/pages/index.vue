@@ -12,8 +12,12 @@
     <BaseEmptyState
       v-else
       icon="lucide:radio"
-      title="Nikt teraz nie nadaje"
-      text="Gdy ktoś zacznie, zobaczysz tu obraz i czat. Możesz też zacząć jako pierwszy."
+      :title="failed ? 'Nie udało się pobrać transmisji' : 'Nikt teraz nie nadaje'"
+      :text="
+        failed
+          ? 'Spróbujemy ponownie za chwilę.'
+          : 'Gdy ktoś zacznie, zobaczysz tu obraz i czat. Możesz też zacząć jako pierwszy.'
+      "
     >
       <BaseButton to="/studio" icon="lucide:radio">Rozpocznij transmisję</BaseButton>
     </BaseEmptyState>
@@ -26,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-const { items: streams } = storeToRefs(useLiveStreamsStore())
+const { items: streams, failed } = storeToRefs(useLiveStreamsStore())
 const { data: recordings, error } = await useAsyncData('recordings', useRecordings())
 
 const featured = computed(() => streams.value[0])

@@ -10,8 +10,8 @@ export function useModerators() {
     try {
       items.value = await load()
       error.value = undefined
-    } catch {
-      // The next change reads it again.
+    } catch (failure) {
+      error.value = createError(failure as Error)
     }
   }
 

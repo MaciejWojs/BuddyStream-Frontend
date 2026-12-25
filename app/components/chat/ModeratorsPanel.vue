@@ -11,7 +11,7 @@
         />
       </li>
     </ul>
-    <p v-else-if="error" class="failure" role="alert">Nie udało się pobrać moderatorów. Odśwież stronę.</p>
+    <p v-if="error" class="failure" role="alert">Nie udało się pobrać moderatorów. Odśwież stronę.</p>
     <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
