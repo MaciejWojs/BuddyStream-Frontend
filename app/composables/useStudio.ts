@@ -55,7 +55,7 @@ export function useStudio() {
     const { status } = await getStream(id)
     live.value = status === 'live'
     // Makes room for the next one.
-    if (status === 'ended' || status === 'failed') draft.value = { channelId: draft.value.channelId }
+    if (status === 'ended') draft.value = { channelId: draft.value.channelId }
   }
   useIntervalFn(checkStream, CHECK_MS)
   watch(() => draft.value.stream?.id, checkStream)
