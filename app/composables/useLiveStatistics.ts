@@ -1,7 +1,7 @@
 /** The statistics of the user's own live stream, from `GET /statistics/live`. A new event comes every few seconds. */
 export function useLiveStatistics() {
   /** Those of the last stream stay after it ends. */
-  const statistics = shallowRef<LiveStatistics>()
+  const statistics = useRemembered<LiveStatistics>('live-statistics')
   const status = ref<'connecting' | 'live' | 'not_live'>('connecting')
 
   useServerEvents(

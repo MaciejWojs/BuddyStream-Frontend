@@ -59,13 +59,10 @@ definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Statystyki' })
 
 const { statistics, status } = useLiveStatistics()
-const { data: months, refresh } = await useAsyncData('stream-months', useStreamMonths(), {
-  server: false,
-  default: () => []
-})
+const { months, load } = useStreamMonths()
 // The stream that has just ended counts too.
 watch(status, (now, before) => {
-  if (before === 'live' && now === 'not_live') refresh()
+  if (before === 'live' && now === 'not_live') load()
 })
 
 const notices = {
