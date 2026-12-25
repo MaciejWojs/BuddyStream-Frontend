@@ -6,6 +6,7 @@ import { StreamMonthsChart } from '#components'
 import StatisticsPage from '~/pages/studio/statistics.vue'
 
 import { createUser } from '../createUser'
+import { FakeEventSource, stubServerEvents } from '../stubServerEvents'
 
 const { getMonths } = vi.hoisted(() => ({ getMonths: vi.fn(async () => []) }))
 mockNuxtImport('useStreamMonths', () => () => getMonths)
@@ -18,20 +19,13 @@ const statistics: LiveStatistics = {
   topChatters: [{ user: { id: 'ada', username: 'ada', avatar_key: null, avatar_placeholder: null }, messages: 22 }]
 }
 
-const source = Object.assign(new EventTarget(), { url: '', close: vi.fn() })
-
 async function receive(data: LiveStatistics | null) {
-  source.dispatchEvent(new MessageEvent('statistics', { data: JSON.stringify(data) }))
+  FakeEventSource.all[0]!.send('statistics', JSON.stringify(data))
   await flushPromises()
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'EventSource',
-    vi.fn(function (url: string) {
-      return Object.assign(source, { url })
-    })
-  )
+  stubServerEvents()
   useUserStore().user = createUser()
 })
 afterEach(() => {
@@ -42,7 +36,8 @@ afterEach(() => {
 describe('the statistics page', () => {
   it('waits for a stream, follows it and keeps the numbers after it ends', async () => {
     const page = await mountSuspended(StatisticsPage)
-    expect(source.url).toMatch(/\/statistics\/live$/)
+    await flushPromises()
+    expect(FakeEventSource.all[0]!.url).toMatch(/\/statistics\/live$/)
     await receive(null)
     expect(page.text()).toContain('Pojawią się tu same, gdy zaczniesz nadawać.')
 
@@ -58,7 +53,7 @@ describe('the statistics page', () => {
     expect(getMonths).toHaveBeenCalledOnce()
 
     page.unmount()
-    expect(source.close).toHaveBeenCalled()
+    expect(FakeEventSource.all[0]!.readyState).toBe(FakeEventSource.CLOSED)
   })
 })
 
