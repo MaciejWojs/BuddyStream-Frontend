@@ -59,6 +59,20 @@ describe('the statistics page', () => {
   })
 })
 
+it('counts a stream that ended while the connection was lost', async () => {
+  const page = await mountSuspended(StatisticsPage)
+  await flushPromises()
+  await receive(statistics)
+  // The browser connects again by itself.
+  FakeEventSource.all[0]!.onerror!()
+  await flushPromises()
+  api.mockClear()
+
+  await receive(null)
+  expect(api).toHaveBeenCalledOnce()
+  page.unmount()
+})
+
 describe('the statistics page opened again', () => {
   async function visit() {
     const page = await mountSuspended(StatisticsPage)
