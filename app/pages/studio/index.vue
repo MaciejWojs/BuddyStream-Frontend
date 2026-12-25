@@ -3,6 +3,7 @@
     <div class="heading">
       <h1>{{ draft.stream ? 'Twoja transmisja' : 'Przygotuj transmisję' }}</h1>
       <StatusBadge v-if="draft.stream" :live label="Czeka na sygnał" />
+      <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">Statystyki</BaseButton>
     </div>
 
     <div class="columns">
@@ -98,6 +99,10 @@ const submit = handleSubmit(async body => {
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.heading .button {
+  margin-left: auto;
 }
 
 .columns {

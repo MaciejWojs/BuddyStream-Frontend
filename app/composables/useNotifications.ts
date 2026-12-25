@@ -1,13 +1,12 @@
-const RETRY_MS = 10_000
+const LATE_SAMPLE_MS = 10_000
 
 /**
  * Who went live, from `GET /events`, for as long as the component is mounted. Needs a signed-in user.
  * The backend does not store the events yet, so the list starts empty after every reload.
  */
 export function useNotifications() {
-  const { apiBase, mocks } = useRuntimeConfig().public
+  const { mocks } = useRuntimeConfig().public
   const { user } = storeToRefs(useUserStore())
-  const refresh = useRefresh()
 
   // Per user, so that the next one to sign in does not see them.
   const items = useState<UserNotification[]>(`notifications-${user.value!.id}`, () => [])
@@ -24,47 +23,19 @@ export function useNotifications() {
     for (const item of items.value) item.read = true
   }
 
-  let source: EventSource | undefined
-  const { start: retryLater } = useTimeoutFn(renew, RETRY_MS, { immediate: false })
-
-  function open() {
-    let opened = false
-    const current = (source = new EventSource(`${apiBase}/events`, { withCredentials: true }))
-    current.onopen = () => {
-      opened = true
-    }
-    current.addEventListener('stream_started', ({ data, lastEventId }: MessageEvent<string>) => {
+  useServerEvents('/events', {
+    stream_started: ({ data, lastEventId }) => {
       const { streamId, title, startedAt, owner } = JSON.parse(data) as StreamStarted
       add({ id: lastEventId, read: false, createdAt: startedAt, stream: { id: streamId, title, owner } })
-    })
-    current.onerror = () => {
-      // Otherwise the browser connects again by itself.
-      if (current.readyState !== EventSource.CLOSED) return
-      if (opened) renew()
-      else retryLater()
     }
-  }
-
-  // The events end together with the access token, and the browser gives up once the old token is refused.
-  async function renew() {
-    const closed = source
-    try {
-      await refresh()
-    } catch (error) {
-      const { status = 0 } = readApiError(error)
-      if (status < 400 || status >= 500) retryLater()
-      return
-    }
-    // Unmounted in the meantime.
-    if (source === closed) open()
-  }
+  })
 
   const { start: showLateSample } = useTimeoutFn(
     async () => {
       const { lateNotification } = await import('~/mocks/data')
       add({ ...lateNotification, createdAt: new Date().toISOString() })
     },
-    RETRY_MS,
+    LATE_SAMPLE_MS,
     { immediate: false }
   )
 
@@ -74,11 +45,7 @@ export function useNotifications() {
     showLateSample()
   }
 
-  onMounted(mocks ? showSamples : open)
-  onBeforeUnmount(() => {
-    source?.close()
-    source = undefined
-  })
+  if (mocks) onMounted(showSamples)
 
   return { items, unread, latest, markAllRead }
 }

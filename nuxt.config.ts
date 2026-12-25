@@ -40,6 +40,7 @@ export default defineNuxtConfig({
   },
   // Icons are part of the bundle, so they never wait for a request.
   icon: { mode: 'svg', provider: 'none', clientBundle: { scan: true } },
+  echarts: { renderer: 'svg', charts: ['BarChart', 'LineChart'], components: ['GridComponent', 'TooltipComponent'] },
   fonts: {
     defaults: { subsets: ['latin', 'latin-ext'] },
     families: [
