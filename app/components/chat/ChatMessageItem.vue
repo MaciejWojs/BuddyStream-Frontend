@@ -1,5 +1,5 @@
 <template>
-  <li>
+  <div class="message">
     <UserAvatar :name="author" :avatar-key :placeholder :size="1.75" />
     <div class="content">
       <p class="meta">
@@ -32,7 +32,7 @@
         <Icon name="lucide:trash-2" size="1.125rem" aria-hidden="true" />
       </button>
     </div>
-  </li>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -52,7 +52,7 @@ const time = computed(() =>
 </script>
 
 <style scoped>
-li {
+.message {
   position: relative;
   display: flex;
   gap: 0.75rem;
@@ -60,8 +60,8 @@ li {
   border-radius: var(--radius);
 }
 
-li:hover,
-li:focus-within {
+.message:hover,
+.message:focus-within {
   background: var(--color-raised);
 }
 
@@ -116,7 +116,7 @@ button {
   cursor: pointer;
 }
 
-li:hover .tools,
+.message:hover .tools,
 .tools:focus-within {
   opacity: 1;
 }
