@@ -49,6 +49,11 @@ The composable names the endpoint it expects; to connect it, call `useApi` inste
 are empty with the backend, for the same reason.
 Notifications come from `GET /events`. The backend does not store them, so they are gone after a reload.
 
+## Types of the API
+
+`app/types/api.ts` is generated from the OpenAPI document of the backend. After a change there, start the backend
+and run `bun run types:api`. What goes over Socket.IO and Server-Sent Events is described by hand next to it.
+
 ## Checks
 
 ```bash

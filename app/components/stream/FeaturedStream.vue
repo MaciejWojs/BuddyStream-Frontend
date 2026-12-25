@@ -17,7 +17,7 @@
 <script setup lang="ts">
 /** One stream shown large. The slot says what it is. */
 const { variant = 'primary' } = defineProps<{
-  stream: StreamSummary
+  stream: LiveStream
   action: string
   variant?: 'primary' | 'secondary'
 }>()

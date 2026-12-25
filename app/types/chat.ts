@@ -17,11 +17,8 @@ export interface RemovedMessage extends ChatMessage {
   deletedBy: string
 }
 
-export interface ChatBlock {
-  userId: string
-  blockedBy: string
-  expiresAt: string
-}
+/** The socket does not say when it was placed. */
+export type PlacedBlock = Omit<ChatBlock, 'createdAt'>
 
 export interface ChatPermissions {
   canDelete: boolean
@@ -53,8 +50,8 @@ export interface ChatServerEvents {
   'chat.message.edited': (message: Pick<ChatMessage, 'id' | 'body'> & { updatedAt: string }) => void
   'chat.message.deleted': (message: Pick<ChatMessage, 'id'>) => void
   'chat.message.restored': (message: ChatMessage) => void
-  'chat.block.placed': (block: Pick<ChatBlock, 'userId' | 'expiresAt'>) => void
-  'chat.block.lifted': (block: Pick<ChatBlock, 'userId'>) => void
+  'chat.block.placed': (block: Pick<PlacedBlock, 'userId' | 'expiresAt'>) => void
+  'chat.block.lifted': (block: Pick<PlacedBlock, 'userId'>) => void
   'chat.reactions.changed': (counts: Omit<StreamReactions, 'own'>) => void
   'stream.ended': (stream: { streamId: string; endedAt: string }) => void
 }
@@ -68,5 +65,5 @@ export interface ChatCommands {
   'chat:block': [data: { userId: string; seconds: number }, result: { expiresAt: string }]
   'chat:unblock': [data: { userId: string }, result: { userId: string }]
   'chat:react': [data: { reaction: StreamReaction | null }, result: StreamReactions]
-  'chat:moderation': [data: object, result: { messages: RemovedMessage[]; blocks: ChatBlock[] }]
+  'chat:moderation': [data: object, result: { messages: RemovedMessage[]; blocks: PlacedBlock[] }]
 }

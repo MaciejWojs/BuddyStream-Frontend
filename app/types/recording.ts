@@ -11,3 +11,8 @@ export interface Recording {
   owner: UserSummary
   followers: number
 }
+
+/** MOCK: the backend has no recordings yet. */
+export interface Recorded {
+  recordings: Recording[]
+}

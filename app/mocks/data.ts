@@ -54,7 +54,7 @@ function stream(
   viewers: number,
   minutes: number,
   description: string
-): StreamSummary {
+): LiveStream {
   return {
     id,
     title,
@@ -69,7 +69,7 @@ function stream(
   }
 }
 
-export const streams: StreamSummary[] = [
+export const streams: LiveStream[] = [
   stream(
     'noc-w-lesie',
     zosia,
@@ -150,13 +150,14 @@ export const streams: StreamSummary[] = [
     312,
     74,
     'Bez bibliotek, za to z testami. Dziś ponawianie zadań, które się nie udały.'
-  ),
-  // Not listed anywhere, shows what is left after a stream.
-  {
-    ...stream('koniec', lena, 'Pierwsza transmisja, sprawdzam dźwięk', null, 0, 30, 'Sprawdzam, czy mnie słychać.'),
-    status: 'ended'
-  }
+  )
 ]
+
+/** Not listed anywhere, shows what is left after a stream. */
+export const endedStream = {
+  ...stream('koniec', lena, 'Pierwsza transmisja, sprawdzam dźwięk', null, 0, 30, 'Sprawdzam, czy mnie słychać.'),
+  status: 'ended'
+}
 
 function recording(
   id: string,
@@ -323,7 +324,7 @@ export const recordingMessages: ChatMessage[] = [
 ]
 
 /** What the signed-in user is broadcasting. */
-export const createOwnStream = (owner: UserSummary): StreamSummary => ({
+export const createOwnStream = (owner: UserSummary): LiveStream => ({
   ...stream(
     SAMPLE_OWN_STREAM,
     owner,

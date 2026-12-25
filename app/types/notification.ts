@@ -2,7 +2,7 @@ export interface UserNotification {
   id: string
   read: boolean
   createdAt: string
-  stream: Pick<StreamSummary, 'id' | 'title' | 'owner'>
+  stream: Pick<LiveStream, 'id' | 'title' | 'owner'>
 }
 
 /** Data of the `stream_started` event. */

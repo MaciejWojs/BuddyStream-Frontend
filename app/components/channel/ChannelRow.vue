@@ -20,7 +20,7 @@
 defineProps<{
   owner: UserSummary
   /** Set only while the channel is live. */
-  stream?: StreamSummary | null
+  stream?: LiveStream | null
 }>()
 </script>
 
