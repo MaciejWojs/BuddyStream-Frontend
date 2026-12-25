@@ -141,6 +141,22 @@ describe('ChatPanel', () => {
     expect(wrapper.find('.undo').exists()).toBe(false)
   })
 
+  it('gives and takes the tools of a moderator at once, and says so', async () => {
+    await mountPanel({ messages: [createMessage('1')], remove: async () => {}, permissions: undefined, moderation })
+    await wrapper.setProps({ permissions: viewerPermissions })
+    expect(wrapper.text()).not.toContain('moderatorem')
+
+    await wrapper.setProps({ permissions: moderatorPermissions })
+    expect(wrapper.text()).toContain('Jesteś teraz moderatorem tego czatu.')
+    expect(wrapper.findAll('li button')).toHaveLength(2)
+    expect(wrapper.find('[aria-label=Moderacja]').exists()).toBe(true)
+
+    await wrapper.setProps({ permissions: viewerPermissions })
+    expect(wrapper.text()).toContain('Nie jesteś już moderatorem tego czatu.')
+    expect(wrapper.find('li button').exists()).toBe(false)
+    expect(wrapper.find('[aria-label=Moderacja]').exists()).toBe(false)
+  })
+
   it('blocks the author for the chosen time', async () => {
     await mountPanel({ messages: [createMessage('1')], permissions: moderatorPermissions, moderation })
     await wrapper.get('[aria-label^="Zablokuj:"]').trigger('click')

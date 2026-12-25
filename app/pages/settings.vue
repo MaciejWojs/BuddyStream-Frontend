@@ -47,7 +47,7 @@
 
       <div class="column">
         <ModeratorsPanel id="moderators" title="Moderatorzy na twoim czacie">
-          <p class="note">Mogą usuwać wiadomości podczas twoich transmisji.</p>
+          <p class="note">Mogą usuwać i przywracać wiadomości oraz blokować widzów podczas twoich transmisji.</p>
         </ModeratorsPanel>
         <BasePanel title="To urządzenie">
           <BaseButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</BaseButton>
