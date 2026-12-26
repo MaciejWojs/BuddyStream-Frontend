@@ -1606,6 +1606,81 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/users/me/permissions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List what you may do on the whole platform */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description Permission codes, without those that a streamer gave you */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': string[]
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/channels': {
     parameters: {
       query?: never
@@ -2604,6 +2679,109 @@ export interface paths {
       }
     }
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/streams/{streamId}/end': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * End a live stream
+     * @description Disconnects the broadcasting program. Somebody else needs `stream.end`, and then the key of the channel is replaced too, so that the program cannot connect again.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description Identifier of the stream */
+          streamId: string
+        }
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description Stream ended */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the caller lacks the permission for this action */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the operation conflicts with the current state */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
     delete?: never
     options?: never
     head?: never

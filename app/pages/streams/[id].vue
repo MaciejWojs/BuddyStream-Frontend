@@ -26,6 +26,7 @@
       <span v-if="stream?.status === 'live' && stream.startedAt">
         Na antenie: <BaseElapsedTime :since="stream.startedAt" />
       </span>
+      <EndStream v-if="canInterrupt" :end />
     </template>
 
     <template #chat>
@@ -53,7 +54,8 @@ const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => getSt
 
 // The chat is only for signed-in users.
 const { mocks } = useRuntimeConfig().public
-if (!mocks && !useUserStore().isLoggedIn) await navigateTo('/login')
+const { user, isLoggedIn } = storeToRefs(useUserStore())
+if (!mocks && !isLoggedIn.value) await navigateTo('/login')
 
 useHead({ title: () => stream.value?.title ?? 'Transmisja' })
 useSeoMeta({ description: () => stream.value?.description })
@@ -79,6 +81,18 @@ watch(
     if (status === 'live') join()
   }
 )
+
+const { can } = usePermissions()
+const canInterrupt = computed(() => {
+  const isLive = stream.value?.status === 'live'
+  const isOwn = stream.value?.owner.id === user.value?.id
+  return isLive && !isOwn && can('STREAM.END')
+})
+const endStream = useEndStream()
+async function end() {
+  await endStream(id)
+  await refresh()
+}
 
 const notices = {
   connecting: 'Sprawdzamy transmisję…',

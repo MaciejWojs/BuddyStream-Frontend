@@ -30,9 +30,7 @@
           icon="lucide:radio"
           :title="live ? 'Jesteś na antenie' : 'Czekamy na obraz z programu nadawczego'"
           :text="
-            live
-              ? 'Żeby skończyć, zatrzymaj nadawanie w programie. Transmisja zamknie się po około pół minuty.'
-              : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
+            live ? 'Zakończysz ją w panelu transmisji.' : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
           "
         >
           <BaseButton v-if="live" to="/studio/live" variant="secondary">Otwórz panel transmisji</BaseButton>

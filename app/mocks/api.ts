@@ -18,6 +18,7 @@ export async function mockApi(
       return Object.assign(mockUser, body)
     case 'PUT /users/me/avatar':
       return Object.assign(mockUser, { avatar_key: image })
+    case 'GET /users/me/permissions':
     case 'GET /statistics/months':
       return []
     case 'GET /users/me/channel':
@@ -42,6 +43,9 @@ export async function mockApi(
       return Object.assign(ownChannel!.stream!, body)
     case `PUT /streams/${SAMPLE_OWN_STREAM}/thumbnail`:
       return Object.assign(ownChannel!.stream!, { thumbnail_key: image, thumbnail_placeholder: null })
+    case `POST /streams/${SAMPLE_OWN_STREAM}/end`:
+      ownChannel!.stream = null
+      return
     default:
       return sampleApi(path, { method, query, body: body as { username: string } })
   }
