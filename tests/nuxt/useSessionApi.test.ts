@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const fetchMock = vi.fn<(request: string | Request) => Promise<Response>>()
+const fetchMock = vi.fn<(request: string | Request, options?: RequestInit) => Promise<Response>>()
 
 const answer = (status: number, body: object = {}) => Promise.resolve(Response.json(body, { status }))
 const getPaths = () =>
   fetchMock.mock.calls.map(([request]) => new URL(typeof request === 'string' ? request : request.url).pathname)
+const getKeys = () => fetchMock.mock.calls.map(([, options]) => new Headers(options?.headers).get('idempotency-key'))
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -30,6 +31,39 @@ describe('useSessionApi', () => {
     fetchMock.mockReturnValueOnce(answer(422, { cause: [{ field: 'title' }] }))
 
     await expect(useSessionApi()('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 422 })
+    expect(getPaths()).toEqual(['/api/v1/channels'])
+  })
+
+  it('sends a POST again with the same key when the connection is lost', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('network')).mockReturnValueOnce(answer(201, { id: 'channel' }))
+
+    await expect(useSessionApi()('/channels', { method: 'POST' })).resolves.toEqual({ id: 'channel' })
+    const [first, second] = getKeys()
+    expect(first).toMatch(/^"[\da-f-]{36}"$/)
+    expect(second).toBe(first)
+  })
+
+  it('gives every request its own key', async () => {
+    fetchMock.mockImplementation(() => answer(200))
+    const api = useSessionApi()
+    await api('/channels', { method: 'POST' }).catch(() => {})
+    await api('/channels', { method: 'POST' }).catch(() => {})
+
+    const [first, second] = getKeys()
+    expect(second).not.toBe(first)
+  })
+
+  it('does not repeat other methods when the connection is lost', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('network'))
+
+    await expect(useSessionApi()('/streams/1', { method: 'DELETE' })).rejects.toThrow()
+    expect(getKeys()).toEqual([null])
+  })
+
+  it('does not repeat a request that the backend has failed', async () => {
+    fetchMock.mockReturnValueOnce(answer(500))
+
+    await expect(useSessionApi()('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 500 })
     expect(getPaths()).toEqual(['/api/v1/channels'])
   })
 
