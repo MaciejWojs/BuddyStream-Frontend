@@ -43,7 +43,11 @@ const submit = handleSubmit(async body => {
   } catch (error) {
     // 422 means a value that no account can have, such as a password that is too short.
     const wrong = 'Nieprawidłowy e-mail lub hasło.'
-    failure.value = describeApiError(error, { 401: wrong, 422: wrong })
+    failure.value = describeApiError(error, {
+      401: wrong,
+      422: wrong,
+      'auth.account.blocked': 'To konto jest zablokowane.'
+    })
   }
 })
 </script>

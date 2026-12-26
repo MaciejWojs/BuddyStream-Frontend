@@ -599,6 +599,18 @@ export interface paths {
             }
           }
         }
+        /** @description Domain error: the caller lacks the permission for this action */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
         /** @description Domain error: the value breaks a domain rule */
         422: {
           headers: {
@@ -1110,6 +1122,301 @@ export interface paths {
     }
     post?: never
     delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/blocked': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List the blocked accounts */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description The last blocked first */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UserSummary'][]
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the caller lacks the permission for this action */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    put?: never
+    /**
+     * Block an account
+     * @description Signs the user out everywhere, ends their stream and replaces its key. Needs `user.manage`.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody: {
+        content: {
+          'application/json': {
+            /**
+             * @description Username of the user
+             * @example john_doe
+             */
+            username: string
+          }
+        }
+      }
+      responses: {
+        /** @description Account blocked */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UserSummary']
+          }
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the caller lacks the permission for this action */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the operation conflicts with the current state */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/blocked/{userId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Unblock an account */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description Identifier of the user */
+          userId: string
+        }
+        cookie: {
+          /** @description JWT access token sent as an HttpOnly cookie */
+          accessToken: string
+        }
+      }
+      requestBody?: never
+      responses: {
+        /** @description Account unblocked */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Unauthorized'
+            }
+          }
+        }
+        /** @description Domain error: the caller lacks the permission for this action */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the requested resource does not exist */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the operation conflicts with the current state */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Domain error: the value breaks a domain rule */
+        422: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              code: string
+              message: string
+            }
+          }
+        }
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              message: 'Internal Server Error'
+            }
+          }
+        }
+      }
+    }
     options?: never
     head?: never
     patch?: never

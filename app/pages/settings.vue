@@ -49,6 +49,7 @@
         <ModeratorsPanel id="moderators" title="Moderatorzy na twoim czacie">
           <p class="note">Mogą usuwać i przywracać wiadomości oraz blokować widzów podczas twoich transmisji.</p>
         </ModeratorsPanel>
+        <BlockedUsersPanel v-if="can('USER.MANAGE')" />
         <BasePanel title="To urządzenie">
           <BaseButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</BaseButton>
         </BasePanel>
@@ -63,6 +64,7 @@ useHead({ title: 'Ustawienia konta' })
 
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
+const { can } = usePermissions()
 
 const changeUsername = useChangeUsername()
 const changeEmail = useChangeEmail()
