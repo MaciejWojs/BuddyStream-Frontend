@@ -65,7 +65,7 @@ export interface ChatServerEvents {
 /** What each command takes, besides the stream, and what it answers. */
 export interface ChatCommands {
   'chat:join': [data: object, result: ChatJoined]
-  'chat:send': [data: { body: string }, result: { id: string }]
+  'chat:send': [data: { id: string; body: string }, result: { id: string }]
   'chat:delete': [data: { messageId: string }, result: { id: string }]
   'chat:restore': [data: { messageId: string }, result: ChatMessage]
   'chat:block': [data: { userId: string; seconds: number }, result: { expiresAt: string }]
