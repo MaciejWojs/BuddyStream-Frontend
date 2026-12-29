@@ -3,6 +3,7 @@ const MESSAGES_KEPT = 200
 
 /** Adds a new message and lets go of the oldest, because a stream can last for hours. */
 export function addChatMessage(messages: ChatMessage[], message: ChatMessage) {
+  if (messages.some(({ id }) => id === message.id)) return
   messages.push(message)
   if (messages.length > MESSAGES_KEPT) messages.shift()
 }

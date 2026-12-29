@@ -1,4 +1,4 @@
-/** `useApi` for signed-in users. Renews an expired access token and sends the request again. */
+/** `useApi` for signed-in users. Sends the request again after renewing an expired access token or losing the connection. */
 export function useSessionApi() {
   if (useRuntimeConfig().public.mocks) return useApi()
 
@@ -6,7 +6,13 @@ export function useSessionApi() {
 
   return useApi().create({
     retry: 1,
-    retryStatusCodes: [401, 422],
+    // 500 also stands for no answer at all.
+    retryStatusCodes: [401, 422, 500],
+    retryDelay: ({ response }) => (response ? 0 : 1000),
+    onRequestError({ options }) {
+      // Only `POST` has a key that keeps it from being done twice.
+      if (options.method !== 'POST') options.retry = false
+    },
     async onResponseError({ response, options }) {
       // The cookie expires together with the token, and a missing cookie is a validation error.
       const expired =

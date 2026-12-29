@@ -33,6 +33,7 @@
     "nuxt-echarts": "1.1.0",
     "pinia": "^4.1.1",
     "socket.io-client": "^4.8.4",
+    "uuid": "^14.0.3",
     "vee-validate": "5.0.0-beta.1",
     "vue": "^3.5.48",
     "vue-echarts": "^8.4.0",

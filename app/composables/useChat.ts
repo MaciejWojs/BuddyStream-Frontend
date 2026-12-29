@@ -1,3 +1,5 @@
+import { v7 as createId } from 'uuid'
+
 type ChatStatus = 'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'
 
 const joinFailures: Record<string, ChatStatus> = {
@@ -49,8 +51,13 @@ export function useChat(streamId: string, { onEnded, onChanged }: StreamListener
     }
   }
 
+  /** Sent without an answer. The backend may have it, so the same text goes again with the same id. */
+  let unanswered: { id: string; body: string } | undefined
+
   async function send(body: string) {
-    const { id } = await ask('chat:send', { body })
+    if (unanswered?.body !== body) unanswered = { id: createId(), body }
+    const { id } = await ask('chat:send', unanswered)
+    unanswered = undefined
     // The backend sends the message only to the others.
     addChatMessage(messages.value, {
       id,

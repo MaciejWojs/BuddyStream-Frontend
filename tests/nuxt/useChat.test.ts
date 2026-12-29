@@ -95,6 +95,23 @@ describe('useChat', () => {
     expect(chat.messages.value).toEqual([])
   })
 
+  it('sends a message without an answer again with the same id', async () => {
+    const chat = await openChat()
+    const send = async (body: string) => {
+      await chat.send(body).catch(() => {})
+      return socket.emitWithAck.mock.lastCall![1].id
+    }
+    socket.emitWithAck.mockRejectedValueOnce(new Error('timeout'))
+    const id = await send('Hej')
+
+    socket.emitWithAck.mockImplementation(async (_event, { id }) => ({ id }))
+    expect(await send('Hej')).toBe(id)
+    expect(chat.messages.value).toHaveLength(1)
+    // The same text written once more is another message.
+    expect(await send('Hej')).not.toBe(id)
+    expect(chat.messages.value).toHaveLength(2)
+  })
+
   it('applies what others do', async () => {
     const chat = await openChat()
     await receive('chat.message.sent', message)

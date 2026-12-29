@@ -16,6 +16,14 @@ describe('addChatMessage', () => {
   })
 })
 
+describe('a message that is already there', () => {
+  it('is not added again', () => {
+    const messages = [createMessage('first')]
+    addChatMessage(messages, createMessage('first'))
+    expect(messages).toHaveLength(1)
+  })
+})
+
 describe('insertChatMessage', () => {
   const first = createMessage('first', '2026-12-23T20:00:00.000Z')
   const middle = createMessage('middle', '2026-12-23T20:01:00.000Z')
