@@ -149,3 +149,42 @@ test('a blocked viewer still reads, also after coming back', async ({ page: owne
   await owner.getByRole('button', { name: 'Wyślij' }).click()
   await expect(viewer.getByText(answer)).toBeVisible()
 })
+
+test('a message sent again after a lost answer appears once', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  // Socket.IO sends `42<id>["chat:send",…]` and answers with `43<id>[…]`.
+  let lost: string | undefined
+  await viewer.routeWebSocket(/socket\.io/, socket => {
+    const server = socket.connectToServer()
+    socket.onMessage(message => {
+      if (!lost && String(message).includes('"chat:send"')) lost = `43${/^42(\d+)/.exec(String(message))![1]}[`
+      server.send(message)
+    })
+    server.onMessage(message => {
+      if (!lost || !String(message).startsWith(lost)) socket.send(message)
+    })
+  })
+  await Promise.all([open(owner, path), open(viewer, path)])
+
+  const text = `Czy to doszło? ${username}`
+  const field = viewer.getByRole('textbox', { name: 'Wiadomość' })
+  await field.fill(text)
+  await field.press('Enter')
+  await expect(viewer.getByText('Nie udało się. Spróbuj ponownie.')).toBeVisible({ timeout: 10_000 })
+  await field.press('Enter')
+  await expect(field).toHaveValue('')
+  await expect(viewer.locator('.message', { hasText: text })).toHaveCount(1)
+  await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
+})
+
+// The last one, because afterwards nobody is live.
+test('the owner ends the stream', async ({ page: owner, browser }) => {
+  const { page: viewer } = await newUser(browser, 'olek')
+  await open(viewer, path)
+  await open(owner, '/studio/live')
+
+  await owner.getByRole('button', { name: 'Zakończ transmisję' }).click()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Zakończ transmisję' }).click()
+  await owner.waitForURL('/studio')
+  await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
+})
