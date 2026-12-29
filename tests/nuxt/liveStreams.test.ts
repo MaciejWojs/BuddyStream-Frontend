@@ -12,4 +12,5 @@ it('keeps the last list of streams when the backend does not answer', async () =
   await store.load()
 
   expect(store.items).toEqual([{ id: 'one' }])
+  expect(store.failed).toBe(true)
 })

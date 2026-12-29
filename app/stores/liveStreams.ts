@@ -2,11 +2,17 @@
 export const useLiveStreamsStore = defineStore('live-streams', () => {
   const api = useApi()
   const items = ref<LiveStream[]>([])
+  const failed = ref(false)
 
   /** After a failure the old list stays. */
   async function load() {
-    items.value = await api<LiveStream[]>('/streams').catch(() => items.value)
+    try {
+      items.value = await api<LiveStream[]>('/streams')
+      failed.value = false
+    } catch {
+      failed.value = true
+    }
   }
 
-  return { items, load }
+  return { items, failed, load }
 })

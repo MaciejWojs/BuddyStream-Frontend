@@ -2,12 +2,9 @@
   <div class="results">
     <h1>{{ query ? `Wyniki dla „${query}”` : 'Szukaj' }}</h1>
 
-    <BaseEmptyState
-      v-if="error"
-      icon="lucide:search"
-      title="Nie udało się wyszukać"
-      text="Spróbuj ponownie za chwilę."
-    />
+    <BaseEmptyState v-if="error" icon="lucide:search" title="Nie udało się wyszukać" text="Serwer nie odpowiedział.">
+      <BaseButton :pending @click="refresh()">Spróbuj ponownie</BaseButton>
+    </BaseEmptyState>
     <BaseEmptyState
       v-else-if="empty"
       icon="lucide:search"
@@ -29,9 +26,12 @@ const route = useRoute()
 const query = computed(() => String(route.query.q ?? '').trim())
 
 const search = useSearch()
-const { data: results, error } = await useAsyncData('search', async () => (query.value ? search(query.value) : null), {
-  watch: [query]
-})
+const {
+  data: results,
+  error,
+  pending,
+  refresh
+} = await useAsyncData('search', async () => (query.value ? search(query.value) : null), { watch: [query] })
 const empty = computed(() => !results.value || Object.values(results.value).every(items => !items.length))
 </script>
 
