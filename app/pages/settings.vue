@@ -28,7 +28,7 @@
             autocapitalize="none"
             spellcheck="false"
             :schema="usernameSchema"
-            :save="username => changeUsername({ username })"
+            :save="account.changeUsername"
             taken="Ta nazwa jest już zajęta. Wybierz inną."
           />
           <AccountField
@@ -39,7 +39,7 @@
             autocomplete="email"
             spellcheck="false"
             :schema="emailSchema"
-            :save="email => changeEmail({ email })"
+            :save="account.changeEmail"
             taken="Ten e-mail należy do innego konta."
           />
         </BasePanel>
@@ -66,12 +66,10 @@ const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 const { can } = usePermissions()
 
-const changeUsername = useChangeUsername()
-const changeEmail = useChangeEmail()
-const changeAvatar = useChangeAvatar()
+const account = useAccountApi()
 
 async function uploadAvatar(image: File) {
-  user.value = await changeAvatar(image)
+  user.value = await account.changeAvatar(image)
 }
 
 async function signOut() {

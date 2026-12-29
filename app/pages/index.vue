@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 const { items: streams, failed } = storeToRefs(useLiveStreamsStore())
-const { data: recordings, error } = await useAsyncData('recordings', useRecordings())
+const { data: recordings, error } = await useAsyncData('recordings', useRecordingsApi().list)
 
 const featured = computed(() => streams.value[0])
 const others = computed(() => streams.value.slice(1))

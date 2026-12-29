@@ -14,7 +14,6 @@
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "types:api": "bunx openapi-typescript@7.13.0 ${API_BASE:-http://localhost:3000/api/v1}/docs --root-types --root-types-no-schema-prefix -o app/types/api.ts && bun fmt app/types/api.ts",
     "postinstall": "nuxt prepare",
     "prepare": "husky"
   },

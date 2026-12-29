@@ -47,8 +47,8 @@ const username = useRoute().params.username as string
 const { user } = storeToRefs(useUserStore())
 const own = computed(() => channel.value?.owner.id === user.value?.id)
 
-const getChannel = useChannel()
-const { data: channel, error } = await useAsyncData(`channel-${username}`, () => getChannel(username))
+const channels = useChannelsApi()
+const { data: channel, error } = await useAsyncData(`channel-${username}`, () => channels.get(username))
 if (!channel.value) {
   const failed = error.value && error.value.status !== 404
   throw createError({
@@ -58,7 +58,7 @@ if (!channel.value) {
   })
 }
 
-usePolling(channel, () => getChannel(username))
+usePolling(channel, () => channels.get(username))
 
 useHead({ title: username })
 </script>

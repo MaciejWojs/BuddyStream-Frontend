@@ -22,7 +22,7 @@ export function useNotifications() {
 
   useServerEvents('/events', {
     stream_started: ({ data, id }) => {
-      const { streamId, title, startedAt, owner } = JSON.parse(data) as StreamStarted
+      const { streamId, title, startedAt, owner } = parseResponse(streamStartedSchema, JSON.parse(data))
       add({ id, read: false, createdAt: startedAt, stream: { id: streamId, title, owner } })
     }
   })

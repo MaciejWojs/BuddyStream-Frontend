@@ -8,7 +8,7 @@ export function useLiveStatistics() {
     '/statistics/live',
     {
       statistics: ({ data }) => {
-        const update = JSON.parse(data) as LiveStatistics | null
+        const update = parseResponse(liveStatisticsSchema, JSON.parse(data))
         if (update) statistics.value = update
         status.value = update ? 'live' : 'not_live'
       }

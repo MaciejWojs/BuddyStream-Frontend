@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BlockedUsersPanel } from '#components'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
-mockNuxtImport('useSessionApi', () => () => api)
+mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
 const olek = { id: 'olek', username: 'olek', avatar_key: null, avatar_placeholder: null }
 let blocked: UserSummary[]

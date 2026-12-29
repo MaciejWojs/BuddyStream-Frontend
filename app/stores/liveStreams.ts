@@ -1,13 +1,13 @@
-/** Everything that is live, most watched first, from `GET /streams`. The default layout keeps it up to date. */
+/** Everything that is live. The default layout keeps it up to date. */
 export const useLiveStreamsStore = defineStore('live-streams', () => {
-  const api = useApi()
+  const streams = useStreamsApi()
   const items = ref<LiveStream[]>([])
   const failed = ref(false)
 
   /** After a failure the old list stays. */
   async function load() {
     try {
-      items.value = await api<LiveStream[]>('/streams')
+      items.value = await streams.list()
       failed.value = false
     } catch {
       failed.value = true

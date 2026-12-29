@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-/** `response` has the type from OpenAPI, so the type check compares it with the schema too. */
-export function parseResponse<Schema extends z.ZodType>(schema: Schema, response: z.input<Schema>) {
+/** Returns what the schema describes, or fails when the backend has answered with something else. */
+export function parseResponse<Schema extends z.ZodType>(schema: Schema, response: unknown) {
   const result = schema.safeParse(response)
   if (result.success) return result.data
 

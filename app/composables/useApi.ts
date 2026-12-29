@@ -1,10 +1,10 @@
 import { v7 as createId } from 'uuid'
 
-/** `$fetch` for the backend. During SSR it passes on the cookies of the visitor. */
+/** Requests to the backend. During SSR they carry the cookies of the visitor. */
 export function useApi() {
   const config = useRuntimeConfig()
   const event = useRequestEvent()
-  return $fetch.create({
+  const send = $fetch.create({
     baseURL: (import.meta.server && config.apiBase) || config.public.apiBase,
     credentials: 'include',
     headers: useRequestHeaders(['cookie']),
@@ -18,4 +18,5 @@ export function useApi() {
       }
     }
   })
+  return createApi(send)
 }

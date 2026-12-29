@@ -1,6 +1,6 @@
 /** Channels that the signed-in user follows, from `GET /users/me/following`. */
 export const useFollowingStore = defineStore('following', () => {
-  const api = useSessionApi()
+  const { read, send } = useSessionApi()
   const items = ref<ChannelSummary[]>([])
   const ids = computed(() => items.value.map(({ owner }) => owner.id))
 
@@ -8,7 +8,7 @@ export const useFollowingStore = defineStore('following', () => {
   const pending = new Set<string>()
 
   async function load() {
-    const saved = await api<ChannelSummary[]>('/users/me/following')
+    const saved = await read('/users/me/following', channelSummariesSchema)
     // Without the change it could bring back the old state. The list is read again after the last one.
     if (!pending.size) items.value = saved
   }
@@ -27,7 +27,7 @@ export const useFollowingStore = defineStore('following', () => {
     if (followed) remove()
     else add(items.value.length)
     try {
-      await api(`/users/${owner.id}/follow`, { method: followed ? 'DELETE' : 'POST' })
+      await send(`/users/${owner.id}/follow`, { method: followed ? 'DELETE' : 'POST' })
     } catch (error) {
       const { code = '' } = readApiError(error)
       // Another tab has done it first.

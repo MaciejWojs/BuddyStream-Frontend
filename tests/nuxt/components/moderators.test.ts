@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ModeratorsPanel } from '#components'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
-mockNuxtImport('useSessionApi', () => () => api)
+mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
 const nina = { id: 'nina', username: 'nina_rysuje', avatar_key: null, avatar_placeholder: null }
 let moderators: UserSummary[]

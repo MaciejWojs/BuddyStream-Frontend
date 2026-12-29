@@ -49,8 +49,8 @@
 definePageMeta({ compactNav: true, key: route => route.fullPath })
 
 const id = useRoute().params.id as string
-const getStream = useStream()
-const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => getStream(id))
+const streams = useStreamsApi()
+const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => streams.get(id))
 
 // The chat is only for signed-in users.
 const { user, isLoggedIn } = storeToRefs(useUserStore())
@@ -69,7 +69,7 @@ const { messages, status, permissions, blockedUntil, reactions, join, send, remo
 // Nothing tells the page that a stream has started, only that it has changed or ended. Later this reads the viewers.
 usePolling(
   stream,
-  () => getStream(id),
+  () => streams.get(id),
   () => (stream.value?.status === 'ready' ? 5000 : 30_000)
 )
 watch(
@@ -85,9 +85,8 @@ const canInterrupt = computed(() => {
   const isOwn = stream.value?.owner.id === user.value?.id
   return isLive && !isOwn && can('STREAM.END')
 })
-const endStream = useEndStream()
 async function end() {
-  await endStream(id)
+  await streams.end(id)
   await refresh()
 }
 

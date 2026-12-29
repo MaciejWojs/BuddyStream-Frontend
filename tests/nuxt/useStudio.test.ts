@@ -2,9 +2,8 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { expect, it, vi } from 'vitest'
 
 const { getOwnChannel, getIngest } = vi.hoisted(() => ({ getOwnChannel: vi.fn(), getIngest: vi.fn() }))
-mockNuxtImport('useOwnChannel', () => () => getOwnChannel)
-mockNuxtImport('useChannelIngest', () => () => getIngest)
-mockNuxtImport('useEndStream', () => () => vi.fn())
+mockNuxtImport('useChannelsApi', () => () => ({ getOwn: getOwnChannel, getIngest }))
+mockNuxtImport('useStreamsApi', () => () => ({ end: vi.fn() }))
 
 it('does not show the old key when the new one cannot be read', async () => {
   getOwnChannel.mockResolvedValueOnce({ id: 'channel', stream: { id: 'stream' } })

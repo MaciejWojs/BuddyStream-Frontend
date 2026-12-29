@@ -14,7 +14,12 @@ export interface RemovedMessage extends ChatMessage {
 }
 
 /** The socket does not say when it was placed. */
-export type PlacedBlock = Omit<ChatBlock, 'createdAt'> & { user: UserSummary }
+export interface PlacedBlock {
+  userId: string
+  user: UserSummary
+  blockedBy: string
+  expiresAt: string
+}
 
 export interface ChatPermissions {
   canDelete: boolean

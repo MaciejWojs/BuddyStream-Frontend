@@ -14,8 +14,8 @@
 definePageMeta({ compactNav: true, key: route => route.fullPath })
 
 const id = useRoute().params.id as string
-const getRecording = useRecording()
-const { data: recording, error } = await useAsyncData(`recording-${id}`, () => getRecording(id))
+const recordings = useRecordingsApi()
+const { data: recording, error } = await useAsyncData(`recording-${id}`, () => recordings.get(id))
 if (!recording.value) {
   // 422 is an address that is not an identifier.
   const failed = error.value && ![404, 422].includes(error.value.status!)
