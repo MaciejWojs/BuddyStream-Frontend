@@ -13,7 +13,7 @@
 
     <form novalidate @submit.prevent>
       <BaseField
-        name="username"
+        name="blockedUser"
         label="Nazwa użytkownika"
         autocomplete="off"
         autocapitalize="none"
@@ -22,7 +22,7 @@
       <BaseConfirm
         type="submit"
         variant="danger"
-        :title="`Zablokować konto ${values.username.trim()}?`"
+        :title="`Zablokować konto ${values.blockedUser.trim()}?`"
         action="Zablokuj konto"
         :ready="isFilledIn"
         :confirm="submit"
@@ -42,7 +42,7 @@ const { items, error, block, unblock } = useBlockedUsers()
 
 const { values, validate, handleSubmit, resetForm } = useForm({
   validationSchema: blockUserSchema,
-  initialValues: { username: '' }
+  initialValues: { blockedUser: '' }
 })
 
 async function isFilledIn() {
@@ -50,8 +50,8 @@ async function isFilledIn() {
   return valid
 }
 
-const submit = handleSubmit(async ({ username }) => {
-  await block(username)
+const submit = handleSubmit(async ({ blockedUser }) => {
+  await block(blockedUser)
   resetForm()
 })
 
