@@ -49,39 +49,6 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
 
-    services:
-      db:
-        image: postgres:18.6-alpine
-        env:
-          POSTGRES_USER: e2e
-          POSTGRES_PASSWORD: e2e
-          POSTGRES_DB: e2e
-        ports:
-          - 55433:5432
-      backend:
-        image: ghcr.io/maciejwojs/buddy-stream-backend:latest
-        ports:
-          - 3000:3000
-        env:
-          DATABASE_URL: postgresql://e2e:e2e@db:5432/e2e?sslmode=disable
-          ACCESS_TOKEN_SECRET: only-for-the-tests
-          CLIENT_ORIGIN: http://localhost:3001
-          SEED_ENABLED: true
-          S3_ACCESS_KEY_ID: none
-          S3_SECRET_ACCESS_KEY: none
-          S3_BUCKET: none
-          S3_REGION: none
-        options: >-
-          --health-cmd "wget -qO- http://127.0.0.1:3000/api/v1/system/health/ready"
-          --health-interval 2s
-          --health-retries 30
-
-    env:
-      E2E_OWNER_EMAIL: owner@example.com
-      E2E_STREAMER_EMAIL: streamer@example.com
-      E2E_ADMIN_EMAIL: guardian@example.com
-      E2E_OWNER_PASSWORD: Bardzo-Dlugie-Haslo-7391!
-
     steps:
       - uses: actions/checkout@v7
 
@@ -95,33 +62,6 @@ jobs:
       # Without `--with-deps`: the runner has the libraries already, and the mirror of Ubuntu can take minutes.
       - name: Install the browser
         run: bunx playwright install --only-shell chromium
-
-      # Found by the port, because `act` does not know the ids of the services.
-      - name: Prepare the database
-        run: |
-          docker exec $(docker ps --quiet --filter publish=3000) sh -ec '
-            atlas migrate apply --dir file:///backend/atlas/migrations --url "$DATABASE_URL"
-            /backend/app seed
-          '
-
-      # Only Amazon IVS can start a stream, and only the database can make the first administrator.
-      - name: Prepare two accounts that are live and an administrator
-        run: |
-          post() {
-            curl --silent --show-error --fail-with-body --cookie jar --cookie-jar jar --json "$2" "http://localhost:3000/api/v1$1"
-          }
-          for email in "$E2E_OWNER_EMAIL" "$E2E_STREAMER_EMAIL" "$E2E_ADMIN_EMAIL"; do
-            account="{\"email\":\"$email\",\"password\":\"$E2E_OWNER_PASSWORD\",\"username\":\"${email%@*}\"}"
-            post /auth/register "$account"
-            post /auth/login "$account"
-            if [ "$email" = "$E2E_ADMIN_EMAIL" ]; then continue; fi
-            channel=$(post /channels '{}' | jq --raw-output .id)
-            post "/channels/$channel/streams" '{"title":"Poranna kawa","description":"Rozmowy przy kawie"}'
-          done
-          docker exec $(docker ps --quiet --filter publish=55433) psql --username=e2e \
-            --command="update streams set status = 'live', started_at = now()" \
-            --command="insert into global_user_roles (user_id, global_role_id)
-              select u.id, r.id from users u, global_roles r where u.email = '$E2E_ADMIN_EMAIL' and r.name = 'admin'"
 
       - name: Test in the browser
         run: bun run test:e2e

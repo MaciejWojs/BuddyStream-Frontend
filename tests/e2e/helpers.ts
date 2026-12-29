@@ -4,6 +4,11 @@ import type { Browser, Page } from '@playwright/test'
 
 export const password = 'Bardzo-Dlugie-Haslo-7391!'
 
+// The accounts from `startBackend.ts`. The owner and the streamer are live.
+export const owner = 'owner@example.com'
+export const streamer = 'streamer@example.com'
+export const admin = 'guardian@example.com'
+
 /** Before that, a form would be sent without JavaScript. */
 export async function open(page: Page, path: string) {
   await page.goto(path)
@@ -28,7 +33,7 @@ export async function newUser(browser: Browser, name: string) {
   return { page, username: await signUp(page, name) }
 }
 
-export async function signIn(page: Page, email: string, secret: string) {
+export async function signIn(page: Page, email: string, secret = password) {
   await open(page, '/login')
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Hasło', { exact: true }).fill(secret)
