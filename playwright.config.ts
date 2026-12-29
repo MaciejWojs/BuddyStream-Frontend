@@ -6,6 +6,8 @@ const url = 'http://localhost:3001'
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/requireBackend.ts',
+  // By default half of the cores, which is only two in CI.
+  workers: '100%',
   use: { ...devices['Desktop Chrome'], baseURL: url, locale: 'pl-PL', trace: 'retain-on-failure' },
   webServer: {
     command: 'bun run build && bun .output/server/index.mjs',
