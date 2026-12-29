@@ -1,5 +1,5 @@
 <template>
-  <BaseButton v-bind="$attrs" @click="dialog?.showModal()">{{ action }}</BaseButton>
+  <BaseButton v-bind="$attrs" @click="open">{{ action }}</BaseButton>
   <dialog ref="dialog" :aria-labelledby="titleId" closedby="any">
     <h2 :id="titleId">{{ title }}</h2>
     <p><slot /></p>
@@ -15,6 +15,7 @@
 /** A button that asks before it does something that cannot be undone. */
 defineOptions({ inheritAttrs: false })
 const {
+  ready,
   confirm,
   messages = {},
   action
@@ -22,6 +23,8 @@ const {
   title: string
   /** The text of both buttons. */
   action: string
+  /** Whether there is something to ask about, such as a form that is filled in. */
+  ready?: () => Promise<boolean>
   confirm: () => Promise<unknown>
   /** For `describeApiError`. */
   messages?: Record<string, string>
@@ -31,6 +34,15 @@ const titleId = useId()
 const dialog = useTemplateRef('dialog')
 const pending = ref(false)
 const failure = ref('')
+
+async function open() {
+  if (ready) {
+    const isReady = await ready()
+    if (!isReady) return
+  }
+  failure.value = ''
+  dialog.value?.showModal()
+}
 
 async function submit() {
   pending.value = true
