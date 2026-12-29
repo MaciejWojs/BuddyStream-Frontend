@@ -10,9 +10,9 @@ const email = z
 // The backend trims the password on registration but not on login, so both forms have to.
 const password = z.string().trim().min(1, 'Wpisz hasło.')
 
-export const loginSchema = z.object({ email, password })
+export const loginSchema = z.compile(z.object({ email, password }))
 
-/** Mirrors the backend rules. */
+/** Mirrors the backend rules. Zod cannot compile it, because the strength of the password is checked asynchronously. */
 export const registerSchema = z.object({
   username: z
     .string()
@@ -45,12 +45,12 @@ export const registerSchema = z.object({
     )
 })
 
-export const usernameSchema = registerSchema.pick({ username: true })
-export const emailSchema = registerSchema.pick({ email: true })
+export const usernameSchema = z.compile(registerSchema.pick({ username: true }))
+export const emailSchema = z.compile(registerSchema.pick({ email: true }))
 
-export const moderatorSchema = z.object({ moderator: z.string().trim().min(1, 'Wpisz nazwę użytkownika.') })
+export const moderatorSchema = z.compile(z.object({ moderator: z.string().trim().min(1, 'Wpisz nazwę użytkownika.') }))
 
-export const blockUserSchema = z.object({ username: z.string().trim().min(1, 'Wpisz nazwę użytkownika.') })
+export const blockUserSchema = z.compile(z.object({ username: z.string().trim().min(1, 'Wpisz nazwę użytkownika.') }))
 
 export type LoginBody = z.output<typeof loginSchema>
 export type RegisterBody = z.output<typeof registerSchema>
