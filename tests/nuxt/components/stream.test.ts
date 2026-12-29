@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { StreamForm, StreamReactions, VideoPlayer } from '#components'
+import { EndStream, StreamForm, StreamReactions, VideoPlayer } from '#components'
 
 const player = vi.hoisted(() => ({
   addEventListener: vi.fn(),
@@ -37,6 +37,36 @@ const recording: RecordingDetails = {
 
 const openReactions = (own: StreamReaction | null, react = vi.fn(async () => {})) =>
   mountSuspended(StreamReactions, { props: { reactions: { likes: 12, dislikes: 3, own }, react } })
+
+describe('EndStream', () => {
+  const open = async (end: () => Promise<unknown>, own = false) => {
+    const wrapper = await mountSuspended(EndStream, { props: { end, own } })
+    await wrapper.get('button').trigger('click')
+    return { wrapper, dialog: wrapper.get('dialog') }
+  }
+
+  it('asks before it ends the stream', async () => {
+    const end = vi.fn(async () => {})
+    const { dialog } = await open(end, true)
+    expect(end).not.toHaveBeenCalled()
+    expect(dialog.text()).toContain('Zatrzymaj też nadawanie w programie')
+
+    await dialog.findAll('button').at(-1)!.trigger('click')
+    await flushPromises()
+    expect(end).toHaveBeenCalledOnce()
+    expect(dialog.element).toHaveProperty('open', false)
+  })
+
+  it('stays open and says why the stream was not ended', async () => {
+    const end = vi.fn().mockRejectedValue({ status: 409, data: { code: 'stream.status.not_live' } })
+    const { dialog } = await open(end)
+
+    await dialog.findAll('button').at(-1)!.trigger('click')
+    await flushPromises()
+    expect(dialog.element).toHaveProperty('open', true)
+    expect(dialog.get('[role=alert]').text()).toBe('Ta transmisja już się skończyła.')
+  })
+})
 
 describe('StreamReactions', () => {
   it('shows the counts and the own reaction', async () => {

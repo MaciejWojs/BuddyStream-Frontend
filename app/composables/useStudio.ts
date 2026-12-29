@@ -31,6 +31,12 @@ export async function useStudio() {
     channel.value = await getOwnChannel()
   }
 
+  const endStream = useEndStream()
+  async function end() {
+    await endStream(stream.value!.id)
+    channel.value = await getOwnChannel()
+  }
+
   const getIngest = useChannelIngest()
   const ingest = ref<ChannelIngest>()
   const ingestFailure = ref('')
@@ -40,6 +46,8 @@ export async function useStudio() {
     try {
       ingest.value = await getIngest(channelId)
     } catch (error) {
+      // The old key may no longer work.
+      ingest.value = undefined
       ingestFailure.value = describeApiError(
         error,
         { 'channel.video.not_configured': 'Ten kanał nie ma jeszcze wideo, więc nie ma też klucza.' },
@@ -48,10 +56,13 @@ export async function useStudio() {
     }
   }
   // Only in the browser, so that the key is never a part of the page.
-  if (import.meta.client) watch(() => channel.value?.id, loadIngest, { immediate: true })
+  // An administrator who ends the stream replaces the key too.
+  if (import.meta.client) {
+    watchImmediate([() => channel.value?.id, () => stream.value?.id], ([channelId]) => loadIngest(channelId))
+  }
 
   await own
   // Otherwise it would look as if there were no channel yet.
   if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać kanału', fatal: true })
-  return { stream, live, ingest, ingestFailure, save, uploadThumbnail }
+  return { stream, live, ingest, ingestFailure, save, uploadThumbnail, end }
 }

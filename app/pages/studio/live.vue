@@ -4,7 +4,7 @@
       <header>
         <StatusBadge live />
         <h1>Na antenie: <BaseElapsedTime v-if="stream.startedAt" :since="stream.startedAt" /></h1>
-        <p>Żeby skończyć, zatrzymaj nadawanie w programie.</p>
+        <EndStream own :end />
       </header>
 
       <div class="overview">
@@ -48,7 +48,7 @@
 definePageMeta({ middleware: 'auth', compactNav: true })
 useHead({ title: 'Na antenie' })
 
-const { stream, live, save, uploadThumbnail } = await useStudio()
+const { stream, live, save, uploadThumbnail, end } = await useStudio()
 if (!live.value) await navigateTo('/studio')
 watch(live, () => navigateTo('/studio'))
 
@@ -82,10 +82,8 @@ header {
   gap: 1rem;
 }
 
-header p {
-  margin-left: auto;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
+h1 {
+  margin-right: auto;
 }
 
 .overview {

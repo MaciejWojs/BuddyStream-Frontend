@@ -1,5 +1,8 @@
 /** `GET /channels/:channelId/ingest`. Only for the owner. */
 export function useChannelIngest() {
   const api = useSessionApi()
-  return (channelId: string) => api<ChannelIngest>(`/channels/${channelId}/ingest`)
+  return async (channelId: string) => {
+    const response = await api<ChannelIngest>(`/channels/${channelId}/ingest`)
+    return parseResponse(channelIngestSchema, response)
+  }
 }
