@@ -1,5 +1,5 @@
 <template>
-  <div role="alert">
+  <div ref="toast" role="alert">
     <div v-if="shown && message" class="snackbar">
       <p>{{ message.text }}</p>
       <BaseIconButton icon="lucide:x" label="Zamknij" @click="hide" />
@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 const { message } = useSnackbar()
-const { isPending: shown, start: show, stop: hide } = useTimeoutFn(() => {}, 6000, { immediate: false })
+const { shown, show, hide } = useToast(useTemplateRef('toast'), 6000)
 watch(message, show)
 </script>
 

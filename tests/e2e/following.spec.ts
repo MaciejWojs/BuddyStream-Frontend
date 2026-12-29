@@ -22,3 +22,21 @@ test('follows a channel, and takes it back when the backend fails', async ({ pag
   await page.reload()
   await expect(button).toHaveText('Obserwujesz')
 })
+
+test('a message stays for as long as it has the focus', async ({ page, browser }) => {
+  const { username } = await newUser(browser, 'marta')
+  await signUp(page, 'olek')
+  await page.clock.install()
+  await open(page, `/channels/${username}`)
+  await page.route('**/follow', route => route.fulfill({ status: 500 }))
+  await page.getByRole('main').getByRole('button', { name: 'Obserwuj' }).click()
+
+  const close = page.getByRole('alert').getByRole('button', { name: 'Zamknij' })
+  await close.focus()
+  await page.clock.runFor(20_000)
+  await expect(close).toBeFocused()
+
+  await close.blur()
+  await page.clock.runFor(6000)
+  await expect(close).toBeHidden()
+})

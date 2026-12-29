@@ -18,7 +18,7 @@
       <p v-else>Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.</p>
     </section>
 
-    <div role="status">
+    <div ref="toast" role="status">
       <div v-if="shown && latest" class="toast">
         <NotificationLink :key="latest.id" :stream="latest.stream" :created-at="latest.createdAt" @click="hide" />
         <BaseIconButton icon="lucide:x" label="Zamknij" @click="hide" />
@@ -38,7 +38,7 @@ function onToggle(event: ToggleEvent) {
 }
 
 // The message also stays in the list, so nothing is lost when it disappears.
-const { isPending: shown, start: show, stop: hide } = useTimeoutFn(() => {}, 8000, { immediate: false })
+const { shown, show, hide } = useToast(useTemplateRef('toast'), 8000)
 watch(latest, show)
 </script>
 
