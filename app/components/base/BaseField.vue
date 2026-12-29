@@ -28,7 +28,9 @@
         {{ errorMessage }}
       </template>
       <!-- The browser may have restored a value that the server did not know. -->
-      <span v-if="limit" class="count" data-allow-mismatch="text">{{ value?.length ?? 0 }} z {{ limit }} znaków</span>
+      <span v-if="limit" class="count" aria-live="off" data-allow-mismatch="text">
+        {{ value?.length ?? 0 }} z {{ limit }} znaków
+      </span>
     </p>
   </div>
 </template>

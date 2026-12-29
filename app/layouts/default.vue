@@ -20,7 +20,7 @@
       </div>
     </header>
 
-    <nav aria-label="Główna nawigacja">
+    <nav aria-label="Główna">
       <NuxtLink v-for="link in links" :key="link.to" :to="link.to" :title="link.label">
         <Icon :name="link.icon" size="1.5rem" aria-hidden="true" />
         <span>{{ link.label }}</span>

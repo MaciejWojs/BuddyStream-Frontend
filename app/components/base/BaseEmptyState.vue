@@ -1,14 +1,20 @@
 <template>
   <section class="empty">
     <Icon :name="icon" size="2.5rem" aria-hidden="true" />
-    <h2>{{ title }}</h2>
+    <component :is="heading">{{ title }}</component>
     <p>{{ text }}</p>
     <slot />
   </section>
 </template>
 
 <script setup lang="ts">
-defineProps<{ icon: string; title: string; text: string }>()
+const { heading = 'h2' } = defineProps<{
+  icon: string
+  title: string
+  text: string
+  /** `h1` when nothing else names the page. */
+  heading?: 'h1' | 'h2'
+}>()
 </script>
 
 <style scoped>

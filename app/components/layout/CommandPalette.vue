@@ -2,11 +2,11 @@
   <button
     type="button"
     class="hint"
-    aria-label="Szukaj stron i funkcji"
     title="Szukaj stron i funkcji"
     :aria-keyshortcuts="formatForAria(HOTKEY, { platform })"
     @click="open"
   >
+    <span class="visually-hidden">Szukaj stron i funkcji</span>
     <kbd>{{ formatForDisplay(HOTKEY, { platform }) }}</kbd>
   </button>
 
