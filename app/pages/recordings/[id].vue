@@ -1,20 +1,11 @@
 <template>
   <WatchLayout v-if="recording" :item="recording">
     <template #video>
-      <VideoPlayer v-model:time="time" :item="recording" />
+      <VideoPlayer :item="recording" />
     </template>
 
     <template #before-description>
       Nagranie z <NuxtTime :datetime="recording.startedAt" locale="pl" day="numeric" month="long" year="numeric" />.
-    </template>
-
-    <template v-if="recording.messages" #chat>
-      <ChatPanel
-        title="Zapis czatu"
-        :messages="messages"
-        status="joined"
-        closed-note="Czat był otwarty podczas transmisji. Tu możesz go tylko czytać."
-      />
     </template>
   </WatchLayout>
 </template>
@@ -37,9 +28,4 @@ if (!recording.value) {
 
 useHead({ title: recording.value.title })
 if (recording.value.description) useSeoMeta({ description: recording.value.description })
-
-const time = ref(0)
-
-// The chat follows the recording.
-const messages = computed(() => recording.value!.messages!.filter(({ at = 0 }) => at <= time.value))
 </script>

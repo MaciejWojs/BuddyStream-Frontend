@@ -3,7 +3,7 @@
   <img
     :key="assetKey"
     :loading
-    :src="src"
+    :src="`${assetsBase}/${assetKey}.webp`"
     :style="{ backgroundImage: placeholder ? `url('${placeholder}')` : undefined }"
     alt=""
     decoding="async"
@@ -14,10 +14,6 @@
 const { assetKey } = defineProps<{ assetKey: string; placeholder?: string | null; loading?: 'lazy' }>()
 
 const { assetsBase } = useRuntimeConfig().public
-// Sample pictures come from `public`, and one that was just picked in mock mode from the browser.
-const src = computed(() =>
-  assetKey.startsWith('blob:') ? assetKey : `${assetKey.startsWith('/') ? '' : `${assetsBase}/`}${assetKey}.webp`
-)
 </script>
 
 <style scoped>

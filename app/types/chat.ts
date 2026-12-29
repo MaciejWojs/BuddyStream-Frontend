@@ -6,10 +6,6 @@ export interface ChatMessage {
   body: string
   createdAt: string
   updatedAt?: string
-  /** MOCK from here on: the backend sends none of these yet. */
-  moderator?: boolean
-  /** In a recording, the second it was written in. */
-  at?: number
 }
 
 export interface RemovedMessage extends ChatMessage {

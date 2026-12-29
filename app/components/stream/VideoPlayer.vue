@@ -1,5 +1,5 @@
 <template>
-  <!-- Sample streams and recordings are a still picture with working controls. -->
+  <!-- A channel without video has only a still picture. -->
   <div ref="player" class="player" :class="{ paused }" tabindex="-1">
     <video
       v-if="playbackUrl"
@@ -56,9 +56,6 @@
         />
         <span v-if="duration" class="time">{{ formatDuration(time) }} / {{ formatDuration(duration) }}</span>
         <StatusBadge v-else live />
-        <select v-if="!playbackUrl" v-model="quality" aria-label="Jakość obrazu">
-          <option v-for="option in ['1080p', '720p', '480p']" :key="option">{{ option }}</option>
-        </select>
         <BaseIconButton
           icon="lucide:maximize"
           label="Pełny ekran"
@@ -85,18 +82,16 @@ const time = defineModel<number>('time', { default: 0 })
 
 const duration = computed(() => ('durationMs' in item ? item.durationMs / 1000 : 0))
 const playbackUrl = computed(() => item.playbackUrl)
-const paused = ref(!!playbackUrl.value)
+const paused = ref(true)
 const muted = ref(false)
 const volume = useLocalStorage('player-volume', 1, { initOnMounted: true })
-const quality = ref('1080p')
 
 const video = useTemplateRef('video')
 const { player, play, failure } = useVideoPlayer(video, () => playbackUrl.value, !duration.value)
 
 // The events of the video then change the buttons.
 function togglePlay() {
-  if (!playbackUrl.value) paused.value = !paused.value
-  else if (paused.value) play()
+  if (paused.value) play()
   else player.value?.pause()
 }
 
@@ -147,10 +142,6 @@ useHotkeys(
   // The sliders and the fields keep their own keys.
   { ignoreInputs: true }
 )
-
-useIntervalFn(() => {
-  if (duration.value && !playbackUrl.value && !paused.value) time.value = Math.min(time.value + 1, duration.value)
-}, 1000)
 </script>
 
 <style scoped>

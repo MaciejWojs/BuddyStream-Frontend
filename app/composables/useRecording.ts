@@ -1,5 +1,5 @@
-/** `GET /recordings/:streamId`. Only the sample recordings have the chat. */
+/** `GET /recordings/:streamId`. */
 export function useRecording() {
   const api = useApi()
-  return (id: string) => api<RecordingDetails & { messages?: ChatMessage[] }>(`/recordings/${id}`)
+  return (id: string) => api<RecordingDetails>(`/recordings/${id}`)
 }
