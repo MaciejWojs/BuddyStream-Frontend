@@ -1,5 +1,5 @@
 /** `GET /search?q=` */
 export function useSearch() {
-  const api = useApi()
-  return (q: string) => api<SearchResults>('/search', { query: { q } })
+  const { read } = useApi()
+  return (q: string) => read('/search', searchResultsSchema, { query: { q } })
 }

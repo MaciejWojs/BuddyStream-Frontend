@@ -9,7 +9,7 @@ import { createUser } from '../createUser'
 import { FakeEventSource, stubServerEvents } from '../stubServerEvents'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
-mockNuxtImport('useSessionApi', () => () => api)
+mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
 const statistics: LiveStatistics = {
   viewers: 40,

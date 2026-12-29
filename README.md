@@ -42,15 +42,14 @@ yarn dev
 bun run dev
 ```
 
-To see every screen without the backend, with a signed-in sample user, run `bun run dev:mock`.
-
 Recordings appear only when the backend is connected to the bucket that IVS writes to.
 Notifications come from `GET /events`. The backend does not store them, so only the tab remembers them.
 
-## Types of the API
+## Requests to the backend
 
-`app/types/api.ts` is generated from the OpenAPI document of the backend. After a change there, start the backend
-and run `bun run types:api`. What goes over Socket.IO and Server-Sent Events is described by hand next to it.
+The composables `use…Api` list the requests by what they are about, for example `useStreamsApi().get(id)`. `read` checks
+the answer with a Zod schema from `app/utils/responseSchemas.ts`, `send` does not look at it. The schemas are written by
+hand, so after a change in the backend change them too. What goes over Socket.IO is described in `app/types/chat.ts`.
 
 ## Checks
 

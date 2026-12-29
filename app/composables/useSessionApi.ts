@@ -1,10 +1,9 @@
 /** `useApi` for signed-in users. Sends the request again after renewing an expired access token or losing the connection. */
 export function useSessionApi() {
-  if (useRuntimeConfig().public.mocks) return useApi()
-
   const refresh = useRefresh()
+  const { send } = useApi()
 
-  return useApi().create({
+  const sendAgain = send.create({
     retry: 1,
     // 500 also stands for no answer at all.
     retryStatusCodes: [401, 422, 500],
@@ -22,4 +21,5 @@ export function useSessionApi() {
       else options.retry = false
     }
   })
+  return createApi(sendAgain)
 }

@@ -1,10 +1,14 @@
 /** `GET /statistics/months`. `null` before the first answer. */
 export function useStreamMonths() {
-  const api = useSessionApi()
+  const { read } = useSessionApi()
   const months = useRemembered<StreamMonth[]>('stream-months')
 
   async function load() {
-    months.value = await api<StreamMonth[]>('/statistics/months').catch(() => months.value)
+    try {
+      months.value = await read('/statistics/months', streamMonthsSchema)
+    } catch {
+      // Those from before stay.
+    }
   }
   onMounted(load)
 

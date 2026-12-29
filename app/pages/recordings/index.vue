@@ -9,7 +9,7 @@
 <script setup lang="ts">
 useHead({ title: 'Nagrania' })
 
-const { data: recordings, error } = await useAsyncData('recordings', useRecordings())
+const { data: recordings, error } = await useAsyncData('recordings', useRecordingsApi().list)
 </script>
 
 <style scoped>

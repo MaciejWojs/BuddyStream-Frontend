@@ -54,9 +54,8 @@ watch(live, () => navigateTo('/studio'))
 
 const { statistics } = useLiveStatistics()
 
-const { mocks } = useRuntimeConfig().public
 const id = stream.value?.id ?? ''
-const { messages, status, permissions, join, send, remove, moderation } = mocks ? useMockChat(id) : useChat(id)
+const { messages, status, permissions, join, send, remove, moderation } = useChat(id)
 </script>
 
 <style scoped>

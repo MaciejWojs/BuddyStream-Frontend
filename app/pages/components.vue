@@ -32,22 +32,15 @@
     <section>
       <h2>Karty transmisji</h2>
       <div class="cards">
-        <StreamCard :item="streams[1]!" />
-        <StreamCard
-          :item="{ ...streams[0]!, owner: plainUser, title: 'Untitled Stream', thumbnail_key: null, viewers: 1 }"
-        />
-        <StreamCard :item="recordings[0]!" />
-        <StreamCard :item="{ ...recordings[1]!, owner: plainUser, title: longTitle, thumbnail_key: null }" />
+        <StreamCard :item="stream" />
+        <StreamCard :item="recording" />
+        <StreamCard :item="{ ...recording, title: longTitle }" />
       </div>
-      <p>
-        Pozostałe stany: <NuxtLink to="/streams/koniec">transmisja po zakończeniu</NuxtLink>,
-        <NuxtLink to="/studio/live">studio na żywo</NuxtLink>.
-      </p>
     </section>
 
     <BasePanel title="Obserwowane kanały">
       <div class="narrow">
-        <ChannelRow :owner="streams[0]!.owner" :stream="streams[0]" />
+        <ChannelRow :owner="stream.owner" :stream />
         <ChannelRow :owner="plainUser" />
       </div>
     </BasePanel>
@@ -74,8 +67,6 @@
 </template>
 
 <script setup lang="ts">
-import { recordings, streams } from '~/mocks/data'
-
 useHead({ title: 'Komponenty' })
 
 const plainUser = {
@@ -89,6 +80,18 @@ const longTitle =
   'testuje czy dluzszy tytul sie zmiesci bo backend pozwala na 255 znakow a ja nie wiem jak to bedzie wygladac'
 
 const createdAt = '2026-12-18T19:14:00.000Z'
+const shared = {
+  id: 'sample',
+  title: 'Noc w lesie',
+  description: '',
+  owner: plainUser,
+  followers: 12,
+  startedAt: createdAt,
+  thumbnail_key: null,
+  thumbnail_placeholder: null
+}
+const stream: LiveStream = { ...shared, status: 'live', viewers: 1284 }
+const recording: Recording = { ...shared, durationMs: 5_400_000 }
 </script>
 
 <style scoped>

@@ -7,7 +7,7 @@ import { AppSnackbar, FollowButton } from '#components'
 import { createUser } from './createUser'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
-mockNuxtImport('useSessionApi', () => () => api)
+mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
 const createChannel = (id: string) => ({
   owner: { id, username: id, avatar_key: null, avatar_placeholder: null },

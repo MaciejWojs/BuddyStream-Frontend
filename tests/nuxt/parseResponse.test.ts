@@ -12,7 +12,7 @@ it('keeps only what the frontend needs', () => {
 
 it('refuses an answer of another shape and says where it differs, without the values', () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-  const response = { streamKey: ingest.streamKey } as ChannelIngest
+  const response = { streamKey: ingest.streamKey }
 
   expect(() => parseResponse(channelIngestSchema, response)).toThrow()
   expect(log.mock.lastCall?.[0]).toContain('server')

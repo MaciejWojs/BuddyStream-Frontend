@@ -23,21 +23,21 @@ describe('useSessionApi', () => {
       .mockReturnValueOnce(answer(200, { accessToken: 'new' }))
       .mockReturnValueOnce(answer(200, { id: 'channel' }))
 
-    await expect(useSessionApi()('/channels', { method: 'POST' })).resolves.toEqual({ id: 'channel' })
+    await expect(useSessionApi().send('/channels', { method: 'POST' })).resolves.toEqual({ id: 'channel' })
     expect(getPaths()).toEqual(['/api/v1/channels', '/api/v1/auth/refresh', '/api/v1/channels'])
   })
 
   it('does not repeat a request with invalid data', async () => {
     fetchMock.mockReturnValueOnce(answer(422, { cause: [{ field: 'title' }] }))
 
-    await expect(useSessionApi()('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 422 })
+    await expect(useSessionApi().send('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 422 })
     expect(getPaths()).toEqual(['/api/v1/channels'])
   })
 
   it('sends a POST again with the same key when the connection is lost', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('network')).mockReturnValueOnce(answer(201, { id: 'channel' }))
 
-    await expect(useSessionApi()('/channels', { method: 'POST' })).resolves.toEqual({ id: 'channel' })
+    await expect(useSessionApi().send('/channels', { method: 'POST' })).resolves.toEqual({ id: 'channel' })
     const [first, second] = getKeys()
     expect(first).toMatch(/^"[\da-f-]{36}"$/)
     expect(second).toBe(first)
@@ -45,9 +45,9 @@ describe('useSessionApi', () => {
 
   it('gives every request its own key', async () => {
     fetchMock.mockImplementation(() => answer(200))
-    const api = useSessionApi()
-    await api('/channels', { method: 'POST' }).catch(() => {})
-    await api('/channels', { method: 'POST' }).catch(() => {})
+    const { send } = useSessionApi()
+    await send('/channels', { method: 'POST' }).catch(() => {})
+    await send('/channels', { method: 'POST' }).catch(() => {})
 
     const [first, second] = getKeys()
     expect(second).not.toBe(first)
@@ -56,21 +56,21 @@ describe('useSessionApi', () => {
   it('does not repeat other methods when the connection is lost', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('network'))
 
-    await expect(useSessionApi()('/streams/1', { method: 'DELETE' })).rejects.toThrow()
+    await expect(useSessionApi().send('/streams/1', { method: 'DELETE' })).rejects.toThrow()
     expect(getKeys()).toEqual([null])
   })
 
   it('does not repeat a request that the backend has failed', async () => {
     fetchMock.mockReturnValueOnce(answer(500))
 
-    await expect(useSessionApi()('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 500 })
+    await expect(useSessionApi().send('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 500 })
     expect(getPaths()).toEqual(['/api/v1/channels'])
   })
 
   it('gives up when the session cannot be renewed', async () => {
     fetchMock.mockImplementation(() => answer(401))
 
-    await expect(useSessionApi()('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 401 })
+    await expect(useSessionApi().send('/channels', { method: 'POST' })).rejects.toMatchObject({ status: 401 })
     expect(getPaths()).toEqual(['/api/v1/channels', '/api/v1/auth/refresh'])
   })
 })

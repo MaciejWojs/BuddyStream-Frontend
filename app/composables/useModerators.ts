@@ -1,8 +1,8 @@
 /** Moderators of the chat of the signed-in user, from `/users/me/moderators`. */
 export function useModerators() {
-  const api = useSessionApi()
+  const { read, send } = useSessionApi()
   const path = '/users/me/moderators'
-  const load = () => api<UserSummary[]>(path)
+  const load = () => read(path, usersSchema)
   const { data: items, error } = useAsyncData('moderators', load, { default: () => [] })
 
   /** After a failure the old list stays, while `refresh` would clear it. */
@@ -16,13 +16,13 @@ export function useModerators() {
   }
 
   async function add(username: string) {
-    await api(path, { method: 'POST', body: { username } })
+    await send(path, { method: 'POST', body: { username } })
     await reload()
   }
 
   async function remove(id: string) {
     try {
-      await api(`${path}/${id}`, { method: 'DELETE' })
+      await send(`${path}/${id}`, { method: 'DELETE' })
     } finally {
       // Refused when another tab has done it first.
       await reload()

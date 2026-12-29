@@ -16,7 +16,7 @@ export function useServerEvents(
   listeners: Record<string, (event: ServerEvent) => void>,
   onLost?: () => void
 ) {
-  const { apiBase, mocks } = useRuntimeConfig().public
+  const { apiBase } = useRuntimeConfig().public
   const refresh = useRefresh()
   // Per user, so that a tab left open by the previous one does not get the events.
   const name = `events:${useUserStore().user!.id}:${path}`
@@ -88,7 +88,7 @@ export function useServerEvents(
       .catch(() => {})
   }
 
-  if (!mocks) onMounted(connect)
+  onMounted(connect)
   onBeforeUnmount(() => {
     source?.close()
     source = undefined
