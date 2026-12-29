@@ -78,6 +78,8 @@ jobs:
 
     env:
       E2E_OWNER_EMAIL: owner@example.com
+      E2E_STREAMER_EMAIL: streamer@example.com
+      E2E_ADMIN_EMAIL: guardian@example.com
       E2E_OWNER_PASSWORD: Bardzo-Dlugie-Haslo-7391!
 
     steps:
@@ -101,19 +103,24 @@ jobs:
             /backend/app seed
           '
 
-      # Only Amazon IVS can start a stream, and there is none here.
-      - name: Prepare an account that is live
+      # Only Amazon IVS can start a stream, and only the database can make the first administrator.
+      - name: Prepare two accounts that are live and an administrator
         run: |
           post() {
             curl --silent --show-error --fail-with-body --cookie jar --cookie-jar jar --json "$2" "http://localhost:3000/api/v1$1"
           }
-          account="{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_OWNER_PASSWORD\",\"username\":\"owner\"}"
-          post /auth/register "$account"
-          post /auth/login "$account"
-          channel=$(post /channels '{}' | jq --raw-output .id)
-          post "/channels/$channel/streams" '{"title":"Poranna kawa","description":"Rozmowy przy kawie"}'
-          docker exec $(docker ps --quiet --filter publish=55433) \
-            psql --username=e2e --command="update streams set status = 'live', started_at = now()"
+          for email in "$E2E_OWNER_EMAIL" "$E2E_STREAMER_EMAIL" "$E2E_ADMIN_EMAIL"; do
+            account="{\"email\":\"$email\",\"password\":\"$E2E_OWNER_PASSWORD\",\"username\":\"${email%@*}\"}"
+            post /auth/register "$account"
+            post /auth/login "$account"
+            if [ "$email" = "$E2E_ADMIN_EMAIL" ]; then continue; fi
+            channel=$(post /channels '{}' | jq --raw-output .id)
+            post "/channels/$channel/streams" '{"title":"Poranna kawa","description":"Rozmowy przy kawie"}'
+          done
+          docker exec $(docker ps --quiet --filter publish=55433) psql --username=e2e \
+            --command="update streams set status = 'live', started_at = now()" \
+            --command="insert into global_user_roles (user_id, global_role_id)
+              select u.id, r.id from users u, global_roles r where u.email = '$E2E_ADMIN_EMAIL' and r.name = 'admin'"
 
       - name: Test in the browser
         run: bun run test:e2e

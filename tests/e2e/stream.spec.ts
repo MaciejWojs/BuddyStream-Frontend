@@ -55,3 +55,136 @@ test('a viewer sees a new title at once', async ({ page: owner, browser }) => {
   await expect(viewer.getByRole('heading', { name: title })).toBeVisible()
   await expect(viewer).toHaveTitle(new RegExp(title))
 })
+
+test('a guest finds the stream', async ({ page: owner, browser }) => {
+  await open(owner, path)
+  const title = await owner.getByRole('heading', { level: 1 }).innerText()
+  const channel = (await owner.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
+  const username = channel.split('/').at(-1)!
+  const guest = await (await browser.newContext()).newPage()
+
+  for (const address of ['/', channel, `/search?q=${username}`]) {
+    await open(guest, address)
+    await expect(guest.getByRole('main').getByText(title)).toBeVisible()
+  }
+  // Only Amazon IVS makes recordings. After a failure the text is different.
+  await open(guest, '/recordings')
+  await expect(guest.getByText('Nie ma jeszcze nagrań')).toBeVisible()
+})
+
+test('the owner chooses a moderator and dismisses them', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  await open(viewer, path)
+  await expect(viewer.getByRole('textbox', { name: 'Wiadomość' })).toBeEnabled()
+
+  await open(owner, '/settings')
+  await owner.getByRole('button', { name: 'Dodaj moderatora' }).click()
+  await owner.locator('#moderators').getByLabel('Nazwa użytkownika').fill(username)
+  await owner.getByRole('button', { name: 'Dodaj', exact: true }).click()
+  await expect(viewer.getByText('Jesteś teraz moderatorem tego czatu.')).toBeVisible()
+
+  await owner.getByRole('button', { name: `Usuń moderatora: ${username}` }).click()
+  await expect(viewer.getByText('Nie jesteś już moderatorem tego czatu.')).toBeVisible()
+})
+
+test('a message has rules, and somebody who comes later can read it', async ({ page: owner, browser }) => {
+  const { page: writer, username } = await newUser(browser, 'olek')
+  await open(writer, path)
+  const field = writer.getByRole('textbox', { name: 'Wiadomość' })
+  await field.fill('   ')
+  await field.press('Enter')
+  await expect(writer.getByText('Wpisz wiadomość.')).toBeVisible()
+  await field.fill('a'.repeat(501))
+  await field.press('Enter')
+  await expect(writer.getByText('Wiadomość może mieć najwyżej 500 znaków.')).toBeVisible()
+
+  const text = `Kto pierwszy? ${username}`
+  await field.fill(text)
+  await field.press('Enter')
+  await expect(field).toHaveValue('')
+  await expect(writer.locator('.message', { hasText: text })).toHaveCount(1)
+
+  await open(owner, path)
+  await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
+})
+
+test('viewers remove only their own messages', async ({ browser }) => {
+  const { page: olek, username } = await newUser(browser, 'olek')
+  const { page: marta } = await newUser(browser, 'marta')
+  await Promise.all([open(olek, path), open(marta, path)])
+  const text = `Do usunięcia ${username}`
+  const field = olek.getByRole('textbox', { name: 'Wiadomość' })
+  await field.fill(text)
+  await field.press('Enter')
+
+  const seen = marta.locator('.message', { hasText: text })
+  await seen.hover()
+  await expect(seen.getByRole('button')).toHaveCount(0)
+  const own = olek.locator('.message', { hasText: text })
+  await own.hover()
+  await own.getByRole('button', { name: 'Usuń wiadomość' }).click()
+  await expect(seen).toBeHidden()
+})
+
+test('a blocked viewer still reads, also after coming back', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  await Promise.all([open(owner, path), open(viewer, path)])
+  const field = viewer.getByRole('textbox', { name: 'Wiadomość' })
+  const greeting = `Hej ${username}`
+  await field.fill(greeting)
+  await field.press('Enter')
+  const message = owner.locator('.message', { hasText: greeting })
+  await message.hover()
+  await message.getByRole('button', { name: `Zablokuj: ${username}` }).click()
+  await owner.getByRole('button', { name: 'Zablokuj', exact: true }).click()
+
+  const notice = viewer.getByText('Moderator zablokował ci pisanie')
+  await expect(notice).toBeVisible()
+  await viewer.reload()
+  await expect(notice).toBeVisible()
+  await expect(field).toBeHidden()
+
+  const answer = `Czytasz dalej, ${username}`
+  await owner.getByRole('textbox', { name: 'Wiadomość' }).fill(answer)
+  await owner.getByRole('button', { name: 'Wyślij' }).click()
+  await expect(viewer.getByText(answer)).toBeVisible()
+})
+
+test('a message sent again after a lost answer appears once', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  // Socket.IO sends `42<id>["chat:send",…]` and answers with `43<id>[…]`.
+  let lost: string | undefined
+  await viewer.routeWebSocket(/socket\.io/, socket => {
+    const server = socket.connectToServer()
+    socket.onMessage(message => {
+      if (!lost && String(message).includes('"chat:send"')) lost = `43${/^42(\d+)/.exec(String(message))![1]}[`
+      server.send(message)
+    })
+    server.onMessage(message => {
+      if (!lost || !String(message).startsWith(lost)) socket.send(message)
+    })
+  })
+  await Promise.all([open(owner, path), open(viewer, path)])
+
+  const text = `Czy to doszło? ${username}`
+  const field = viewer.getByRole('textbox', { name: 'Wiadomość' })
+  await field.fill(text)
+  await field.press('Enter')
+  await expect(viewer.getByText('Nie udało się. Spróbuj ponownie.')).toBeVisible({ timeout: 10_000 })
+  await field.press('Enter')
+  await expect(field).toHaveValue('')
+  await expect(viewer.locator('.message', { hasText: text })).toHaveCount(1)
+  await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
+})
+
+// The last one, because afterwards nobody is live.
+test('the owner ends the stream', async ({ page: owner, browser }) => {
+  const { page: viewer } = await newUser(browser, 'olek')
+  await open(viewer, path)
+  await open(owner, '/studio/live')
+
+  await owner.getByRole('button', { name: 'Zakończ transmisję' }).click()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Zakończ transmisję' }).click()
+  await owner.waitForURL('/studio')
+  await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
+})
