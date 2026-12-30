@@ -4,8 +4,8 @@
 
     <div class="columns">
       <div class="column">
-        <BasePanel v-for="(title, kind) in alertTitles" :key="kind" :title>
-          <AlertTestButton :kind />
+        <BasePanel v-for="alert in alerts" :key="alert.kind" :title="alertTitles[alert.kind]">
+          <AlertForm :alert />
         </BasePanel>
       </div>
 
@@ -21,7 +21,7 @@
         </BasePanel>
         <BasePanel title="Podgląd">
           <AlertPreview :address />
-          <p>Próbny alert pojawi się tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
+          <p>Próbny alert pokazuje zapisaną treść, tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
         </BasePanel>
       </div>
     </div>
@@ -36,6 +36,9 @@ const { user } = storeToRefs(useUserStore())
 const { apiBase } = useRuntimeConfig().public
 const { origin } = useRequestURL()
 const address = computed(() => new URL(`${apiBase}/alerts/${user.value?.username}`, origin).href)
+
+const { data: alerts, error } = await useAsyncData('alerts', useAlertsApi().getAll)
+if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać alertów', fatal: true })
 </script>
 
 <style scoped>
