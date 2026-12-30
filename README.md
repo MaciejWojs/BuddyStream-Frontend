@@ -65,9 +65,9 @@ unknown components and unused variables. `bun run format` and `bun run lint:fix`
 
 The tests in `tests/nuxt` run in Vitest with the Nuxt environment, so auto-imports work there as in the app.
 
-The tests in `tests/e2e` open the app in Chromium. They need only Docker: Testcontainers starts PostgreSQL and the last
-released backend for them, with an empty database, an administrator and two accounts that are live. They use ports 3100 and
-3101, so `bun run dev` can run at the same time.
+The tests in `tests/e2e` open the app in Chromium. They need only Docker: Testcontainers starts the last released
+backend for them, with an empty PostgreSQL, Valkey and S3, an administrator and two accounts that are live. They use ports
+3100–3102, so `bun run dev` can run at the same time.
 
 ```bash
 bunx playwright install --only-shell chromium
