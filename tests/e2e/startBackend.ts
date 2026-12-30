@@ -36,6 +36,12 @@ export default async function startBackend() {
   ])
   const bucket = await fetch(assetsBase, { method: 'PUT' })
   if (!bucket.ok) throw new Error(await bucket.text())
+  // As in the bucket from OpenTofu. Without it alerts have no sound.
+  const cors = await fetch(`${assetsBase}?cors`, {
+    method: 'PUT',
+    body: '<CORSConfiguration><CORSRule><AllowedOrigin>*</AllowedOrigin><AllowedMethod>GET</AllowedMethod></CORSRule></CORSConfiguration>'
+  })
+  if (!cors.ok) throw new Error(await cors.text())
 
   const credentials = `${database.getUsername()}:${database.getPassword()}`
   const backend = await new GenericContainer(BACKEND_IMAGE ?? 'ghcr.io/maciejwojs/buddy-stream-backend:latest')

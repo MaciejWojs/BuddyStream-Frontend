@@ -107,10 +107,14 @@ test('an alert stays in OBS until its sound ends', async ({ page }) => {
   await expect(panel.getByText('Ten dźwięk jest za długi.')).toBeVisible()
   await choose(9)
   await expect(panel.getByLabel('Dźwięk alertu')).toBeVisible()
+  await panel.getByRole('slider', { name: 'Głośność dźwięku' }).fill('250')
+  await panel.getByRole('button', { name: 'Zapisz' }).click()
+  await expect(panel.getByRole('status')).toHaveText('Zapisano.')
 
   await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
   const sound = obs.locator('audio')
   await expect(sound).toHaveJSProperty('muted', false)
+  await expect(sound).toHaveAttribute('data-volume', '250')
   await expect(page.frameLocator('iframe').locator('audio')).toHaveJSProperty('muted', true)
   // Without a sound it would disappear after 6 seconds.
   await expect

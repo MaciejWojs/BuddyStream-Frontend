@@ -108,7 +108,8 @@ export const alertsSchema = z.compile(
       enabled: z.boolean(),
       message: z.string(),
       image_key: z.string().nullable(),
-      sound_key: z.string().nullable()
+      sound_key: z.string().nullable(),
+      volume: z.number()
     })
     .array()
 )

@@ -5,7 +5,7 @@ export function useAlertsApi() {
   return {
     /** One for each kind. */
     getAll: () => read('/users/me/alerts', alertsSchema),
-    change: (kind: AlertKind, body: { enabled: boolean; message: string }) =>
+    change: (kind: AlertKind, body: { enabled: boolean; message: string; volume: number }) =>
       send(`/users/me/alerts/${kind}`, { method: 'PUT', body }),
     /** A GIF stays animated. */
     changeImage: (kind: AlertKind, image: File) =>
