@@ -2,7 +2,7 @@ import { type APIRequestContext, request } from '@playwright/test'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { GenericContainer, Network, PullPolicy, type StartedTestContainer, Wait } from 'testcontainers'
 
-import { apiBase, apiPort, appUrl } from '../../playwright.config'
+import { apiBase, apiPort, appUrl, assetsBase, s3Port } from '../../playwright.config'
 import { admin, owner, password, streamer } from './helpers'
 
 /** The last release, or an image built from a branch of the backend. */
@@ -11,14 +11,32 @@ const { BACKEND_IMAGE } = process.env
 /** Shown by Docker. The number lets a new run start before the containers of a broken one are gone. */
 const containerName = (service: string) => `buddystream-e2e-${service}-${process.pid}`
 
-/** Starts a backend with an empty database. Playwright calls the returned function after the tests. */
+/** Starts a backend with the services of the cluster, all of them empty. Playwright calls the returned function after the tests. */
 export default async function startBackend() {
   const network = await new Network().start()
-  const database = await new PostgreSqlContainer('postgres:19-alpine')
-    .withName(containerName('postgres'))
-    .withNetwork(network)
-    .withNetworkAliases('db')
-    .start()
+  const [database, valkey, s3] = await Promise.all([
+    new PostgreSqlContainer('postgres:19-alpine')
+      .withName(containerName('postgres'))
+      .withNetwork(network)
+      .withNetworkAliases('db')
+      .start(),
+    new GenericContainer('valkey/valkey:8.1')
+      .withName(containerName('valkey'))
+      .withNetwork(network)
+      .withNetworkAliases('valkey')
+      .withWaitStrategy(Wait.forLogMessage('Ready to accept connections'))
+      .start(),
+    // The S3 of the local cluster. It does not check credentials.
+    new GenericContainer('floci/floci:2.6.0')
+      .withName(containerName('s3'))
+      .withNetwork(network)
+      .withNetworkAliases('s3')
+      .withExposedPorts({ container: 4566, host: s3Port })
+      .start()
+  ])
+  const bucket = await fetch(assetsBase, { method: 'PUT' })
+  if (!bucket.ok) throw new Error(await bucket.text())
+
   const credentials = `${database.getUsername()}:${database.getPassword()}`
   const backend = await new GenericContainer(BACKEND_IMAGE ?? 'ghcr.io/maciejwojs/buddy-stream-backend:latest')
     .withName(containerName('backend'))
@@ -31,10 +49,12 @@ export default async function startBackend() {
       ACCESS_TOKEN_SECRET: 'only-for-the-tests',
       CLIENT_ORIGIN: appUrl,
       SEED_ENABLED: 'true',
-      S3_ACCESS_KEY_ID: 'none',
-      S3_SECRET_ACCESS_KEY: 'none',
-      S3_BUCKET: 'none',
-      S3_REGION: 'none'
+      VALKEY_URL: 'redis://valkey:6379',
+      S3_ENDPOINT: 'http://s3:4566',
+      S3_ACCESS_KEY_ID: 'test',
+      S3_SECRET_ACCESS_KEY: 'test',
+      S3_BUCKET: 'assets',
+      S3_REGION: 'us-east-1'
     })
     .withWaitStrategy(Wait.forHttp('/api/v1/system/health/ready', 3000))
     .start()
@@ -56,7 +76,7 @@ SQL`
 
   return async () => {
     await backend.stop()
-    await database.stop()
+    await Promise.all([database.stop(), valkey.stop(), s3.stop()])
     await network.stop()
   }
 }
