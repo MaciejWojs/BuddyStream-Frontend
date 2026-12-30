@@ -26,6 +26,8 @@ test('a blocked account is signed out and cannot sign in until it is unblocked',
   const unblock = admin.getByRole('button', { name: `Odblokuj konto: ${username}` })
   await expect(unblock).toBeVisible()
 
+  await expect(user).toHaveURL('/login')
+  await expect(user.getByText('To konto jest zablokowane.')).toBeVisible()
   await user.goto('/settings')
   await expect(user).toHaveURL('/login')
   await trySignIn(user, email)
@@ -53,7 +55,8 @@ test('a blocked streamer goes off the air and leaves the chat', async ({ page: a
   await block(admin, channel.split('/').at(-1)!)
 
   await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
-  await expect(streamer.getByText('Nie udało się połączyć z czatem.')).toBeVisible()
+  await expect(streamer).toHaveURL('/login')
+  await expect(streamer.getByText('To konto jest zablokowane.')).toBeVisible()
 })
 
 test('an administrator cannot be blocked, and others cannot block', async ({ page, browser }) => {
