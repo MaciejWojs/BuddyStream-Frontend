@@ -1,0 +1,78 @@
+<template>
+  <div>
+    <h1>Alerty w OBS</h1>
+
+    <div class="columns">
+      <div class="column">
+        <BasePanel v-for="(title, kind) in alertTitles" :key="kind" :title>
+          <AlertTestButton :kind />
+        </BasePanel>
+      </div>
+
+      <div class="column">
+        <BasePanel title="Dodaj alerty do OBS">
+          <BaseCopyField label="Adres alertów" :value="address" />
+          <ol>
+            <li>W OBS dodaj źródło „Przeglądarka”.</li>
+            <li>Wklej adres i ustaw rozmiar swojego obrazu, np. 1920 na 1080.</li>
+            <li>Umieść to źródło nad pozostałymi.</li>
+          </ol>
+          <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
+        </BasePanel>
+        <BasePanel title="Podgląd">
+          <AlertPreview :address />
+          <p>Próbny alert pojawi się tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
+        </BasePanel>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ middleware: 'auth', compactNav: true })
+useHead({ title: 'Alerty w OBS' })
+
+const { user } = storeToRefs(useUserStore())
+const { apiBase } = useRuntimeConfig().public
+const { origin } = useRequestURL()
+const address = computed(() => new URL(`${apiBase}/alerts/${user.value?.username}`, origin).href)
+</script>
+
+<style scoped>
+h1 {
+  margin-bottom: 1.5rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.column {
+  display: grid;
+  gap: 1.5rem;
+}
+
+ol {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1.25rem 0;
+  padding-left: 1.25rem;
+}
+
+p {
+  color: var(--color-text-muted);
+}
+
+iframe + p {
+  margin-top: 0.75rem;
+}
+
+@media (width < 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

@@ -3,7 +3,10 @@
     <div class="heading">
       <h1>{{ stream ? 'Twoja transmisja' : 'Przygotuj transmisję' }}</h1>
       <StatusBadge v-if="stream" :live label="Czeka na sygnał" />
-      <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">Statystyki</BaseButton>
+      <div class="links">
+        <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">Alerty w OBS</BaseButton>
+        <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">Statystyki</BaseButton>
+      </div>
     </div>
 
     <div class="columns">
@@ -65,7 +68,9 @@ const { stream, live, ingest, ingestFailure, save, uploadThumbnail } = await use
   margin-bottom: 1.5rem;
 }
 
-.heading .button {
+.links {
+  display: flex;
+  gap: 0.75rem;
   margin-left: auto;
 }
 

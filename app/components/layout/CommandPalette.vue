@@ -89,6 +89,7 @@ function getUserCommands({ username }: User): Command[] {
     { group: 'Strony', label: 'Twój kanał', icon: 'lucide:user', to: `/channels/${username}`, words: 'profil' },
     { group: 'Strony', label: 'Nadawaj', icon: 'lucide:radio', to: '/studio', words: 'studio transmisja' },
     { group: 'Strony', label: 'Statystyki', icon: 'lucide:chart-column', to: '/studio/statistics', words: 'widzowie' },
+    { group: 'Strony', label: 'Alerty w OBS', icon: 'lucide:bell-ring', to: '/studio/alerts', words: 'powiadomienia' },
     { group: 'Strony', label: 'Ustawienia konta', icon: 'lucide:settings', to: '/settings', words: 'profil' },
     { group: 'Funkcje', label: 'Utwórz transmisję', icon: 'lucide:plus', to: '/studio#title', words: 'nowa zacznij' },
     { group: 'Funkcje', label: 'Pokaż klucz transmisji', icon: 'lucide:key', to: '/studio', words: 'obs serwer adres' },
