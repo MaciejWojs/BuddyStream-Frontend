@@ -5,12 +5,17 @@
       <div class="content">
         <AppLogo />
         <slot />
+        <LanguageSelect class="language" />
       </div>
     </main>
   </div>
 </template>
 
 <style scoped>
+.language {
+  margin-top: 1.5rem;
+}
+
 .auth {
   display: grid;
   grid-template-columns: minmax(0, 760fr) minmax(30rem, 680fr);
