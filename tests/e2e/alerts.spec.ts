@@ -38,6 +38,8 @@ test('the streamer changes what an alert says and turns it off', async ({ page, 
   await panel.getByLabel('Pokazuj ten alert').uncheck()
   await panel.getByRole('button', { name: 'Zapisz' }).click()
   await expect(panel.getByRole('status')).toHaveText('Zapisano.')
+  await panel.getByRole('slider', { name: 'Głośność dźwięku' }).fill('110')
+  await expect(panel.getByRole('status')).toBeEmpty()
 
   const { page: viewer } = await newUser(browser, 'widz')
   await open(viewer, `/channels/${username}`)
