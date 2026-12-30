@@ -22,13 +22,16 @@
           </ol>
           <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
         </BasePanel>
-        <BasePanel class="preview" title="Podgląd">
-          <AlertPreview :address />
-          <p>
-            Próbny alert pokazuje zapisaną treść, tu i w OBS. Dźwięk słychać tylko w OBS. Jeśli nadajesz, zobaczą go też
-            widzowie.
-          </p>
-        </BasePanel>
+        <div class="live">
+          <BasePanel title="Podgląd">
+            <AlertPreview :address />
+            <p>
+              Próbny alert pokazuje zapisaną treść, tu i w OBS. Dźwięk słychać tylko w OBS. Jeśli nadajesz, zobaczą go
+              też widzowie.
+            </p>
+          </BasePanel>
+          <AlertQueue />
+        </div>
       </div>
     </div>
   </div>
@@ -65,7 +68,9 @@ h1 {
 }
 
 /* Next to the form that is being tested. */
-.preview {
+.live {
+  display: grid;
+  gap: 1.5rem;
   position: sticky;
   top: calc(var(--header-height) + 1.5rem);
 }

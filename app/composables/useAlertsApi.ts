@@ -19,6 +19,11 @@ export function useAlertsApi() {
     },
     removeSound: (kind: AlertKind) => send(`/users/me/alerts/${kind}/sound`, { method: 'DELETE' }),
     /** Shows an alert about the user themselves, also when this kind is turned off. */
-    test: (kind: AlertKind) => send(`/users/me/alerts/${kind}/test`, { method: 'POST' })
+    test: (kind: AlertKind) => send(`/users/me/alerts/${kind}/test`, { method: 'POST' }),
+    getQueue: () => read('/users/me/alerts/queue', alertQueueSchema),
+    /** Leaves the alert that is being shown. */
+    clearQueue: () => send('/users/me/alerts/queue', { method: 'DELETE' }),
+    /** Skips the alert when it is being shown. */
+    removeQueued: (id: string) => send(`/users/me/alerts/queue/${id}`, { method: 'DELETE' })
   }
 }
