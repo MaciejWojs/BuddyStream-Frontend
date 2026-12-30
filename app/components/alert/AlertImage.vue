@@ -1,6 +1,6 @@
 <template>
   <div class="image">
-    <img v-if="imageKey" :src="`${assetsBase}/${imageKey}`" alt="Obraz w alercie" />
+    <img v-if="imageKey" :src="`${assetsBase}/${imageFile(imageKey, 256)}`" alt="Obraz w alercie" />
     <BaseImagePicker :upload>{{ imageKey ? 'Zmień obraz' : 'Dodaj obraz lub GIF' }}</BaseImagePicker>
     <BaseButton v-if="imageKey" variant="outline" icon="lucide:trash-2" :pending @click="remove">Usuń obraz</BaseButton>
   </div>
@@ -12,12 +12,14 @@ const { alert } = defineProps<{ alert: Alert }>()
 
 const { assetsBase } = useRuntimeConfig().public
 const alerts = useAlertsApi()
+const uploadImage = useImageUpload()
 const snackbar = useSnackbar()
 const imageKey = ref(alert.image_key)
 const pending = ref(false)
 
 async function upload(image: File) {
-  imageKey.value = (await alerts.changeImage(alert.kind, image)).image_key
+  const { key } = await uploadImage({ kind: 'alert', alert: alert.kind }, () => alerts.changeImage(alert.kind, image))
+  imageKey.value = key
 }
 
 async function remove() {

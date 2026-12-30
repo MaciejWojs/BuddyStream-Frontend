@@ -7,9 +7,9 @@ export function useAlertsApi() {
     getAll: () => read('/users/me/alerts', alertsSchema),
     change: (kind: AlertKind, body: { enabled: boolean; message: string; volume: number }) =>
       send(`/users/me/alerts/${kind}`, { method: 'PUT', body }),
-    /** A GIF stays animated. */
+    /** A GIF stays animated. Use it with `useImageUpload`. */
     changeImage: (kind: AlertKind, image: File) =>
-      read(`/users/me/alerts/${kind}/image`, alertImageSchema, { method: 'PUT', body: createImageForm(image) }),
+      send(`/users/me/alerts/${kind}/image`, { method: 'PUT', body: createImageForm(image) }),
     removeImage: (kind: AlertKind) => send(`/users/me/alerts/${kind}/image`, { method: 'DELETE' }),
     /** WAV, MP3 or FLAC up to 30 seconds. */
     changeSound: (kind: AlertKind, sound: File) => {

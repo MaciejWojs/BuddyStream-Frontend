@@ -99,7 +99,6 @@ export const liveStatisticsSchema = z.compile(
     .nullable()
 )
 
-export const alertImageSchema = z.compile(z.object({ image_key: z.string().nullable() }))
 export const alertSoundSchema = z.compile(z.object({ sound_key: z.string().nullable() }))
 export const alertsSchema = z.compile(
   z
@@ -112,6 +111,14 @@ export const alertsSchema = z.compile(
       volume: z.number()
     })
     .array()
+)
+
+/** Data of the `image_processed` event. There is no image when it could not be read. */
+export const imageProcessedSchema = z.compile(
+  z.object({
+    context: z.object({ kind: z.enum(['alert', 'avatar', 'thumbnail']), alert: z.string().optional() }),
+    image: z.object({ key: z.string(), placeholder: z.string() }).nullable()
+  })
 )
 
 /** Data of the `stream_started` event. */
@@ -128,6 +135,7 @@ export type OwnChannel = NonNullable<z.output<typeof ownChannelSchema>>
 export type ChannelIngest = z.output<typeof channelIngestSchema>
 export type StreamDetails = z.output<typeof streamDetailsSchema>
 export type RecordingDetails = z.output<typeof recordingDetailsSchema>
+export type ProcessedImage = z.output<typeof imageProcessedSchema>
 export type Alert = z.output<typeof alertsSchema>[number]
 export type StreamMonth = z.output<typeof streamMonthsSchema>[number]
 export type LiveStatistics = NonNullable<z.output<typeof liveStatisticsSchema>>
