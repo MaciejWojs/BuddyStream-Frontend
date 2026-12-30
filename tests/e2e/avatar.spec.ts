@@ -10,17 +10,19 @@ async function choose(page: Page, file: { name: string; mimeType: string; buffer
 
 const pictureOf = (page: Page) => page.getByRole('main').locator('.avatar img').first()
 
-/** A picture that cannot be loaded has no width. */
-const widthOf = (page: Page) => pictureOf(page).evaluate((image: HTMLImageElement) => image.naturalWidth)
+/** The one that the browser has picked. A picture that cannot be loaded has no width. */
+const fileOf = (page: Page) =>
+  pictureOf(page).evaluate((image: HTMLImageElement) => image.naturalWidth && image.currentSrc)
 
 test('everybody sees a new picture, and a file that is not one changes nothing', async ({ page, browser }) => {
   const username = await signUp(page, 'marta')
   await open(page, '/settings')
   await expect(pictureOf(page)).toBeHidden()
 
-  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width: 64, height: 64 } })
+  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 600 } })
   await choose(page, { name: 'me.png', mimeType: 'image/png', buffer })
-  await expect.poll(() => widthOf(page)).toBe(64)
+  // 6 rem, so neither the smallest file nor the largest one. The worker may need a while on a busy machine.
+  await expect.poll(() => fileOf(page), { timeout: 15_000 }).toMatch(/-256\.webp$/)
 
   const address = await pictureOf(page).getAttribute('src')
   await choose(page, { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') })
@@ -31,6 +33,6 @@ test('everybody sees a new picture, and a file that is not one changes nothing',
   const channel = (await page.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
   expect(channel).toContain(username)
   await open(guest, channel)
-  await expect.poll(() => widthOf(guest)).toBe(64)
+  await expect.poll(() => fileOf(guest)).toMatch(/-256\.webp$/)
   await expect(pictureOf(guest)).toHaveAttribute('src', address!)
 })

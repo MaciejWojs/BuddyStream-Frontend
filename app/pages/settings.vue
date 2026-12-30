@@ -67,9 +67,11 @@ const { user } = storeToRefs(userStore)
 const { can } = usePermissions()
 
 const account = useAccountApi()
+const uploadImage = useImageUpload()
 
 async function uploadAvatar(image: File) {
-  user.value = await account.changeAvatar(image)
+  const { key, placeholder } = await uploadImage({ kind: 'avatar' }, () => account.changeAvatar(image))
+  user.value = { ...user.value!, avatar_key: key, avatar_placeholder: placeholder }
 }
 
 async function signOut() {

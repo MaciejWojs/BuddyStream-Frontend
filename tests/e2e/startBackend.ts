@@ -5,8 +5,9 @@ import { GenericContainer, Network, PullPolicy, type StartedTestContainer, Wait 
 import { apiBase, apiPort, appUrl, assetsBase, s3Port } from '../../playwright.config'
 import { admin, owner, password, streamer } from './helpers'
 
-/** The last release, or an image built from a branch of the backend. */
-const { BACKEND_IMAGE } = process.env
+/** The last releases, or images built from a branch of the backend. */
+const { BACKEND_IMAGE, WORKER_IMAGE } = process.env
+const registry = 'ghcr.io/maciejwojs'
 
 /** Shown by Docker. The number lets a new run start before the containers of a broken one are gone. */
 const containerName = (service: string) => `buddystream-e2e-${service}-${process.pid}`
@@ -43,8 +44,25 @@ export default async function startBackend() {
   })
   if (!cors.ok) throw new Error(await cors.text())
 
+  const s3Settings = {
+    S3_ENDPOINT: 'http://s3:4566',
+    S3_ACCESS_KEY_ID: 'test',
+    S3_SECRET_ACCESS_KEY: 'test',
+    S3_BUCKET: 'assets',
+    S3_REGION: 'us-east-1',
+    IMAGE_JOBS_QUEUE_URL: await createQueue('jobs'),
+    IMAGE_RESULTS_QUEUE_URL: await createQueue('results')
+  }
+  const worker = await new GenericContainer(WORKER_IMAGE ?? `${registry}/buddy-stream-media-worker:latest`)
+    .withName(containerName('media-worker'))
+    .withPullPolicy(WORKER_IMAGE ? PullPolicy.defaultPolicy() : PullPolicy.alwaysPull())
+    .withNetwork(network)
+    .withEnvironment(s3Settings)
+    .withWaitStrategy(Wait.forLogMessage('Waiting for images'))
+    .start()
+
   const credentials = `${database.getUsername()}:${database.getPassword()}`
-  const backend = await new GenericContainer(BACKEND_IMAGE ?? 'ghcr.io/maciejwojs/buddy-stream-backend:latest')
+  const backend = await new GenericContainer(BACKEND_IMAGE ?? `${registry}/buddy-stream-backend:latest`)
     .withName(containerName('backend'))
     .withPullPolicy(BACKEND_IMAGE ? PullPolicy.defaultPolicy() : PullPolicy.alwaysPull())
     .withNetwork(network)
@@ -57,11 +75,7 @@ export default async function startBackend() {
       SEED_ENABLED: 'true',
       VALKEY_URL: 'redis://valkey:6379',
       ASSETS_URL: assetsBase,
-      S3_ENDPOINT: 'http://s3:4566',
-      S3_ACCESS_KEY_ID: 'test',
-      S3_SECRET_ACCESS_KEY: 'test',
-      S3_BUCKET: 'assets',
-      S3_REGION: 'us-east-1'
+      ...s3Settings
     })
     .withWaitStrategy(Wait.forHttp('/api/v1/system/health/ready', 3000))
     .start()
@@ -82,10 +96,20 @@ SQL`
   )
 
   return async () => {
-    await backend.stop()
+    await Promise.all([backend.stop(), worker.stop()])
     await Promise.all([database.stop(), valkey.stop(), s3.stop()])
     await network.stop()
   }
+}
+
+/** Answers with its address inside the network. */
+async function createQueue(name: string) {
+  const response = await fetch(`http://localhost:${s3Port}/`, {
+    method: 'POST',
+    body: new URLSearchParams({ Action: 'CreateQueue', QueueName: name })
+  })
+  if (!response.ok) throw new Error(await response.text())
+  return `http://s3:4566/000000000000/${name}`
 }
 
 async function run(container: StartedTestContainer, command: string) {

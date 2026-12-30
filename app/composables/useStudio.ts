@@ -4,6 +4,7 @@ const CHECK_MS = 5000
 export async function useStudio() {
   const channels = useChannelsApi()
   const streams = useStreamsApi()
+  const uploadImage = useImageUpload()
   const own = useAsyncData('own-channel', channels.getOwn)
   const { data: channel, error } = own
   const stream = computed(() => channel.value?.stream)
@@ -23,7 +24,7 @@ export async function useStudio() {
   }
 
   async function uploadThumbnail(image: File) {
-    await streams.changeThumbnail(stream.value!.id, image)
+    await uploadImage({ kind: 'thumbnail' }, () => streams.changeThumbnail(stream.value!.id, image))
     channel.value = await channels.getOwn()
   }
 

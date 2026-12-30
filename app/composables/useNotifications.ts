@@ -20,7 +20,9 @@ export function useNotifications() {
     remembered.value = items.value.map(item => ({ ...item, read: true }))
   }
 
+  const processedImages = useProcessedImages()
   useServerEvents('/events', {
+    image_processed: ({ data }) => processedImages.emit(parseResponse(imageProcessedSchema, JSON.parse(data))),
     stream_started: ({ data, id }) => {
       const { streamId, title, startedAt, owner } = parseResponse(streamStartedSchema, JSON.parse(data))
       add({ id, read: false, createdAt: startedAt, stream: { id: streamId, title, owner } })

@@ -13,6 +13,8 @@
     <BaseAssetImage
       v-else-if="item.thumbnail_key"
       :asset-key="item.thumbnail_key"
+      kind="thumbnail"
+      sizes="(width < 64rem) 100vw, 70vw"
       :placeholder="item.thumbnail_placeholder"
     />
 
