@@ -125,3 +125,22 @@ test('an alert stays in OBS until its sound ends', async ({ page }) => {
   await panel.getByRole('button', { name: 'Usuń dźwięk' }).click()
   await expect(panel.getByLabel('Dźwięk alertu')).toBeHidden()
 })
+
+test('the streamer skips an alert and clears those that wait', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  for (const title of ['Nowy obserwujący', 'Nowy moderator', 'Blokada na czacie', 'Nowy obserwujący']) {
+    await page.getByRole('button', { name: `Wyślij próbny alert: ${title}` }).click()
+  }
+  const queue = page.getByRole('list', { name: 'Alerty w kolejce' }).getByRole('listitem')
+  await expect(queue).toHaveText([/Teraz.*obserwujący/, /Czeka.*moderator/, /Czeka.*Blokada/, /Czeka.*obserwujący/])
+  await expect(obs.getByText('obserwuje kanał')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Pomiń' }).click()
+  await expect(obs.getByText('dołącza do moderatorów')).toBeVisible({ timeout: 3000 })
+  await page.getByRole('button', { name: 'Wyczyść kolejkę' }).click()
+  await expect(queue).toHaveText([/Teraz.*moderator/])
+  await expect(page.getByText('Żaden alert nie czeka na pokazanie.')).toBeVisible({ timeout: 10_000 })
+  await expect(obs.locator('.alert')).toBeHidden()
+})

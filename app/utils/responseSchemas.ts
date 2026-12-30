@@ -113,6 +113,13 @@ export const alertsSchema = z.compile(
     .array()
 )
 
+const queuedAlertSchema = z.object({ id: z.string(), kind: z.enum(['follow', 'moderator', 'ban']), nick: z.string() })
+
+/** Also the data of the `alert_queue` event. */
+export const alertQueueSchema = z.compile(
+  z.object({ playing: queuedAlertSchema.nullable(), waiting: queuedAlertSchema.array() })
+)
+
 /** Data of the `image_processed` event. There is no image when it could not be read. */
 export const imageProcessedSchema = z.compile(
   z.object({
@@ -137,5 +144,6 @@ export type StreamDetails = z.output<typeof streamDetailsSchema>
 export type RecordingDetails = z.output<typeof recordingDetailsSchema>
 export type ProcessedImage = z.output<typeof imageProcessedSchema>
 export type Alert = z.output<typeof alertsSchema>[number]
+export type AlertQueue = z.output<typeof alertQueueSchema>
 export type StreamMonth = z.output<typeof streamMonthsSchema>[number]
 export type LiveStatistics = NonNullable<z.output<typeof liveStatisticsSchema>>
