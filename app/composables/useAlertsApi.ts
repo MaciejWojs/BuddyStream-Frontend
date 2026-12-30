@@ -1,9 +1,24 @@
 /** Alerts that OBS shows on the picture of the signed-in user's stream. */
 export function useAlertsApi() {
-  const { send } = useSessionApi()
+  const { read, send } = useSessionApi()
 
   return {
-    /** Shows an alert about the user themselves. */
+    /** One for each kind. */
+    getAll: () => read('/users/me/alerts', alertsSchema),
+    change: (kind: AlertKind, body: { enabled: boolean; message: string; volume: number }) =>
+      send(`/users/me/alerts/${kind}`, { method: 'PUT', body }),
+    /** A GIF stays animated. */
+    changeImage: (kind: AlertKind, image: File) =>
+      read(`/users/me/alerts/${kind}/image`, alertImageSchema, { method: 'PUT', body: createImageForm(image) }),
+    removeImage: (kind: AlertKind) => send(`/users/me/alerts/${kind}/image`, { method: 'DELETE' }),
+    /** WAV, MP3 or FLAC up to 30 seconds. */
+    changeSound: (kind: AlertKind, sound: File) => {
+      const body = new FormData()
+      body.append('sound', sound)
+      return read(`/users/me/alerts/${kind}/sound`, alertSoundSchema, { method: 'PUT', body })
+    },
+    removeSound: (kind: AlertKind) => send(`/users/me/alerts/${kind}/sound`, { method: 'DELETE' }),
+    /** Shows an alert about the user themselves, also when this kind is turned off. */
     test: (kind: AlertKind) => send(`/users/me/alerts/${kind}/test`, { method: 'POST' })
   }
 }

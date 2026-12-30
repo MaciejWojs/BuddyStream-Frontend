@@ -99,6 +99,21 @@ export const liveStatisticsSchema = z.compile(
     .nullable()
 )
 
+export const alertImageSchema = z.compile(z.object({ image_key: z.string().nullable() }))
+export const alertSoundSchema = z.compile(z.object({ sound_key: z.string().nullable() }))
+export const alertsSchema = z.compile(
+  z
+    .object({
+      kind: z.enum(['follow', 'moderator', 'ban']),
+      enabled: z.boolean(),
+      message: z.string(),
+      image_key: z.string().nullable(),
+      sound_key: z.string().nullable(),
+      volume: z.number()
+    })
+    .array()
+)
+
 /** Data of the `stream_started` event. */
 export const streamStartedSchema = z.compile(
   z.object({ streamId: z.string(), title: z.string(), startedAt: z.string(), owner: userSummarySchema })
@@ -113,5 +128,6 @@ export type OwnChannel = NonNullable<z.output<typeof ownChannelSchema>>
 export type ChannelIngest = z.output<typeof channelIngestSchema>
 export type StreamDetails = z.output<typeof streamDetailsSchema>
 export type RecordingDetails = z.output<typeof recordingDetailsSchema>
+export type Alert = z.output<typeof alertsSchema>[number]
 export type StreamMonth = z.output<typeof streamMonthsSchema>[number]
 export type LiveStatistics = NonNullable<z.output<typeof liveStatisticsSchema>>

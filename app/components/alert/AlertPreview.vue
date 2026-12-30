@@ -11,7 +11,7 @@ defineProps<{ address: string }>()
 iframe {
   display: block;
   width: 100%;
-  height: 16rem;
+  height: 21rem;
   border: 0;
   border-radius: var(--radius);
   background: var(--color-raised);

@@ -12,6 +12,8 @@ async function openInObs(page: Page) {
   return obs
 }
 
+const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+
 test('OBS shows a test alert and then a new follower', async ({ page, browser }) => {
   const username = await signUp(page, 'marta')
   await open(page, '/studio/alerts')
@@ -25,4 +27,101 @@ test('OBS shows a test alert and then a new follower', async ({ page, browser })
   await viewer.getByRole('main').getByRole('button', { name: 'Obserwuj' }).click()
   await expect(obs.getByText(`${follower} obserwuje kanał`)).toBeVisible({ timeout: 10_000 })
   await expect(obs.getByText(username, { exact: true })).toBeHidden()
+})
+
+test('the streamer changes what an alert says and turns it off', async ({ page, browser }) => {
+  const username = await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  await panel.getByLabel('Treść').fill('Witaj, {nick}!')
+  await panel.getByLabel('Pokazuj ten alert').uncheck()
+  await panel.getByRole('button', { name: 'Zapisz' }).click()
+  await expect(panel.getByRole('status')).toHaveText('Zapisano.')
+
+  const { page: viewer } = await newUser(browser, 'widz')
+  await open(viewer, `/channels/${username}`)
+  await viewer.getByRole('main').getByRole('button', { name: 'Obserwuj' }).click()
+  await expect(viewer.getByRole('main').getByRole('button', { name: 'Obserwujesz' })).toBeVisible()
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  // It would wait for the alert about the follower to end.
+  await expect(obs.getByText(`Witaj, ${username}!`)).toBeVisible({ timeout: 3000 })
+
+  await open(page, '/studio/alerts')
+  await expect(panel.getByLabel('Treść')).toHaveValue('Witaj, {nick}!')
+  await expect(panel.getByLabel('Pokazuj ten alert')).not.toBeChecked()
+  await expect(page.locator('section').filter({ hasText: 'Blokada na czacie' }).getByRole('checkbox')).not.toBeChecked()
+})
+
+test('an alert has a GIF until the streamer removes it', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  const choose = async (buffer: Buffer) => {
+    const chooser = page.waitForEvent('filechooser')
+    await panel.getByRole('button', { name: /obraz lub GIF|Zmień obraz/ }).click()
+    await (await chooser).setFiles({ name: 'alert.gif', mimeType: 'image/gif', buffer })
+  }
+  await choose(Buffer.concat([gif, Buffer.alloc(2 * 1024 * 1024)]))
+  await expect(panel.getByText('Ten plik jest za duży.')).toBeVisible()
+  await choose(gif)
+  await expect(panel.getByRole('img', { name: 'Obraz w alercie' })).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  const picture = obs.locator('.alert img')
+  await expect(picture).toHaveAttribute('src', /\.gif$/)
+  // A picture that cannot be loaded has no width.
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1)
+
+  await panel.getByRole('button', { name: 'Usuń obraz' }).click()
+  await expect(panel.getByRole('img', { name: 'Obraz w alercie' })).toBeHidden()
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  await expect(picture).toBeHidden({ timeout: 10_000 })
+  await expect(obs.locator('.alert')).toBeVisible()
+})
+
+/** 8 kHz, mono, 8 bits. */
+function silentWav(seconds: number) {
+  const size = seconds * 8000
+  const header = Buffer.from('524946460000000057415645666d74201000000001000100401f0000401f00000100080064617461', 'hex')
+  const wav = Buffer.concat([header, Buffer.alloc(4), Buffer.alloc(size, 128)])
+  wav.writeUInt32LE(36 + size, 4)
+  wav.writeUInt32LE(size, 40)
+  return wav
+}
+
+test('an alert stays in OBS until its sound ends', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  // OBS plays sounds without a click, an ordinary browser does not.
+  await obs.locator('body').click()
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  const choose = async (seconds: number) => {
+    const chooser = page.waitForEvent('filechooser')
+    await panel.getByRole('button', { name: /Dodaj dźwięk|Zmień dźwięk/ }).click()
+    await (await chooser).setFiles({ name: 'alert.wav', mimeType: 'audio/wav', buffer: silentWav(seconds) })
+  }
+  await choose(31)
+  await expect(panel.getByText('Ten dźwięk jest za długi.')).toBeVisible()
+  await choose(9)
+  await expect(panel.getByLabel('Dźwięk alertu')).toBeVisible()
+  await panel.getByRole('slider', { name: 'Głośność dźwięku' }).fill('250')
+  await panel.getByRole('button', { name: 'Zapisz' }).click()
+  await expect(panel.getByRole('status')).toHaveText('Zapisano.')
+
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  const sound = obs.locator('audio')
+  await expect(sound).toHaveJSProperty('muted', false)
+  await expect(sound).toHaveAttribute('data-volume', '250')
+  await expect(page.frameLocator('iframe').locator('audio')).toHaveJSProperty('muted', true)
+  // Without a sound it would disappear after 6 seconds.
+  await expect
+    .poll(() => sound.evaluate((audio: HTMLAudioElement) => audio.currentTime), { timeout: 9000 })
+    .toBeGreaterThan(7)
+  await expect(obs.locator('.alert')).toBeHidden({ timeout: 5000 })
+
+  await panel.getByRole('button', { name: 'Usuń dźwięk' }).click()
+  await expect(panel.getByLabel('Dźwięk alertu')).toBeHidden()
 })

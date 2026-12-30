@@ -4,8 +4,10 @@
 
     <div class="columns">
       <div class="column">
-        <BasePanel v-for="(title, kind) in alertTitles" :key="kind" :title>
-          <AlertTestButton :kind />
+        <BasePanel v-for="alert in alerts" :key="alert.kind" :title="alertTitles[alert.kind]">
+          <AlertImage :alert />
+          <AlertSound :alert />
+          <AlertForm :alert />
         </BasePanel>
       </div>
 
@@ -15,13 +17,17 @@
           <ol>
             <li>W OBS dodaj źródło „Przeglądarka”.</li>
             <li>Wklej adres i ustaw rozmiar swojego obrazu, np. 1920 na 1080.</li>
+            <li>Zaznacz „Kontroluj dźwięk przez OBS”, żeby ustawiać głośność alertów w mikserze.</li>
             <li>Umieść to źródło nad pozostałymi.</li>
           </ol>
           <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
         </BasePanel>
-        <BasePanel title="Podgląd">
+        <BasePanel class="preview" title="Podgląd">
           <AlertPreview :address />
-          <p>Próbny alert pojawi się tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
+          <p>
+            Próbny alert pokazuje zapisaną treść, tu i w OBS. Dźwięk słychać tylko w OBS. Jeśli nadajesz, zobaczą go też
+            widzowie.
+          </p>
         </BasePanel>
       </div>
     </div>
@@ -36,6 +42,9 @@ const { user } = storeToRefs(useUserStore())
 const { apiBase } = useRuntimeConfig().public
 const { origin } = useRequestURL()
 const address = computed(() => new URL(`${apiBase}/alerts/${user.value?.username}`, origin).href)
+
+const { data: alerts, error } = await useAsyncData('alerts', useAlertsApi().getAll)
+if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać alertów', fatal: true })
 </script>
 
 <style scoped>
@@ -46,13 +55,19 @@ h1 {
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
   gap: 1.5rem;
 }
 
 .column {
   display: grid;
+  align-content: start;
   gap: 1.5rem;
+}
+
+/* Next to the form that is being tested. */
+.preview {
+  position: sticky;
+  top: calc(var(--header-height) + 1.5rem);
 }
 
 ol {
