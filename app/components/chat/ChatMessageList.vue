@@ -4,7 +4,7 @@
     <ol
       role="log"
       :aria-live="virtualizer.isAtEnd() ? 'polite' : 'off'"
-      aria-label="Wiadomości"
+      :aria-label="$t('chat.messages')"
       :style="{ paddingTop: `${before}px`, paddingBottom: `${after}px` }"
     >
       <li v-for="{ key, index } in rows" :key="String(key)" :ref="measure" :data-index="index">

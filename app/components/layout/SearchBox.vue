@@ -7,8 +7,8 @@
         type="search"
         name="q"
         required
-        aria-label="Szukaj"
-        placeholder="Szukaj nadawców i transmisji"
+        :aria-label="$t('common.search')"
+        :placeholder="$t('search.placeholder')"
         enterkeyhint="search"
       />
     </form>

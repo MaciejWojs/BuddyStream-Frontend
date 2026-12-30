@@ -1,11 +1,11 @@
 <template>
   <!-- Nobody else sees them, the backend has only likes and dislikes. -->
-  <div role="group" aria-label="Reakcje">
+  <div role="group" :aria-label="$t('chat.reactions')">
     <BaseIconButton
       v-for="reaction in reactions"
       :key="reaction.icon"
       :icon="reaction.icon"
-      :label="reaction.label"
+      :label="$t(reaction.label)"
       :style="{ color: reaction.color }"
       @click="send(reaction)"
     />
@@ -23,9 +23,9 @@
 
 <script setup lang="ts">
 const reactions = [
-  { icon: 'lucide:heart', label: 'Serce', color: 'var(--color-error-text)', left: '1.5rem' },
-  { icon: 'lucide:flame', label: 'Ogień', color: 'var(--color-live-text)', left: '4.25rem' },
-  { icon: 'lucide:smile', label: 'Uśmiech', color: 'var(--color-brand-text)', left: '7rem' }
+  { icon: 'lucide:heart', label: 'chat.heart', color: 'var(--color-error-text)', left: '1.5rem' },
+  { icon: 'lucide:flame', label: 'chat.fire', color: 'var(--color-live-text)', left: '4.25rem' },
+  { icon: 'lucide:smile', label: 'chat.smile', color: 'var(--color-brand-text)', left: '7rem' }
 ]
 
 const flying = ref<((typeof reactions)[number] & { id: number })[]>([])

@@ -10,7 +10,7 @@ export function readApiError(error: unknown) {
 export function describeApiError(
   error: unknown,
   messages: Record<string, string>,
-  fallback = 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'
+  fallback = translate('errors.default')
 ) {
   const { code, status } = readApiError(error)
   return messages[code ?? ''] ?? messages[status ?? ''] ?? fallback

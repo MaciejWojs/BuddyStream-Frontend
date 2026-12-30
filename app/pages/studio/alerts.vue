@@ -1,10 +1,10 @@
 <template>
   <div>
-    <h1>Alerty w OBS</h1>
+    <h1>{{ $t('common.alerts') }}</h1>
 
     <div class="columns">
       <div class="column">
-        <BasePanel v-for="alert in alerts" :key="alert.kind" :title="alertTitles[alert.kind]">
+        <BasePanel v-for="alert in alerts" :key="alert.kind" :title="$t(`alerts.kinds.${alert.kind}`)">
           <AlertImage :alert />
           <AlertSound :alert />
           <AlertForm :alert />
@@ -12,22 +12,21 @@
       </div>
 
       <div class="column">
-        <BasePanel title="Dodaj alerty do OBS">
-          <BaseCopyField label="Adres alertów" :value="address" />
+        <BasePanel :title="$t('alerts.add')">
+          <BaseCopyField :label="$t('alerts.address')" :value="address" />
           <ol>
-            <li>W OBS dodaj źródło „Przeglądarka”.</li>
-            <li>Wklej adres i ustaw rozmiar swojego obrazu, np. 1920 na 1080.</li>
-            <li>Zaznacz „Kontroluj dźwięk przez OBS”, żeby ustawiać głośność alertów w mikserze.</li>
-            <li>Umieść to źródło nad pozostałymi.</li>
+            <li>{{ $t('alerts.step1') }}</li>
+            <li>{{ $t('alerts.step2') }}</li>
+            <li>{{ $t('alerts.step3') }}</li>
+            <li>{{ $t('alerts.step4') }}</li>
           </ol>
-          <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
+          <p>{{ $t('alerts.note') }}</p>
         </BasePanel>
         <div class="live">
-          <BasePanel title="Podgląd">
+          <BasePanel :title="$t('alerts.preview')">
             <AlertPreview :address />
             <p>
-              Próbny alert pokazuje zapisaną treść, tu i w OBS. Dźwięk słychać tylko w OBS. Jeśli nadajesz, zobaczą go
-              też widzowie.
+              {{ $t('alerts.previewText') }}
             </p>
           </BasePanel>
           <AlertQueue />
@@ -39,7 +38,8 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', compactNav: true })
-useHead({ title: 'Alerty w OBS' })
+const { t } = useI18n()
+useHead({ title: () => t('common.alerts') })
 
 const { user } = storeToRefs(useUserStore())
 const { apiBase } = useRuntimeConfig().public
@@ -47,7 +47,7 @@ const { origin } = useRequestURL()
 const address = computed(() => new URL(`${apiBase}/alerts/${user.value?.username}`, origin).href)
 
 const { data: alerts, error } = await useAsyncData('alerts', useAlertsApi().getAll)
-if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać alertów', fatal: true })
+if (error.value) throw createError({ status: 500, message: t('alerts.failed'), fatal: true })
 </script>
 
 <style scoped>

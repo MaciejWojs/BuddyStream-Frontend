@@ -1,8 +1,8 @@
 <template>
-  <BaseIconButton icon="lucide:sliders-horizontal" label="Wygląd czatu" popovertarget="chat-settings" />
+  <BaseIconButton icon="lucide:sliders-horizontal" :label="$t('chat.look')" popovertarget="chat-settings" />
   <div id="chat-settings" popover>
-    <label><input v-model="settings.times" type="checkbox" /> Pokazuj czas wiadomości</label>
-    <label><input v-model="settings.large" type="checkbox" /> Większy tekst</label>
+    <label><input v-model="settings.times" type="checkbox" /> {{ $t('chat.times') }}</label>
+    <label><input v-model="settings.large" type="checkbox" /> {{ $t('chat.large') }}</label>
   </div>
 </template>
 

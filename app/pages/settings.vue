@@ -1,10 +1,10 @@
 <template>
   <div v-if="user">
-    <h1>Ustawienia konta</h1>
+    <h1>{{ $t('common.settings') }}</h1>
 
     <div class="columns">
       <div class="column">
-        <BasePanel title="Zdjęcie profilowe">
+        <BasePanel :title="$t('settings.picture')">
           <div class="picture">
             <UserAvatar
               :name="user.username"
@@ -13,45 +13,45 @@
               :size="6"
             />
             <div>
-              <p>Widać je na czacie, na kanale i w kartach transmisji.</p>
-              <BaseImagePicker :upload="uploadAvatar">Wgraj zdjęcie</BaseImagePicker>
+              <p>{{ $t('settings.pictureText') }}</p>
+              <BaseImagePicker :upload="uploadAvatar">{{ $t('settings.uploadPicture') }}</BaseImagePicker>
             </div>
           </div>
         </BasePanel>
 
-        <BasePanel title="Dane konta">
+        <BasePanel :title="$t('settings.account')">
           <AccountField
             name="username"
-            label="Nazwa użytkownika"
-            hint="Od 3 do 30 znaków: litery bez polskich znaków, cyfry, _ i -. Zacznij od litery."
+            :label="$t('common.username')"
+            :hint="$t('settings.usernameHint')"
             autocomplete="nickname"
             autocapitalize="none"
             spellcheck="false"
             :schema="usernameSchema"
             :save="account.changeUsername"
-            taken="Ta nazwa jest już zajęta. Wybierz inną."
+            :taken="$t('auth.usernameTaken')"
           />
           <AccountField
             name="email"
-            label="E-mail"
-            hint="Adres zmieni się od razu po zapisaniu."
+            :label="$t('common.email')"
+            :hint="$t('settings.emailHint')"
             type="email"
             autocomplete="email"
             spellcheck="false"
             :schema="emailSchema"
             :save="account.changeEmail"
-            taken="Ten e-mail należy do innego konta."
+            :taken="$t('settings.emailTaken')"
           />
         </BasePanel>
       </div>
 
       <div class="column">
-        <ModeratorsPanel id="moderators" title="Moderatorzy na twoim czacie">
-          <p class="note">Mogą usuwać i przywracać wiadomości oraz blokować widzów podczas twoich transmisji.</p>
+        <ModeratorsPanel id="moderators" :title="$t('settings.moderators')">
+          <p class="note">{{ $t('settings.moderatorsText') }}</p>
         </ModeratorsPanel>
         <BlockedUsersPanel v-if="can('USER.MANAGE')" />
-        <BasePanel title="To urządzenie">
-          <BaseButton variant="outline" icon="lucide:log-out" @click="signOut">Wyloguj się</BaseButton>
+        <BasePanel :title="$t('settings.device')">
+          <BaseButton variant="outline" icon="lucide:log-out" @click="signOut">{{ $t('common.signOut') }}</BaseButton>
         </BasePanel>
       </div>
     </div>
@@ -60,7 +60,8 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth' })
-useHead({ title: 'Ustawienia konta' })
+const { t } = useI18n()
+useHead({ title: () => t('common.settings') })
 
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)

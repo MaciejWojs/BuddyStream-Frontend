@@ -1,7 +1,11 @@
 <template>
-  <section class="chat" :class="{ large: settings.large, timeless: !settings.times }" :aria-label="title">
+  <section
+    class="chat"
+    :class="{ large: settings.large, timeless: !settings.times }"
+    :aria-label="title ?? $t('chat.title')"
+  >
     <div class="heading">
-      <h2>{{ title }}</h2>
+      <h2>{{ title ?? $t('chat.title') }}</h2>
       <ChatModeration
         v-if="moderation && (permissions?.canRestore || permissions?.canBlock)"
         :moderation
@@ -20,9 +24,9 @@
       />
     </ChatMessageList>
     <div v-else class="notice" role="status">
-      <p>{{ notices[status] }}</p>
+      <p>{{ $t(`chat.${status}`) }}</p>
       <BaseButton v-if="status === 'not_live' || status === 'failed'" variant="secondary" @click="emit('retry')">
-        Sprawdź ponownie
+        {{ $t('chat.check') }}
       </BaseButton>
     </div>
 
@@ -30,14 +34,18 @@
       <p v-if="notice" class="undo">{{ notice }}</p>
       <p v-if="undoable && undo" class="undo">
         <span>{{ undo.text }}</span>
-        <BaseButton variant="secondary" @click="revert">Cofnij</BaseButton>
+        <BaseButton variant="secondary" @click="revert">{{ $t('chat.undo') }}</BaseButton>
       </p>
     </div>
 
     <p v-if="closedNote" class="footer">{{ closedNote }}</p>
-    <p v-else-if="!user" class="footer"><NuxtLink to="/login">Zaloguj się</NuxtLink>, żeby pisać na czacie.</p>
+    <i18n-t v-else-if="!user" keypath="chat.signIn" tag="p" scope="global" class="footer">
+      <template #signIn>
+        <NuxtLink to="/login">{{ $t('common.signIn') }}</NuxtLink>
+      </template>
+    </i18n-t>
     <p v-else-if="blockedUntil" class="footer" role="status">
-      Moderator zablokował ci pisanie do {{ formatBlockEnd(blockedUntil) }}. Czat możesz dalej czytać.
+      {{ $t('chat.blockedUntil', { end: formatBlockEnd(blockedUntil) }) }}
     </p>
     <ChatComposer v-else v-model:failure="failure" class="footer" :status :send="send!" />
 
@@ -53,15 +61,7 @@
 <script setup lang="ts">
 type Chat = ReturnType<typeof useChat>
 
-const {
-  title = 'Czat',
-  messages,
-  status,
-  send,
-  remove,
-  permissions,
-  moderation
-} = defineProps<{
+const { messages, status, send, remove, permissions, moderation } = defineProps<{
   title?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
@@ -76,16 +76,9 @@ const {
 }>()
 const emit = defineEmits<{ retry: [] }>()
 
+const { t } = useI18n()
 const { user } = storeToRefs(useUserStore())
 const settings = useLocalStorage('chat-settings', { times: true, large: false }, { initOnMounted: true })
-
-const notices = {
-  connecting: 'Łączymy z czatem…',
-  joined: 'Nikt jeszcze nic nie napisał.',
-  not_live: 'Czat otworzy się, gdy transmisja ruszy.',
-  not_found: 'Nie ma takiej transmisji.',
-  failed: 'Nie udało się połączyć z czatem.'
-}
 
 const isModerator = computed(
   () => permissions && (permissions.canDelete || permissions.canRestore || permissions.canBlock)
@@ -94,7 +87,7 @@ const notice = refAutoReset('', 8000)
 watch(isModerator, (now, before) => {
   // Before joining it is not known yet.
   if (before === undefined) return
-  notice.value = now ? 'Jesteś teraz moderatorem tego czatu.' : 'Nie jesteś już moderatorem tego czatu.'
+  notice.value = now ? t('chat.nowModerator') : t('chat.noModerator')
 })
 
 const { failure, undo, undoable, attempt, revert } = useUndo()
@@ -102,7 +95,7 @@ const { failure, undo, undoable, attempt, revert } = useUndo()
 const removeMessage = (id: string) =>
   attempt(async () => {
     await remove!(id)
-    if (permissions?.canRestore) return { text: 'Usunięto wiadomość.', action: () => moderation!.restore(id) }
+    if (permissions?.canRestore) return { text: t('chat.removed'), action: () => moderation!.restore(id) }
   })
 
 const blockDialog = useTemplateRef('blockDialog')
@@ -117,7 +110,10 @@ const block = (seconds: number) =>
   attempt(async () => {
     const { id, username } = blockTarget.value!
     const end = await moderation!.block(id, seconds)
-    return { text: `${username}: blokada do ${formatBlockEnd(end)}.`, action: () => moderation!.unblock(id) }
+    return {
+      text: t('chat.blocked', { name: username, end: formatBlockEnd(end) }),
+      action: () => moderation!.unblock(id)
+    }
   })
 </script>
 

@@ -1,17 +1,17 @@
 <template>
   <dialog ref="dialog" aria-labelledby="block-title" closedby="any">
-    <h2 id="block-title">Zablokować {{ name }}?</h2>
-    <p>Ta osoba będzie mogła czytać czat, ale nie pisać. Dotyczy to też twoich następnych transmisji.</p>
+    <h2 id="block-title">{{ $t('chat.askBlock', { name }) }}</h2>
+    <p>{{ $t('chat.blockText') }}</p>
     <form method="dialog" @submit="emit('confirm', seconds)">
       <fieldset>
-        <legend>Na jak długo</legend>
+        <legend>{{ $t('chat.howLong') }}</legend>
         <label v-for="option in options" :key="option.seconds">
-          <input v-model="seconds" type="radio" name="seconds" :value="option.seconds" /> {{ option.label }}
+          <input v-model="seconds" type="radio" name="seconds" :value="option.seconds" /> {{ $t(option.label) }}
         </label>
       </fieldset>
       <div class="actions">
-        <BaseButton variant="outline" @click="dialog?.close()">Anuluj</BaseButton>
-        <BaseButton type="submit" variant="danger">Zablokuj</BaseButton>
+        <BaseButton variant="outline" @click="dialog?.close()">{{ $t('common.cancel') }}</BaseButton>
+        <BaseButton type="submit" variant="danger">{{ $t('chat.block') }}</BaseButton>
       </div>
     </form>
   </dialog>
@@ -24,11 +24,11 @@ const emit = defineEmits<{ confirm: [seconds: number] }>()
 const MINUTE = 60
 const DAY = 24 * 60 * MINUTE
 const options = [
-  { label: '1 minuta', seconds: MINUTE },
-  { label: '10 minut', seconds: 10 * MINUTE },
-  { label: '1 godzina', seconds: 60 * MINUTE },
-  { label: '1 dzień', seconds: DAY },
-  { label: '7 dni', seconds: 7 * DAY }
+  { label: 'chat.minute', seconds: MINUTE },
+  { label: 'chat.tenMinutes', seconds: 10 * MINUTE },
+  { label: 'chat.hour', seconds: 60 * MINUTE },
+  { label: 'chat.day', seconds: DAY },
+  { label: 'chat.week', seconds: 7 * DAY }
 ]
 
 const dialog = useTemplateRef('dialog')

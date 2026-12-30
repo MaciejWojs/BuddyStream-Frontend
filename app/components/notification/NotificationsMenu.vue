@@ -2,26 +2,26 @@
   <div>
     <BaseIconButton
       icon="lucide:bell"
-      :label="unread ? `Powiadomienia, nowe: ${unread}` : 'Powiadomienia'"
+      :label="unread ? $t('notifications.unread', { count: unread }) : $t('notifications.title')"
       popovertarget="notifications"
     >
       <span v-if="unread" class="dot" />
     </BaseIconButton>
 
-    <section id="notifications" ref="menu" popover aria-label="Powiadomienia" @toggle="onToggle">
-      <h2>Powiadomienia</h2>
+    <section id="notifications" ref="menu" popover :aria-label="$t('notifications.title')" @toggle="onToggle">
+      <h2>{{ $t('notifications.title') }}</h2>
       <ul v-if="items.length">
         <li v-for="{ id, read, createdAt, stream } in items" :key="id">
           <NotificationLink :stream :created-at :class="{ unread: !read }" @click="menu?.hidePopover()" />
         </li>
       </ul>
-      <p v-else>Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.</p>
+      <p v-else>{{ $t('notifications.none') }}</p>
     </section>
 
     <div ref="toast" role="status">
       <div v-if="shown && latest" class="toast">
         <NotificationLink :key="latest.id" :stream="latest.stream" :created-at="latest.createdAt" @click="hide" />
-        <BaseIconButton icon="lucide:x" label="Zamknij" @click="hide" />
+        <BaseIconButton icon="lucide:x" :label="$t('common.close')" @click="hide" />
       </div>
     </div>
   </div>

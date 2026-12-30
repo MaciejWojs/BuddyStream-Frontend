@@ -1,22 +1,27 @@
 <template>
   <div>
-    <h1>Zaloguj się</h1>
+    <h1>{{ $t('common.signIn') }}</h1>
 
-    <AuthForm action="Zaloguj się" :pending="isSubmitting" :failure @submit="submit">
+    <AuthForm :action="$t('common.signIn')" :pending="isSubmitting" :failure @submit="submit">
       <BaseField
         name="email"
-        label="E-mail"
+        :label="$t('common.email')"
         type="email"
         autocomplete="username"
         spellcheck="false"
         enterkeyhint="next"
       />
-      <PasswordField name="password" label="Hasło" autocomplete="current-password" enterkeyhint="done" />
+      <PasswordField
+        name="password"
+        :label="$t('common.password')"
+        autocomplete="current-password"
+        enterkeyhint="done"
+      />
     </AuthForm>
 
     <p class="switch">
-      Nie masz konta?
-      <NuxtLink to="/register">Załóż konto</NuxtLink>
+      {{ $t('auth.noAccount') }}
+      <NuxtLink to="/register">{{ $t('common.signUp') }}</NuxtLink>
     </p>
   </div>
 </template>
@@ -25,7 +30,8 @@
 import { useForm } from 'vee-validate'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useHead({ title: 'Zaloguj się' })
+const { t } = useI18n()
+useHead({ title: () => t('common.signIn') })
 
 const userStore = useUserStore()
 
@@ -42,11 +48,11 @@ const submit = handleSubmit(async body => {
     await navigateTo('/', { replace: true })
   } catch (error) {
     // 422 means a value that no account can have, such as a password that is too short.
-    const wrong = 'Nieprawidłowy e-mail lub hasło.'
+    const wrong = t('auth.wrong')
     failure.value = describeApiError(error, {
       401: wrong,
       422: wrong,
-      'auth.account.blocked': 'To konto jest zablokowane.'
+      'auth.account.blocked': t('errors.accountBlocked')
     })
   }
 })

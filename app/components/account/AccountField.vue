@@ -2,8 +2,13 @@
   <!-- One value of the account, saved on its own. -->
   <form novalidate @submit.prevent="submit">
     <BaseField v-bind="$attrs" :name :label :hint />
-    <BaseButton type="submit" variant="secondary" :pending="isSubmitting" :aria-label="`Zapisz: ${label}`">
-      Zapisz
+    <BaseButton
+      type="submit"
+      variant="secondary"
+      :pending="isSubmitting"
+      :aria-label="$t('common.saveWhat', { what: label })"
+    >
+      {{ $t('common.save') }}
     </BaseButton>
     <p class="status" :class="{ failed }" role="status">{{ message }}</p>
   </form>
@@ -24,6 +29,7 @@ const { name, schema, save, taken } = defineProps<{
   taken: string
 }>()
 
+const { t } = useI18n()
 const { user } = storeToRefs(useUserStore())
 
 const { handleSubmit, isSubmitting, setErrors, resetForm } = useForm<Record<string, string>>({
@@ -39,11 +45,11 @@ const submit = handleSubmit(async body => {
   try {
     user.value = await save(body[name]!)
     resetForm({ values: { [name]: user.value[name] } })
-    message.value = 'Zapisano.'
+    message.value = t('common.saved')
   } catch (error) {
     if (readApiError(error).status === 409) return setErrors({ [name]: taken })
     failed.value = true
-    message.value = 'Nie udało się zapisać. Spróbuj ponownie za chwilę.'
+    message.value = t('common.notSaved')
   }
 })
 </script>

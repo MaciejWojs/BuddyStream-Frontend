@@ -8,10 +8,10 @@
     />
     <span class="text">
       <span class="name">{{ owner.username }}</span>
-      <span class="title">{{ stream?.title ?? 'Poza anteną' }}</span>
+      <span class="title">{{ stream?.title ?? $t('channel.offlineShort') }}</span>
     </span>
     <span v-if="stream" class="viewers">
-      {{ formatNumber(stream.viewers) }}<span class="visually-hidden"> oglądających</span>
+      {{ formatNumber(stream.viewers) }}<span class="visually-hidden">{{ $t('channel.watching') }}</span>
     </span>
   </NuxtLink>
 </template>

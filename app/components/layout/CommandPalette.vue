@@ -2,27 +2,27 @@
   <button
     type="button"
     class="hint"
-    title="Szukaj stron i funkcji"
+    :title="$t('palette.title')"
     :aria-keyshortcuts="formatForAria(HOTKEY, { platform })"
     @click="open"
   >
-    <span class="visually-hidden">Szukaj stron i funkcji</span>
+    <span class="visually-hidden">{{ $t('palette.title') }}</span>
     <kbd>{{ formatForDisplay(HOTKEY, { platform }) }}</kbd>
   </button>
 
-  <dialog ref="dialog" aria-label="Szukaj stron i funkcji" closedby="any" @close="query = ''">
+  <dialog ref="dialog" :aria-label="$t('palette.title')" closedby="any" @close="query = ''">
     <form @submit.prevent="active && run(active)">
       <Icon name="lucide:search" size="1.25rem" aria-hidden="true" />
       <input
         ref="input"
         v-model="query"
         role="combobox"
-        aria-label="Strona lub funkcja"
+        :aria-label="$t('palette.field')"
         aria-autocomplete="list"
         aria-expanded="true"
         aria-controls="commands"
         :aria-activedescendant="active && `command-${found.indexOf(active)}`"
-        placeholder="Czego szukasz?"
+        :placeholder="$t('search.what')"
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="go"
@@ -30,9 +30,9 @@
       />
     </form>
 
-    <div id="commands" role="listbox" aria-label="Wyniki">
-      <div v-for="(items, group) in groups" :key="group" role="group" :aria-label="group">
-        <p aria-hidden="true">{{ group }}</p>
+    <div id="commands" role="listbox" :aria-label="$t('palette.results')">
+      <div v-for="(items, group) in groups" :key="group" role="group" :aria-label="$t(`palette.groups.${group}`)">
+        <p aria-hidden="true">{{ $t(`palette.groups.${group}`) }}</p>
         <div
           v-for="command in items"
           :id="`command-${found.indexOf(command)}`"
@@ -53,8 +53,10 @@
 <script setup lang="ts">
 import { detectPlatform, formatForAria, formatForDisplay, useHotkeys } from '@tanstack/vue-hotkeys'
 
+const { t } = useI18n()
+
 type Command = {
-  group: 'Strony' | 'Funkcje' | 'Wyszukiwarka'
+  group: 'pages' | 'features' | 'search'
   label: string
   icon: string
   /** Other words that find it. */
@@ -72,44 +74,134 @@ const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 
 const commands = computed<Command[]>(() => [
-  { group: 'Strony', label: 'Główna', icon: 'lucide:house', to: '/', words: 'start' },
-  { group: 'Strony', label: 'Na żywo teraz', icon: 'lucide:radio', to: '/streams', words: 'transmisje' },
-  { group: 'Strony', label: 'Nagrania', icon: 'lucide:film', to: '/recordings', words: 'wideo powtórki' },
-  ...(user.value ? getUserCommands(user.value) : guestCommands)
+  { group: 'pages', label: t('common.home'), icon: 'lucide:house', to: '/', words: t('palette.words.home') },
+  {
+    group: 'pages',
+    label: t('common.liveNow'),
+    icon: 'lucide:radio',
+    to: '/streams',
+    words: t('palette.words.streams')
+  },
+  {
+    group: 'pages',
+    label: t('common.recordings'),
+    icon: 'lucide:film',
+    to: '/recordings',
+    words: t('palette.words.recordings')
+  },
+  ...(user.value ? getUserCommands(user.value) : getGuestCommands())
 ])
 
-const guestCommands: Command[] = [
-  { group: 'Funkcje', label: 'Zaloguj się', icon: 'lucide:log-in', to: '/login', words: 'logowanie' },
-  { group: 'Funkcje', label: 'Załóż konto', icon: 'lucide:user-plus', to: '/register', words: 'rejestracja' }
+const getGuestCommands = (): Command[] => [
+  {
+    group: 'features',
+    label: t('common.signIn'),
+    icon: 'lucide:log-in',
+    to: '/login',
+    words: t('palette.words.signIn')
+  },
+  {
+    group: 'features',
+    label: t('common.signUp'),
+    icon: 'lucide:user-plus',
+    to: '/register',
+    words: t('palette.words.signUp')
+  }
 ]
 
 function getUserCommands({ username }: User): Command[] {
   return [
-    { group: 'Strony', label: 'Obserwowani', icon: 'lucide:users', to: '/following', words: 'kanały' },
-    { group: 'Strony', label: 'Twój kanał', icon: 'lucide:user', to: `/channels/${username}`, words: 'profil' },
-    { group: 'Strony', label: 'Nadawaj', icon: 'lucide:radio', to: '/studio', words: 'studio transmisja' },
-    { group: 'Strony', label: 'Statystyki', icon: 'lucide:chart-column', to: '/studio/statistics', words: 'widzowie' },
-    { group: 'Strony', label: 'Alerty w OBS', icon: 'lucide:bell-ring', to: '/studio/alerts', words: 'powiadomienia' },
-    { group: 'Strony', label: 'Ustawienia konta', icon: 'lucide:settings', to: '/settings', words: 'profil' },
-    { group: 'Funkcje', label: 'Utwórz transmisję', icon: 'lucide:plus', to: '/studio#title', words: 'nowa zacznij' },
-    { group: 'Funkcje', label: 'Pokaż klucz transmisji', icon: 'lucide:key', to: '/studio', words: 'obs serwer adres' },
     {
-      group: 'Funkcje',
-      label: 'Zmień nazwę użytkownika',
+      group: 'pages',
+      label: t('common.following'),
+      icon: 'lucide:users',
+      to: '/following',
+      words: t('palette.words.following')
+    },
+    {
+      group: 'pages',
+      label: t('common.yourChannel'),
+      icon: 'lucide:user',
+      to: `/channels/${username}`,
+      words: t('palette.words.channel')
+    },
+    {
+      group: 'pages',
+      label: t('common.goLive'),
+      icon: 'lucide:radio',
+      to: '/studio',
+      words: t('palette.words.studio')
+    },
+    {
+      group: 'pages',
+      label: t('common.statistics'),
+      icon: 'lucide:chart-column',
+      to: '/studio/statistics',
+      words: t('palette.words.statistics')
+    },
+    {
+      group: 'pages',
+      label: t('common.alerts'),
+      icon: 'lucide:bell-ring',
+      to: '/studio/alerts',
+      words: t('palette.words.alerts')
+    },
+    {
+      group: 'pages',
+      label: t('common.settings'),
+      icon: 'lucide:settings',
+      to: '/settings',
+      words: t('palette.words.settings')
+    },
+    {
+      group: 'features',
+      label: t('studio.create'),
+      icon: 'lucide:plus',
+      to: '/studio#title',
+      words: t('palette.words.createStream')
+    },
+    {
+      group: 'features',
+      label: t('palette.labels.streamKey'),
+      icon: 'lucide:key',
+      to: '/studio',
+      words: t('palette.words.streamKey')
+    },
+    {
+      group: 'features',
+      label: t('palette.labels.username'),
       icon: 'lucide:pencil',
       to: '/settings#username',
-      words: 'nick'
+      words: t('palette.words.username')
     },
-    { group: 'Funkcje', label: 'Zmień e-mail', icon: 'lucide:mail', to: '/settings#email', words: 'email mail adres' },
     {
-      group: 'Funkcje',
-      label: 'Zmień zdjęcie profilowe',
+      group: 'features',
+      label: t('palette.labels.email'),
+      icon: 'lucide:mail',
+      to: '/settings#email',
+      words: t('palette.words.email')
+    },
+    {
+      group: 'features',
+      label: t('palette.labels.picture'),
       icon: 'lucide:image',
       to: '/settings',
-      words: 'avatar awatar'
+      words: t('palette.words.picture')
     },
-    { group: 'Funkcje', label: 'Moderatorzy czatu', icon: 'lucide:shield', to: '/settings#moderators', words: 'dodaj' },
-    { group: 'Funkcje', label: 'Wyloguj się', icon: 'lucide:log-out', run: signOut, words: 'wylogowanie' }
+    {
+      group: 'features',
+      label: t('live.moderators'),
+      icon: 'lucide:shield',
+      to: '/settings#moderators',
+      words: t('palette.words.moderators')
+    },
+    {
+      group: 'features',
+      label: t('common.signOut'),
+      icon: 'lucide:log-out',
+      run: signOut,
+      words: t('palette.words.signOut')
+    }
   ]
 }
 
@@ -128,8 +220,8 @@ const found = computed(() => {
   return [
     ...matching,
     {
-      group: 'Wyszukiwarka',
-      label: `Szukaj „${text}” wśród kanałów i transmisji`,
+      group: 'search',
+      label: t('palette.searchFor', { query: text }),
       icon: 'lucide:search',
       to
     } as Command

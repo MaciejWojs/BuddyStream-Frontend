@@ -12,12 +12,12 @@
         <p>{{ formatFollowers(channel.followers) }}</p>
       </div>
       <BaseButton v-if="own" to="/settings" variant="secondary" icon="lucide:sliders-horizontal">
-        Ustawienia konta
+        {{ $t('common.settings') }}
       </BaseButton>
       <FollowButton v-else :owner="channel.owner" />
     </header>
 
-    <FeaturedStream v-if="channel.stream" :stream="channel.stream" action="Dołącz do transmisji" variant="secondary">
+    <FeaturedStream v-if="channel.stream" :stream="channel.stream" :action="$t('channel.join')" variant="secondary">
       <ViewerCount :count="channel.stream.viewers" />
       <h2>{{ channel.stream.title }}</h2>
       <p>{{ channel.stream.description }}</p>
@@ -25,24 +25,20 @@
     <BaseEmptyState
       v-else-if="own"
       icon="lucide:radio"
-      title="Teraz nie nadajesz"
-      text="Obserwujący dostaną powiadomienie, gdy zaczniesz."
+      :title="$t('channel.ownOffline')"
+      :text="$t('channel.ownOfflineText')"
     >
-      <BaseButton to="/studio" icon="lucide:radio">Przygotuj transmisję</BaseButton>
+      <BaseButton to="/studio" icon="lucide:radio">{{ $t('channel.prepare') }}</BaseButton>
     </BaseEmptyState>
-    <BaseEmptyState
-      v-else
-      icon="lucide:radio"
-      title="Teraz poza anteną"
-      text="Zaobserwuj kanał, a damy znać, gdy zacznie się transmisja."
-    />
+    <BaseEmptyState v-else icon="lucide:radio" :title="$t('channel.offline')" :text="$t('channel.offlineText')" />
 
-    <StreamGrid v-if="channel.recordings.length" title="Nagrania" :items="channel.recordings" />
+    <StreamGrid v-if="channel.recordings.length" :title="$t('common.recordings')" :items="channel.recordings" />
     <NoRecordings v-else />
   </div>
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 const username = useRoute().params.username as string
 const { user } = storeToRefs(useUserStore())
 const own = computed(() => channel.value?.owner.id === user.value?.id)
@@ -53,7 +49,7 @@ if (!channel.value) {
   const failed = error.value && error.value.status !== 404
   throw createError({
     status: failed ? 500 : 404,
-    message: failed ? 'Nie udało się pobrać kanału' : 'Nie ma takiego kanału',
+    message: failed ? t('channel.failed') : t('channel.notFound'),
     fatal: true
   })
 }

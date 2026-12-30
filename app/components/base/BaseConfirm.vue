@@ -5,7 +5,7 @@
     <p><slot /></p>
     <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
     <div class="actions">
-      <BaseButton variant="outline" @click="dialog?.close()">Anuluj</BaseButton>
+      <BaseButton variant="outline" @click="dialog?.close()">{{ $t('common.cancel') }}</BaseButton>
       <BaseButton variant="danger" :pending @click="submit">{{ action }}</BaseButton>
     </div>
   </dialog>

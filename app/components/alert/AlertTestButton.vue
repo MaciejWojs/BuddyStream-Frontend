@@ -3,16 +3,17 @@
     variant="outline"
     icon="lucide:play"
     :pending
-    :aria-label="`Wyślij próbny alert: ${alertTitles[kind]}`"
+    :aria-label="$t('alerts.testWhat', { what: $t(`alerts.kinds.${kind}`) })"
     @click="test"
   >
-    Wyślij próbny alert
+    {{ $t('alerts.test') }}
   </BaseButton>
 </template>
 
 <script setup lang="ts">
 const { kind } = defineProps<{ kind: AlertKind }>()
 
+const { t } = useI18n()
 const alerts = useAlertsApi()
 const snackbar = useSnackbar()
 const pending = ref(false)
@@ -22,7 +23,7 @@ async function test() {
   try {
     await alerts.test(kind)
   } catch {
-    snackbar.show('Nie udało się wysłać alertu. Spróbuj ponownie za chwilę.')
+    snackbar.show(t('alerts.testFailed'))
   } finally {
     pending.value = false
   }

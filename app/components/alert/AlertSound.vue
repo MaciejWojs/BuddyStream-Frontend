@@ -1,13 +1,13 @@
 <template>
   <div class="sound">
-    <audio v-if="soundKey" :src="`${assetsBase}/${soundKey}`" controls aria-label="Dźwięk alertu" />
+    <audio v-if="soundKey" :src="`${assetsBase}/${soundKey}`" controls :aria-label="$t('alerts.sound')" />
     <BaseFilePicker accept=".wav,.mp3,.flac" :messages :upload>
-      {{ soundKey ? 'Zmień dźwięk' : 'Dodaj dźwięk' }}
+      {{ soundKey ? $t('alerts.changeSound') : $t('alerts.addSound') }}
     </BaseFilePicker>
-    <BaseButton v-if="soundKey" variant="outline" icon="lucide:trash-2" :pending @click="remove"
-      >Usuń dźwięk</BaseButton
-    >
-    <p v-else>WAV, MP3 lub FLAC, do 30 sekund</p>
+    <BaseButton v-if="soundKey" variant="outline" icon="lucide:trash-2" :pending @click="remove">{{
+      $t('alerts.removeSound')
+    }}</BaseButton>
+    <p v-else>{{ $t('alerts.soundHint') }}</p>
   </div>
 </template>
 
@@ -15,16 +15,17 @@
 /** The sound of one kind of alerts, saved as soon as it is chosen. */
 const { alert } = defineProps<{ alert: Alert }>()
 
+const { t } = useI18n()
 const { assetsBase } = useRuntimeConfig().public
 const alerts = useAlertsApi()
 const snackbar = useSnackbar()
 const soundKey = ref(alert.sound_key)
 const pending = ref(false)
-const messages = {
-  'alert.sound.too_long': 'Ten dźwięk jest za długi. Może trwać najwyżej 30 sekund.',
-  'alert.sound.too_large': 'Ten plik jest za duży. Dźwięk może mieć najwyżej 12 MB.',
-  422: 'Nie udało się odczytać tego dźwięku. Wybierz plik WAV, MP3 lub FLAC.'
-}
+const messages = computed(() => ({
+  'alert.sound.too_long': t('alerts.soundLong'),
+  'alert.sound.too_large': t('alerts.soundLarge'),
+  422: t('alerts.soundInvalid')
+}))
 
 async function upload(sound: File) {
   soundKey.value = (await alerts.changeSound(alert.kind, sound)).sound_key
@@ -36,7 +37,7 @@ async function remove() {
     await alerts.removeSound(alert.kind)
     soundKey.value = null
   } catch {
-    snackbar.show('Nie udało się usunąć dźwięku. Spróbuj ponownie za chwilę.')
+    snackbar.show(t('alerts.removeSoundFailed'))
   } finally {
     pending.value = false
   }

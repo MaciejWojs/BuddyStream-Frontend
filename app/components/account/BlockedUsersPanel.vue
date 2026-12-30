@@ -1,20 +1,24 @@
 <template>
-  <BasePanel title="Zablokowane konta">
-    <p class="note">Zablokowana osoba nie może się zalogować.</p>
+  <BasePanel :title="$t('blocked.title')">
+    <p class="note">{{ $t('blocked.text') }}</p>
     <ul v-if="items.length">
       <li v-for="user in items" :key="user.id">
         <UserLink :owner="user" :size="2.25" />
-        <BaseIconButton icon="lucide:lock-open" :label="`Odblokuj konto: ${user.username}`" @click="release(user.id)" />
+        <BaseIconButton
+          icon="lucide:lock-open"
+          :label="$t('blocked.unblock', { name: user.username })"
+          @click="release(user.id)"
+        />
       </li>
     </ul>
     <p v-if="failure || error" class="failure" role="alert">
-      {{ failure || 'Nie udało się pobrać zablokowanych kont. Odśwież stronę.' }}
+      {{ failure || $t('blocked.failed') }}
     </p>
 
     <form novalidate @submit.prevent>
       <BaseField
         name="blockedUser"
-        label="Nazwa użytkownika"
+        :label="$t('common.username')"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
@@ -22,14 +26,13 @@
       <BaseConfirm
         type="submit"
         variant="danger"
-        :title="`Zablokować konto ${values.blockedUser.trim()}?`"
-        action="Zablokuj konto"
+        :title="$t('blocked.ask', { name: values.blockedUser.trim() })"
+        :action="$t('blocked.block')"
         :ready="isFilledIn"
         :confirm="submit"
         :messages
       >
-        Ta osoba zostanie wszędzie wylogowana, a jej transmisja od razu się skończy. Konto możesz potem odblokować, ale
-        przerwanej transmisji nie da się wznowić.
+        {{ $t('blocked.warning') }}
       </BaseConfirm>
     </form>
   </BasePanel>
@@ -37,6 +40,8 @@
 
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
+
+const { t } = useI18n()
 
 const { items, error, block, unblock } = useBlockedUsers()
 
@@ -55,14 +60,13 @@ const submit = handleSubmit(async ({ blockedUser }) => {
   resetForm()
 })
 
-const unknown = 'Nie ma takiego użytkownika.'
-const messages = {
-  'user.block.protected': 'Nie można zablokować administratora.',
+const messages = computed(() => ({
+  'user.block.protected': t('blocked.protected'),
   // The account is blocked by then, but the video may go on.
-  500: 'Nie wszystko się udało. Zablokuj to konto jeszcze raz.',
-  404: unknown,
-  422: unknown
-}
+  500: t('blocked.partly'),
+  404: t('errors.unknownUser'),
+  422: t('errors.unknownUser')
+}))
 
 const failure = ref('')
 

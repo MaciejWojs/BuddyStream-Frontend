@@ -5,21 +5,26 @@
       <input
         v-model="body"
         name="body"
-        aria-label="Wiadomość"
-        placeholder="Napisz wiadomość"
+        :aria-label="$t('chat.message')"
+        :placeholder="$t('chat.write')"
         autocomplete="off"
         enterkeyhint="send"
         :disabled="status !== 'joined'"
         :aria-invalid="!!shownFailure"
         aria-describedby="chat-note"
       />
-      <button type="submit" aria-label="Wyślij" title="Wyślij" :disabled="status !== 'joined' || isSubmitting">
+      <button
+        type="submit"
+        :aria-label="$t('chat.send')"
+        :title="$t('chat.send')"
+        :disabled="status !== 'joined' || isSubmitting"
+      >
         <Icon name="lucide:send" size="1.25rem" aria-hidden="true" />
       </button>
     </div>
     <p id="chat-note" class="note">
       <span class="failure" role="alert">{{ shownFailure }}</span>
-      <span>{{ body.length }} z {{ CHAT_MESSAGE_LIMIT }} znaków</span>
+      <span>{{ $t('count.characters', { used: body.length, limit: CHAT_MESSAGE_LIMIT }) }}</span>
     </p>
   </form>
 </template>

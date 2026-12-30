@@ -1,6 +1,6 @@
 <template>
   <!-- The same page that OBS opens, so it shows also the alerts that come in the meantime. -->
-  <iframe :src="address" title="Podgląd alertów" />
+  <iframe :src="address" :title="$t('alerts.previewTitle')" />
 </template>
 
 <script setup lang="ts">

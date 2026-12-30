@@ -45,8 +45,8 @@ export async function useStudio() {
       ingest.value = undefined
       ingestFailure.value = describeApiError(
         error,
-        { 'channel.video.not_configured': 'Ten kanał nie ma jeszcze wideo, więc nie ma też klucza.' },
-        'Nie udało się pobrać klucza. Odśwież stronę.'
+        { 'channel.video.not_configured': translate('studio.noVideo') },
+        translate('studio.keyFailed')
       )
     }
   }
@@ -58,6 +58,6 @@ export async function useStudio() {
 
   await own
   // Otherwise it would look as if there were no channel yet.
-  if (error.value) throw createError({ status: 500, message: 'Nie udało się pobrać kanału', fatal: true })
+  if (error.value) throw createError({ status: 500, message: translate('channel.failed'), fatal: true })
   return { stream, live, ingest, ingestFailure, save, uploadThumbnail, end }
 }

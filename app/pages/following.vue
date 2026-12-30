@@ -1,25 +1,26 @@
 <template>
   <div class="following">
-    <h1>Obserwowani</h1>
+    <h1>{{ $t('common.following') }}</h1>
 
     <BaseEmptyState
       v-if="!items.length"
       icon="lucide:users"
-      title="Nikogo jeszcze nie obserwujesz"
-      text="Kanały, które zaobserwujesz, znajdziesz w tym miejscu."
+      :title="$t('following.none')"
+      :text="$t('following.noneText')"
     >
-      <BaseButton to="/streams">Zobacz, kto nadaje</BaseButton>
+      <BaseButton to="/streams">{{ $t('following.seeLive') }}</BaseButton>
     </BaseEmptyState>
 
-    <StreamGrid v-if="live.length" title="Na żywo teraz" :items="live" />
+    <StreamGrid v-if="live.length" :title="$t('common.liveNow')" :items="live" />
 
-    <ChannelList v-if="items.length" title="Wszystkie kanały" :channels="items" />
+    <ChannelList v-if="items.length" :title="$t('following.all')" :channels="items" />
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth' })
-useHead({ title: 'Obserwowani' })
+const { t } = useI18n()
+useHead({ title: () => t('common.following') })
 
 const { items, ids } = storeToRefs(useFollowingStore())
 const { items: streams } = storeToRefs(useLiveStreamsStore())

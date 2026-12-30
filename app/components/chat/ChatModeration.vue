@@ -1,34 +1,40 @@
 <template>
-  <BaseIconButton icon="lucide:shield" label="Moderacja" popovertarget="chat-moderation" />
-  <section id="chat-moderation" popover aria-label="Moderacja" @toggle="onToggle">
+  <BaseIconButton icon="lucide:shield" :label="$t('chat.moderation')" popovertarget="chat-moderation" />
+  <section id="chat-moderation" popover :aria-label="$t('chat.moderation')" @toggle="onToggle">
     <p v-if="failure" role="alert" class="failure">{{ failure }}</p>
 
     <template v-if="permissions.canBlock">
-      <h3>Zablokowani</h3>
+      <h3>{{ $t('chat.blockedList') }}</h3>
       <ul v-if="blocks.length">
         <li v-for="{ userId, user, expiresAt } in blocks" :key="userId">
           <p>
-            <strong>{{ user.username }}</strong> do {{ formatBlockEnd(expiresAt) }}
+            <strong>{{ user.username }}</strong> {{ $t('chat.until', { end: formatBlockEnd(expiresAt) }) }}
           </p>
-          <BaseButton variant="secondary" :aria-label="`Odblokuj: ${user.username}`" @click="unblock(userId)">
-            Odblokuj
+          <BaseButton
+            variant="secondary"
+            :aria-label="$t('chat.unblockWhom', { name: user.username })"
+            @click="unblock(userId)"
+          >
+            {{ $t('chat.unblock') }}
           </BaseButton>
         </li>
       </ul>
-      <p v-else class="empty">Nikt nie jest teraz zablokowany.</p>
+      <p v-else class="empty">{{ $t('chat.nobodyBlocked') }}</p>
     </template>
 
     <template v-if="permissions.canRestore">
-      <h3>Usunięte wiadomości</h3>
+      <h3>{{ $t('chat.deletedList') }}</h3>
       <ul v-if="messages.length">
         <li v-for="{ id, body, author } in messages" :key="id">
           <p>
             <strong>{{ author.username }}</strong> {{ body }}
           </p>
-          <BaseButton variant="secondary" :aria-label="`Przywróć: ${body}`" @click="restore(id)">Przywróć</BaseButton>
+          <BaseButton variant="secondary" :aria-label="$t('chat.restoreWhat', { body })" @click="restore(id)">{{
+            $t('chat.restore')
+          }}</BaseButton>
         </li>
       </ul>
-      <p v-else class="empty">Nie ma czego przywracać. Wiadomości usuniętych przez autorów tu nie widać.</p>
+      <p v-else class="empty">{{ $t('chat.nothingToRestore') }}</p>
     </template>
   </section>
 </template>

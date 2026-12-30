@@ -2,7 +2,9 @@
   <section>
     <div v-if="title" class="heading">
       <h2>{{ title }}</h2>
-      <NuxtLink v-if="more" :to="more" :aria-label="`${title}: zobacz wszystkie`">Zobacz wszystkie</NuxtLink>
+      <NuxtLink v-if="more" :to="more" :aria-label="$t('streams.seeAllOf', { title })">{{
+        $t('streams.seeAll')
+      }}</NuxtLink>
     </div>
     <div class="cards">
       <!-- The first row is usually on the screen at once, so it does not wait. -->

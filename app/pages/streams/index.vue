@@ -1,18 +1,19 @@
 <template>
   <div>
-    <h1>Na żywo teraz</h1>
+    <h1>{{ $t('common.liveNow') }}</h1>
     <StreamGrid v-if="streams.length" :items="streams" />
     <BaseEmptyState
       v-else
       icon="lucide:radio"
-      :title="failed ? 'Nie udało się pobrać transmisji' : 'Nikt teraz nie nadaje'"
-      :text="failed ? 'Spróbujemy ponownie za chwilę.' : 'Zajrzyj później albo obejrzyj nagrania.'"
+      :title="failed ? $t('streams.failed') : $t('streams.nobody')"
+      :text="failed ? $t('streams.failedText') : $t('streams.nobodyText')"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-useHead({ title: 'Na żywo teraz' })
+const { t } = useI18n()
+useHead({ title: () => t('common.liveNow') })
 
 const { items: streams, failed } = storeToRefs(useLiveStreamsStore())
 </script>

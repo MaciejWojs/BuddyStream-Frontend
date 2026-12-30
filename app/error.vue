@@ -4,9 +4,9 @@
       icon="lucide:compass"
       heading="h1"
       :title
-      :text="error.status === 404 ? 'Adres może być niepełny albo nieaktualny.' : 'Spróbuj ponownie za chwilę.'"
+      :text="error.status === 404 ? $t('errors.notFoundText') : $t('errors.later')"
     >
-      <BaseButton @click="clearError({ redirect: '/' })">Wróć na stronę główną</BaseButton>
+      <BaseButton @click="clearError({ redirect: '/' })">{{ $t('errors.backHome') }}</BaseButton>
     </BaseEmptyState>
   </NuxtLayout>
 </template>
@@ -15,9 +15,10 @@
 import type { NuxtError } from '#app'
 
 const { error } = defineProps<{ error: NuxtError }>()
+const { t } = useI18n()
 
 // Nuxt describes an unknown address in English, our own errors say what is missing.
-const notFound = error.fatal && !error.message.startsWith('Page not found') ? error.message : 'Nie ma takiej strony'
-const title = error.status === 404 ? notFound : 'Coś poszło nie tak'
+const notFound = error.fatal && !error.message.startsWith('Page not found') ? error.message : t('errors.notFound')
+const title = error.status === 404 ? notFound : t('errors.title')
 useHead({ title })
 </script>

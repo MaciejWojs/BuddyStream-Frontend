@@ -1,11 +1,11 @@
 <template>
   <div>
-    <h1>Załóż konto</h1>
+    <h1>{{ $t('common.signUp') }}</h1>
 
-    <AuthForm action="Załóż konto" :pending="isSubmitting" :failure @submit="submit">
+    <AuthForm :action="$t('common.signUp')" :pending="isSubmitting" :failure @submit="submit">
       <BaseField
         name="username"
-        label="Nazwa użytkownika"
+        :label="$t('common.username')"
         autocomplete="nickname"
         autocapitalize="none"
         autocorrect="off"
@@ -15,7 +15,7 @@
       <!-- People sign in with the e-mail, so this is what password managers should save as the username. -->
       <BaseField
         name="email"
-        label="E-mail"
+        :label="$t('common.email')"
         type="email"
         autocomplete="username"
         spellcheck="false"
@@ -23,8 +23,8 @@
       />
       <PasswordField
         name="password"
-        label="Hasło"
-        hint="Od 14 do 64 znaków: małe i wielkie litery, cyfra i znak specjalny."
+        :label="$t('common.password')"
+        :hint="$t('auth.passwordHint')"
         autocomplete="new-password"
         enterkeyhint="done"
       />
@@ -32,8 +32,8 @@
     </AuthForm>
 
     <p class="switch">
-      Masz już konto?
-      <NuxtLink to="/login">Zaloguj się</NuxtLink>
+      {{ $t('auth.hasAccount') }}
+      <NuxtLink to="/login">{{ $t('common.signIn') }}</NuxtLink>
     </p>
   </div>
 </template>
@@ -42,7 +42,8 @@
 import { useForm } from 'vee-validate'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useHead({ title: 'Załóż konto' })
+const { t } = useI18n()
+useHead({ title: () => t('common.signUp') })
 
 const userStore = useUserStore()
 
@@ -59,9 +60,9 @@ const submit = handleSubmit(async body => {
     await navigateTo('/', { replace: true })
   } catch (error) {
     const { code } = readApiError(error)
-    if (code === 'user.already_exists') setErrors({ email: 'Ten e-mail ma już konto. Zaloguj się.' })
+    if (code === 'user.already_exists') setErrors({ email: t('auth.emailTaken') })
     else if (code === 'user.username.taken' || code === 'user.username.reserved')
-      setErrors({ username: 'Ta nazwa jest już zajęta. Wybierz inną.' })
+      setErrors({ username: t('auth.usernameTaken') })
     else failure.value = describeApiError(error, {})
   }
 })

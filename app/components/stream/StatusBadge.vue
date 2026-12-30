@@ -1,5 +1,5 @@
 <template>
-  <span class="badge" :class="{ live }">{{ live ? 'Na żywo' : label }}</span>
+  <span class="badge" :class="{ live }">{{ live ? $t('common.live') : label }}</span>
 </template>
 
 <script setup lang="ts">

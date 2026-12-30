@@ -4,19 +4,21 @@
       <VideoPlayer v-if="stream?.status === 'live'" :item="stream" />
       <div v-else-if="stream?.status === 'ready'" class="notice">
         <Icon name="lucide:radio" size="2.5rem" aria-hidden="true" />
-        <h2>Transmisja zaraz się zacznie</h2>
-        <p>Obraz pojawi się tu sam, gdy nadawca ruszy.</p>
+        <h2>{{ $t('watch.soon') }}</h2>
+        <p>{{ $t('watch.soonText') }}</p>
       </div>
       <div v-else class="notice">
         <Icon :name="stream ? 'lucide:clock' : 'lucide:radio'" size="2.5rem" aria-hidden="true" />
         <template v-if="stream">
-          <h2>Transmisja się skończyła</h2>
-          <p>Nagranie, jeśli powstało, pojawi się na kanale po kilku minutach.</p>
-          <BaseButton :to="`/channels/${stream.owner.username}`" variant="secondary">Przejdź na kanał</BaseButton>
+          <h2>{{ $t('watch.ended') }}</h2>
+          <p>{{ $t('watch.endedText') }}</p>
+          <BaseButton :to="`/channels/${stream.owner.username}`" variant="secondary">{{
+            $t('watch.toChannel')
+          }}</BaseButton>
         </template>
         <template v-else>
-          <h1 class="visually-hidden">Transmisja</h1>
-          <p>{{ notices[status] }}</p>
+          <h1 class="visually-hidden">{{ $t('common.stream') }}</h1>
+          <p>{{ $t(`watch.${status}`) }}</p>
         </template>
       </div>
     </template>
@@ -24,7 +26,7 @@
     <template #actions>
       <StreamReactions v-if="stream?.status === 'live'" :reactions :react :disabled="status !== 'joined'" />
       <span v-if="stream?.status === 'live' && stream.startedAt">
-        Na antenie: <BaseElapsedTime :since="stream.startedAt" />
+        {{ $t('watch.onAir') }} <BaseElapsedTime :since="stream.startedAt" />
       </span>
       <EndStream v-if="canInterrupt" :end />
     </template>
@@ -38,7 +40,7 @@
         :permissions
         :blocked-until
         :moderation
-        :closed-note="stream?.status === 'ended' ? 'Czat zamknięto razem z transmisją.' : undefined"
+        :closed-note="stream?.status === 'ended' ? $t('watch.chatClosed') : undefined"
         @retry="join"
       />
     </template>
@@ -47,6 +49,7 @@
 
 <script setup lang="ts">
 definePageMeta({ compactNav: true, key: route => route.fullPath })
+const { t } = useI18n()
 
 const id = useRoute().params.id as string
 const streams = useStreamsApi()
@@ -56,7 +59,7 @@ const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => strea
 const { user, isLoggedIn } = storeToRefs(useUserStore())
 if (!isLoggedIn.value) await navigateTo('/login')
 
-useHead({ title: () => stream.value?.title ?? 'Transmisja' })
+useHead({ title: () => stream.value?.title ?? t('common.stream') })
 useSeoMeta({ description: () => stream.value?.description })
 
 const { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation } = useChat(id, {
@@ -88,14 +91,6 @@ const canInterrupt = computed(() => {
 async function end() {
   await streams.end(id)
   await refresh()
-}
-
-const notices = {
-  connecting: 'Sprawdzamy transmisję…',
-  joined: 'Nie udało się pobrać transmisji. Odśwież stronę.',
-  not_live: 'Transmisja jeszcze nie ruszyła albo już się skończyła.',
-  not_found: 'Nie ma takiej transmisji. Sprawdź, czy adres jest pełny.',
-  failed: 'Nie udało się połączyć z transmisją.'
 }
 </script>
 

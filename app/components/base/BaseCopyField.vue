@@ -5,7 +5,7 @@
       <input :id :value :type="secret ? 'password' : 'text'" readonly autocomplete="off" />
       <BaseIconButton
         :icon="copied ? 'lucide:check' : 'lucide:copy'"
-        :label="copied ? 'Skopiowano' : `Kopiuj: ${label}`"
+        :label="copied ? $t('field.copied') : $t('field.copy', { what: label })"
         @click="copy()"
       />
     </div>

@@ -1,26 +1,27 @@
 <template>
   <div class="results">
-    <h1>{{ query ? `Wyniki dla „${query}”` : 'Szukaj' }}</h1>
+    <h1>{{ query ? $t('search.results', { query }) : $t('common.search') }}</h1>
 
-    <BaseEmptyState v-if="error" icon="lucide:search" title="Nie udało się wyszukać" text="Serwer nie odpowiedział.">
-      <BaseButton :pending @click="refresh()">Spróbuj ponownie</BaseButton>
+    <BaseEmptyState v-if="error" icon="lucide:search" :title="$t('search.failed')" :text="$t('search.failedText')">
+      <BaseButton :pending @click="refresh()">{{ $t('search.retry') }}</BaseButton>
     </BaseEmptyState>
     <BaseEmptyState
       v-else-if="empty"
       icon="lucide:search"
-      :title="query ? 'Nic nie pasuje' : 'Czego szukasz?'"
-      text="Wpisz nazwę nadawcy albo słowo z tytułu transmisji."
+      :title="query ? $t('search.nothing') : $t('search.what')"
+      :text="$t('search.hint')"
     />
     <template v-else-if="results">
-      <ChannelList v-if="results.channels.length" title="Kanały" :channels="results.channels" />
-      <StreamGrid v-if="results.streams.length" title="Na żywo" :items="results.streams" />
-      <StreamGrid v-if="results.recordings.length" title="Nagrania" :items="results.recordings" />
+      <ChannelList v-if="results.channels.length" :title="$t('search.channels')" :channels="results.channels" />
+      <StreamGrid v-if="results.streams.length" :title="$t('common.live')" :items="results.streams" />
+      <StreamGrid v-if="results.recordings.length" :title="$t('common.recordings')" :items="results.recordings" />
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-useHead({ title: 'Szukaj' })
+const { t } = useI18n()
+useHead({ title: () => t('common.search') })
 
 const route = useRoute()
 const query = computed(() => String(route.query.q ?? '').trim())

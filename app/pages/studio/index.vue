@@ -1,23 +1,27 @@
 <template>
   <div>
     <div class="heading">
-      <h1>{{ stream ? 'Twoja transmisja' : 'Przygotuj transmisję' }}</h1>
-      <StatusBadge v-if="stream" :live label="Czeka na sygnał" />
+      <h1>{{ stream ? $t('studio.yours') : $t('channel.prepare') }}</h1>
+      <StatusBadge v-if="stream" :live :label="$t('studio.waiting')" />
       <div class="links">
-        <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">Alerty w OBS</BaseButton>
-        <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">Statystyki</BaseButton>
+        <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">{{
+          $t('common.alerts')
+        }}</BaseButton>
+        <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">{{
+          $t('common.statistics')
+        }}</BaseButton>
       </div>
     </div>
 
     <div class="columns">
-      <BasePanel title="Co zobaczą widzowie">
+      <BasePanel :title="$t('studio.willSee')">
         <StreamForm :stream :save />
         <div v-if="stream" class="picker">
           <BaseImagePicker :upload="uploadThumbnail">
-            {{ stream.thumbnail_key ? 'Wgraj inną miniaturę' : 'Wgraj miniaturę' }}
+            {{ stream.thumbnail_key ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
           </BaseImagePicker>
           <BaseButton :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
-            Otwórz stronę transmisji
+            {{ $t('studio.openStream') }}
           </BaseButton>
         </div>
       </BasePanel>
@@ -31,21 +35,19 @@
         <BaseEmptyState
           v-if="stream"
           icon="lucide:radio"
-          :title="live ? 'Jesteś na antenie' : 'Czekamy na obraz z programu nadawczego'"
-          :text="
-            live ? 'Zakończysz ją w panelu transmisji.' : 'Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.'
-          "
+          :title="live ? $t('studio.youAreLive') : $t('studio.waitingLong')"
+          :text="live ? $t('studio.youAreLiveText') : $t('studio.waitingText')"
         >
-          <BaseButton v-if="live" to="/studio/live" variant="secondary">Otwórz panel transmisji</BaseButton>
+          <BaseButton v-if="live" to="/studio/live" variant="secondary">{{ $t('studio.openLive') }}</BaseButton>
         </BaseEmptyState>
-        <BasePanel title="Połącz program nadawczy">
+        <BasePanel :title="$t('studio.connect')">
           <div v-if="ingest" class="fields">
-            <BaseCopyField label="Adres serwera" :value="ingest.server" />
-            <BaseCopyField label="Klucz transmisji" :value="ingest.streamKey" secret />
-            <p class="description">Nie pokazuj klucza na wizji. Kto go zna, może nadawać na twoim kanale.</p>
+            <BaseCopyField :label="$t('studio.server')" :value="ingest.server" />
+            <BaseCopyField :label="$t('studio.key')" :value="ingest.streamKey" secret />
+            <p class="description">{{ $t('studio.keyWarning') }}</p>
           </div>
           <p v-else class="description">
-            {{ ingestFailure || 'Adres i klucz pojawią się tu, gdy utworzysz transmisję.' }}
+            {{ ingestFailure || $t('studio.keyLater') }}
           </p>
         </BasePanel>
       </div>
@@ -55,7 +57,8 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', compactNav: true })
-useHead({ title: 'Nadawaj' })
+const { t } = useI18n()
+useHead({ title: () => t('common.goLive') })
 
 const { stream, live, ingest, ingestFailure, save, uploadThumbnail } = await useStudio()
 </script>

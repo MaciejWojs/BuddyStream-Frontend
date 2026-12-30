@@ -1,24 +1,25 @@
 <template>
-  <BasePanel title="Kolejka alertów">
-    <p v-if="!shown.length">Żaden alert nie czeka na pokazanie.</p>
-    <ul v-else aria-label="Alerty w kolejce">
+  <BasePanel :title="$t('alerts.queue')">
+    <p v-if="!shown.length">{{ $t('alerts.queueEmpty') }}</p>
+    <ul v-else :aria-label="$t('alerts.queueList')">
       <li v-for="{ id, kind, nick, playing } in shown" :key="id">
-        <span class="state">{{ playing ? 'Teraz' : 'Czeka' }}</span>
-        <span class="alert">{{ alertTitles[kind] }}: {{ nick }}</span>
+        <span class="state">{{ playing ? $t('alerts.now') : $t('alerts.waiting') }}</span>
+        <span class="alert">{{ $t(`alerts.kinds.${kind}`) }}: {{ nick }}</span>
         <BaseIconButton
           :icon="playing ? 'lucide:skip-forward' : 'lucide:x'"
-          :label="`${playing ? 'Pomiń' : 'Usuń z kolejki'}: ${alertTitles[kind]}, ${nick}`"
+          :label="$t(playing ? 'alerts.skip' : 'alerts.dequeue', { what: `${$t(`alerts.kinds.${kind}`)}, ${nick}` })"
           @click="change(() => alerts.removeQueued(id))"
         />
       </li>
     </ul>
     <BaseButton v-if="queue?.waiting.length" variant="outline" icon="lucide:trash-2" @click="change(alerts.clearQueue)">
-      Wyczyść kolejkę
+      {{ $t('alerts.clear') }}
     </BaseButton>
   </BasePanel>
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 const alerts = useAlertsApi()
 const snackbar = useSnackbar()
 const queue = useAlertQueue()
@@ -32,7 +33,7 @@ async function change(send: () => Promise<unknown>) {
   try {
     await send()
   } catch {
-    snackbar.show('Nie udało się zmienić kolejki. Spróbuj ponownie za chwilę.')
+    snackbar.show(t('alerts.queueFailed'))
   }
 }
 </script>
