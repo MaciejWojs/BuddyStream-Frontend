@@ -8,15 +8,20 @@ import { admin, owner, password, streamer } from './helpers'
 /** The last release, or an image built from a branch of the backend. */
 const { BACKEND_IMAGE } = process.env
 
+/** Shown by Docker. The number lets a new run start before the containers of a broken one are gone. */
+const containerName = (service: string) => `buddystream-e2e-${service}-${process.pid}`
+
 /** Starts a backend with an empty database. Playwright calls the returned function after the tests. */
 export default async function startBackend() {
   const network = await new Network().start()
   const database = await new PostgreSqlContainer('postgres:19-alpine')
+    .withName(containerName('postgres'))
     .withNetwork(network)
     .withNetworkAliases('db')
     .start()
   const credentials = `${database.getUsername()}:${database.getPassword()}`
   const backend = await new GenericContainer(BACKEND_IMAGE ?? 'ghcr.io/maciejwojs/buddy-stream-backend:latest')
+    .withName(containerName('backend'))
     .withPullPolicy(BACKEND_IMAGE ? PullPolicy.defaultPolicy() : PullPolicy.alwaysPull())
     .withNetwork(network)
     // Fixed, because Playwright starts the app before this function.
