@@ -1,10 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { newUser, open, password, signIn, signUp } from './helpers'
-
-// Only the database can make the first administrator, and only Amazon IVS can start a stream.
-const { E2E_ADMIN_EMAIL = '', E2E_STREAMER_EMAIL = '' } = process.env
-test.skip(!E2E_ADMIN_EMAIL, 'Set E2E_ADMIN_EMAIL to an administrator and E2E_STREAMER_EMAIL to somebody who is live')
+import { admin as adminEmail, newUser, open, password, signIn, signUp, streamer as streamerEmail } from './helpers'
 
 const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Zablokowane konta' }) })
 
@@ -24,7 +20,7 @@ async function trySignIn(page: Page, email: string) {
 test('a blocked account is signed out and cannot sign in until it is unblocked', async ({ page: admin, browser }) => {
   const { page: user, username } = await newUser(browser, 'olek')
   const email = `${username}@example.com`
-  await signIn(admin, E2E_ADMIN_EMAIL, password)
+  await signIn(admin, adminEmail)
   await open(admin, '/settings')
   await block(admin, username)
   const unblock = admin.getByRole('button', { name: `Odblokuj konto: ${username}` })
@@ -37,12 +33,12 @@ test('a blocked account is signed out and cannot sign in until it is unblocked',
 
   await unblock.click()
   await expect(unblock).toBeHidden()
-  await signIn(user, email, password)
+  await signIn(user, email)
 })
 
 test('a blocked streamer goes off the air and leaves the chat', async ({ page: admin, browser }) => {
   const streamer = await (await browser.newContext()).newPage()
-  await signIn(streamer, E2E_STREAMER_EMAIL, password)
+  await signIn(streamer, streamerEmail)
   await open(streamer, '/studio')
   const path = (await streamer.getByRole('link', { name: 'Otwórz stronę transmisji' }).getAttribute('href'))!
   const channel = (await streamer.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
@@ -52,7 +48,7 @@ test('a blocked streamer goes off the air and leaves the chat', async ({ page: a
   await open(viewer, path)
   await expect(viewer.getByRole('textbox', { name: 'Wiadomość' })).toBeEnabled()
 
-  await signIn(admin, E2E_ADMIN_EMAIL, password)
+  await signIn(admin, adminEmail)
   await open(admin, '/settings')
   await block(admin, channel.split('/').at(-1)!)
 
@@ -62,7 +58,7 @@ test('a blocked streamer goes off the air and leaves the chat', async ({ page: a
 
 test('an administrator cannot be blocked, and others cannot block', async ({ page, browser }) => {
   const admin = await (await browser.newContext()).newPage()
-  await signIn(admin, E2E_ADMIN_EMAIL, password)
+  await signIn(admin, adminEmail)
   await open(admin, '/settings')
   const channel = (await admin.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
   await block(admin, channel.split('/').at(-1)!)

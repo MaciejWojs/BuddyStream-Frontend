@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-import { newUser, open, signIn } from './helpers'
-
-// A stream starts only when a picture comes, so somebody has to be live already.
-const { E2E_OWNER_EMAIL = '', E2E_OWNER_PASSWORD = '' } = process.env
-test.skip(!E2E_OWNER_EMAIL, 'Set E2E_OWNER_EMAIL and E2E_OWNER_PASSWORD to an account that is live')
+import { newUser, open, owner as ownerEmail, signIn } from './helpers'
 
 let path: string
 test.beforeEach(async ({ page }) => {
-  await signIn(page, E2E_OWNER_EMAIL, E2E_OWNER_PASSWORD)
+  await signIn(page, ownerEmail)
   await open(page, '/studio')
   path = (await page.getByRole('link', { name: 'Otwórz stronę transmisji' }).getAttribute('href'))!
 })

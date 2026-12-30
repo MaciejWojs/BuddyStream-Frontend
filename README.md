@@ -65,17 +65,21 @@ unknown components and unused variables. `bun run format` and `bun run lint:fix`
 
 The tests in `tests/nuxt` run in Vitest with the Nuxt environment, so auto-imports work there as in the app.
 
-The tests in `tests/e2e` open the app in Chromium. Start the backend first, as for development. They create accounts in its
-database. The app is built and started for them, unless something already listens on port 3001.
+The tests in `tests/e2e` open the app in Chromium. They need only Docker: Testcontainers starts PostgreSQL and the last
+released backend for them, with an empty database, an administrator and two accounts that are live. They use ports 3100 and
+3101, so `bun run dev` can run at the same time.
 
 ```bash
 bunx playwright install --only-shell chromium
 bun run test:e2e
 ```
 
-The tests of a stream need an account that is live, in `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD`. Without it they are
-skipped. They write in its chat and change its title. `bun run load:prepare` in the backend creates such accounts without
-Amazon IVS.
+To test with a branch of the backend, build its image and pass the name:
+
+```bash
+docker build --tag backend:branch ../backend
+BACKEND_IMAGE=backend:branch bun run test:e2e
+```
 
 Husky runs all but these before a commit and checks that its message is a conventional one.
 
