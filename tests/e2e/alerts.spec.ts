@@ -12,6 +12,8 @@ async function openInObs(page: Page) {
   return obs
 }
 
+const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+
 test('OBS shows a test alert and then a new follower', async ({ page, browser }) => {
   const username = await signUp(page, 'marta')
   await open(page, '/studio/alerts')
@@ -49,4 +51,32 @@ test('the streamer changes what an alert says and turns it off', async ({ page, 
   await expect(panel.getByLabel('Treść')).toHaveValue('Witaj, {nick}!')
   await expect(panel.getByLabel('Pokazuj ten alert')).not.toBeChecked()
   await expect(page.locator('section').filter({ hasText: 'Blokada na czacie' }).getByRole('checkbox')).not.toBeChecked()
+})
+
+test('an alert has a GIF until the streamer removes it', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  const choose = async (buffer: Buffer) => {
+    const chooser = page.waitForEvent('filechooser')
+    await panel.getByRole('button', { name: /obraz lub GIF|Zmień obraz/ }).click()
+    await (await chooser).setFiles({ name: 'alert.gif', mimeType: 'image/gif', buffer })
+  }
+  await choose(Buffer.concat([gif, Buffer.alloc(2 * 1024 * 1024)]))
+  await expect(panel.getByText('Ten plik jest za duży.')).toBeVisible()
+  await choose(gif)
+  await expect(panel.getByRole('img', { name: 'Obraz w alercie' })).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  const picture = obs.locator('.alert img')
+  await expect(picture).toHaveAttribute('src', /\.gif$/)
+  // A picture that cannot be loaded has no width.
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1)
+
+  await panel.getByRole('button', { name: 'Usuń obraz' }).click()
+  await expect(panel.getByRole('img', { name: 'Obraz w alercie' })).toBeHidden()
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  await expect(picture).toBeHidden({ timeout: 10_000 })
+  await expect(obs.locator('.alert')).toBeVisible()
 })

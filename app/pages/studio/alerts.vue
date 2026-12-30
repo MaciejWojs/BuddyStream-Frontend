@@ -5,6 +5,7 @@
     <div class="columns">
       <div class="column">
         <BasePanel v-for="alert in alerts" :key="alert.kind" :title="alertTitles[alert.kind]">
+          <AlertImage :alert />
           <AlertForm :alert />
         </BasePanel>
       </div>
@@ -19,7 +20,7 @@
           </ol>
           <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
         </BasePanel>
-        <BasePanel title="Podgląd">
+        <BasePanel class="preview" title="Podgląd">
           <AlertPreview :address />
           <p>Próbny alert pokazuje zapisaną treść, tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
         </BasePanel>
@@ -49,13 +50,19 @@ h1 {
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
   gap: 1.5rem;
 }
 
 .column {
   display: grid;
+  align-content: start;
   gap: 1.5rem;
+}
+
+/* Next to the form that is being tested. */
+.preview {
+  position: sticky;
+  top: calc(var(--header-height) + 1.5rem);
 }
 
 ol {

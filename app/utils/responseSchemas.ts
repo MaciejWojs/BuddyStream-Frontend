@@ -99,8 +99,16 @@ export const liveStatisticsSchema = z.compile(
     .nullable()
 )
 
+export const alertImageSchema = z.compile(z.object({ image_key: z.string().nullable() }))
 export const alertsSchema = z.compile(
-  z.object({ kind: z.enum(['follow', 'moderator', 'ban']), enabled: z.boolean(), message: z.string() }).array()
+  z
+    .object({
+      kind: z.enum(['follow', 'moderator', 'ban']),
+      enabled: z.boolean(),
+      message: z.string(),
+      image_key: z.string().nullable()
+    })
+    .array()
 )
 
 /** Data of the `stream_started` event. */

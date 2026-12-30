@@ -26,7 +26,10 @@ onChange(async files => {
   } catch (error) {
     failure.value = describeApiError(
       error,
-      { 422: 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG lub WebP.' },
+      {
+        'alert.image.too_large': 'Ten plik jest za duży. Obraz w alercie może mieć najwyżej 2 MB.',
+        422: 'Nie udało się odczytać tego zdjęcia. Wybierz plik PNG, JPEG, WebP lub GIF.'
+      },
       'Nie udało się wgrać zdjęcia. Spróbuj ponownie za chwilę.'
     )
   } finally {

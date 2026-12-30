@@ -50,6 +50,7 @@ export default async function startBackend() {
       CLIENT_ORIGIN: appUrl,
       SEED_ENABLED: 'true',
       VALKEY_URL: 'redis://valkey:6379',
+      ASSETS_URL: assetsBase,
       S3_ENDPOINT: 'http://s3:4566',
       S3_ACCESS_KEY_ID: 'test',
       S3_SECRET_ACCESS_KEY: 'test',
