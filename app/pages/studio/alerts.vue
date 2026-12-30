@@ -6,6 +6,7 @@
       <div class="column">
         <BasePanel v-for="alert in alerts" :key="alert.kind" :title="alertTitles[alert.kind]">
           <AlertImage :alert />
+          <AlertSound :alert />
           <AlertForm :alert />
         </BasePanel>
       </div>
@@ -16,13 +17,17 @@
           <ol>
             <li>W OBS dodaj źródło „Przeglądarka”.</li>
             <li>Wklej adres i ustaw rozmiar swojego obrazu, np. 1920 na 1080.</li>
+            <li>Zaznacz „Kontroluj dźwięk przez OBS”, żeby ustawiać głośność alertów w mikserze.</li>
             <li>Umieść to źródło nad pozostałymi.</li>
           </ol>
           <p>Po zmianie nazwy użytkownika wklej w OBS nowy adres. Czcionkę i kolory zmienisz tam polem „Własny CSS”.</p>
         </BasePanel>
         <BasePanel class="preview" title="Podgląd">
           <AlertPreview :address />
-          <p>Próbny alert pokazuje zapisaną treść, tu i w OBS. Jeśli nadajesz, zobaczą go też widzowie.</p>
+          <p>
+            Próbny alert pokazuje zapisaną treść, tu i w OBS. Dźwięk słychać tylko w OBS. Jeśli nadajesz, zobaczą go też
+            widzowie.
+          </p>
         </BasePanel>
       </div>
     </div>

@@ -80,3 +80,44 @@ test('an alert has a GIF until the streamer removes it', async ({ page }) => {
   await expect(picture).toBeHidden({ timeout: 10_000 })
   await expect(obs.locator('.alert')).toBeVisible()
 })
+
+/** 8 kHz, mono, 8 bits. */
+function silentWav(seconds: number) {
+  const size = seconds * 8000
+  const header = Buffer.from('524946460000000057415645666d74201000000001000100401f0000401f00000100080064617461', 'hex')
+  const wav = Buffer.concat([header, Buffer.alloc(4), Buffer.alloc(size, 128)])
+  wav.writeUInt32LE(36 + size, 4)
+  wav.writeUInt32LE(size, 40)
+  return wav
+}
+
+test('an alert stays in OBS until its sound ends', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  // OBS plays sounds without a click, an ordinary browser does not.
+  await obs.locator('body').click()
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  const choose = async (seconds: number) => {
+    const chooser = page.waitForEvent('filechooser')
+    await panel.getByRole('button', { name: /Dodaj dźwięk|Zmień dźwięk/ }).click()
+    await (await chooser).setFiles({ name: 'alert.wav', mimeType: 'audio/wav', buffer: silentWav(seconds) })
+  }
+  await choose(31)
+  await expect(panel.getByText('Ten dźwięk jest za długi.')).toBeVisible()
+  await choose(9)
+  await expect(panel.getByLabel('Dźwięk alertu')).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  const sound = obs.locator('audio')
+  await expect(sound).toHaveJSProperty('muted', false)
+  await expect(page.frameLocator('iframe').locator('audio')).toHaveJSProperty('muted', true)
+  // Without a sound it would disappear after 6 seconds.
+  await expect
+    .poll(() => sound.evaluate((audio: HTMLAudioElement) => audio.currentTime), { timeout: 9000 })
+    .toBeGreaterThan(7)
+  await expect(obs.locator('.alert')).toBeHidden({ timeout: 5000 })
+
+  await panel.getByRole('button', { name: 'Usuń dźwięk' }).click()
+  await expect(panel.getByLabel('Dźwięk alertu')).toBeHidden()
+})

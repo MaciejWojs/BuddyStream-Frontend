@@ -100,13 +100,15 @@ export const liveStatisticsSchema = z.compile(
 )
 
 export const alertImageSchema = z.compile(z.object({ image_key: z.string().nullable() }))
+export const alertSoundSchema = z.compile(z.object({ sound_key: z.string().nullable() }))
 export const alertsSchema = z.compile(
   z
     .object({
       kind: z.enum(['follow', 'moderator', 'ban']),
       enabled: z.boolean(),
       message: z.string(),
-      image_key: z.string().nullable()
+      image_key: z.string().nullable(),
+      sound_key: z.string().nullable()
     })
     .array()
 )
