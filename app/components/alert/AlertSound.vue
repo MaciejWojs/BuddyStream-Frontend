@@ -4,7 +4,7 @@
     <BaseFilePicker accept=".wav,.mp3,.flac" :messages :upload>
       {{ soundKey ? $t('alerts.changeSound') : $t('alerts.addSound') }}
     </BaseFilePicker>
-    <BaseButton v-if="soundKey" variant="outline" icon="lucide:trash-2" :pending @click="remove">{{
+    <BaseButton v-if="soundKey" variant="outline" icon="lucide:trash-2" @click="remove">{{
       $t('alerts.removeSound')
     }}</BaseButton>
     <p v-else>{{ $t('alerts.soundHint') }}</p>
@@ -20,7 +20,6 @@ const { assetsBase } = useRuntimeConfig().public
 const alerts = useAlertsApi()
 const snackbar = useSnackbar()
 const soundKey = ref(alert.sound_key)
-const pending = ref(false)
 const messages = computed(() => ({
   'alert.sound.too_long': t('alerts.soundLong'),
   'alert.sound.too_large': t('alerts.soundLarge'),
@@ -32,15 +31,14 @@ async function upload(sound: File) {
 }
 
 async function remove() {
-  pending.value = true
-  try {
-    await alerts.removeSound(alert.kind)
-    soundKey.value = null
-  } catch {
-    snackbar.show(t('alerts.removeSoundFailed'))
-  } finally {
-    pending.value = false
-  }
+  const removed = soundKey.value
+  soundKey.value = null
+  await snackbar.announce(t('alerts.soundRemoved'), alerts.removeSound(alert.kind), {
+    describe: () => {
+      soundKey.value = removed
+      return t('alerts.removeSoundFailed')
+    }
+  })
 }
 </script>
 

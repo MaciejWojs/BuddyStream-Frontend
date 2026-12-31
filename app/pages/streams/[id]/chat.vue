@@ -20,7 +20,11 @@ const { t } = useI18n()
 
 const id = useRoute().params.id as string
 const { data: stream } = await useAsyncData(`stream-${id}`, () => useStreamsApi().get(id))
-useHead({ title: () => `${t('chat.title')}: ${stream.value?.title ?? t('common.stream')}` })
+// Above the form, so that a moderator can still write.
+useHead({
+  htmlAttrs: { style: '--snackbar-bottom: 10rem' },
+  title: () => `${t('chat.title')}: ${stream.value?.title ?? t('common.stream')}`
+})
 
 const ended = ref(stream.value?.status === 'ended')
 const { messages, status, permissions, blockedUntil, join, send, remove, moderation } = useChat(id, {

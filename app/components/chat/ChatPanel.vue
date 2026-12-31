@@ -20,7 +20,7 @@
         :message
         :removable="!closedNote && !!remove && (permissions?.canDelete || message.authorId === user?.id)"
         :blockable="!closedNote && permissions?.canBlock && message.authorId !== user?.id"
-        @remove="removeMessage(message.id)"
+        @remove="removeMessage(message)"
         @block="askToBlock(message.author)"
       />
     </ChatMessageList>
@@ -32,11 +32,7 @@
     </div>
 
     <div role="status">
-      <p v-if="notice" class="undo">{{ notice }}</p>
-      <p v-if="undoable && undo" class="undo">
-        <span>{{ undo.text }}</span>
-        <BaseButton variant="secondary" @click="revert">{{ $t('chat.undo') }}</BaseButton>
-      </p>
+      <p v-if="notice" class="change">{{ notice }}</p>
     </div>
 
     <p v-if="closedNote" class="footer">{{ closedNote }}</p>
@@ -48,7 +44,7 @@
     <p v-else-if="blockedUntil" class="footer" role="status">
       {{ $t('chat.blockedUntil', { end: formatEnd(blockedUntil) }) }}
     </p>
-    <ChatComposer v-else v-model:failure="failure" class="footer" :status :send="send!" />
+    <ChatComposer v-else class="footer" :status :send="send!" />
 
     <ChatBlockDialog
       v-if="permissions?.canBlock"
@@ -93,13 +89,21 @@ watch(isModerator, (now, before) => {
   notice.value = now ? t('chat.nowModerator') : t('chat.noModerator')
 })
 
-const { failure, undo, undoable, attempt, revert } = useUndo()
+const { announce, message: announced, show } = useSnackbar()
+const describe = describeChatError
 
-const removeMessage = (id: string) =>
-  attempt(async () => {
-    await remove!(id)
-    if (permissions?.canRestore) return { text: t('chat.removed'), action: () => moderation!.restore(id) }
+const removeMessage = (message: ChatMessage) =>
+  announce(t('chat.removed'), remove!(message), {
+    describe,
+    undo: permissions?.canRestore
+      ? () => announce(t('chat.restored'), moderation!.restore(message), { describe })
+      : undefined
   })
+
+// Without the chat nothing can be undone.
+onBeforeUnmount(() => {
+  if (announced.value?.undo) announced.value = null
+})
 
 const blockDialog = useTemplateRef('blockDialog')
 const blockTarget = ref<UserSummary>()
@@ -109,15 +113,20 @@ function askToBlock(author: UserSummary) {
   blockDialog.value?.open()
 }
 
-const block = (seconds: number) =>
-  attempt(async () => {
-    const { id, username } = blockTarget.value!
-    const end = await moderation!.block(id, seconds)
-    return {
-      text: t('chat.blocked', { name: username, end: formatEnd(end) }),
-      action: () => moderation!.unblock(id)
-    }
-  })
+async function block(seconds: number) {
+  const { id, username } = blockTarget.value!
+  // The text needs the end from the answer.
+  const blocking = moderation!.block(id, seconds)
+  try {
+    const end = await blocking
+    await announce(t('chat.blocked', { name: username, end: formatEnd(end) }), blocking, {
+      describe,
+      undo: () => announce(t('chat.unblocked', { name: username }), moderation!.unblock(id), { describe })
+    })
+  } catch (error) {
+    show(describe(error))
+  }
+}
 </script>
 
 <style scoped>
@@ -161,20 +170,10 @@ h2 {
   text-align: center;
 }
 
-.undo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+.change {
   padding: 0.5rem 1rem;
   background: var(--color-raised);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.undo .button {
-  flex: none;
-  background: var(--color-surface);
 }
 
 .footer {

@@ -69,20 +69,45 @@ export function useChat(streamId: string, { onEnded, onChanged }: StreamListener
     })
   }
 
-  async function remove(messageId: string) {
-    await ask('chat:delete', { messageId })
-    drop(messageId)
+  // What the user does is shown at once, and taken back when the backend refuses.
+
+  async function remove(message: ChatMessage) {
+    drop(message.id)
+    try {
+      await ask('chat:delete', { messageId: message.id })
+    } catch (error) {
+      insertChatMessage(messages.value, message)
+      throw error
+    }
   }
 
   /** `null` takes the reaction back. */
   async function react(reaction: StreamReaction | null) {
-    reactions.value = await ask('chat:react', { reaction })
+    const before = reactions.value
+    const count = (name: StreamReaction) => Number(reaction === name) - Number(before.own === name)
+    reactions.value = {
+      likes: before.likes + count('like'),
+      dislikes: before.dislikes + count('dislike'),
+      own: reaction
+    }
+    try {
+      reactions.value = await ask('chat:react', { reaction })
+    } catch (error) {
+      reactions.value = before
+      throw error
+    }
   }
 
   /** Refused without the matching one of `permissions`. */
   const moderation = {
-    async restore(messageId: string) {
-      insertChatMessage(messages.value, await ask('chat:restore', { messageId }))
+    async restore(message: ChatMessage) {
+      insertChatMessage(messages.value, message)
+      try {
+        await ask('chat:restore', { messageId: message.id })
+      } catch (error) {
+        drop(message.id)
+        throw error
+      }
     },
     async block(userId: string, seconds: number) {
       const { expiresAt } = await ask('chat:block', { userId, seconds })

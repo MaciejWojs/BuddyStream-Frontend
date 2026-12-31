@@ -1,5 +1,6 @@
 {
   "common": {
+    "undo": "Cofnij",
     "add": "Dodaj",
     "cancel": "Anuluj",
     "close": "Zamknij",
@@ -141,6 +142,8 @@
     "date": "Nagranie z {date}."
   },
   "ownRecordings": {
+    "deleted": "Usunięto nagranie „{title}”.",
+    "deleteFailed": "Nie udało się usunąć nagrania. Spróbuj ponownie za chwilę.",
     "title": "Twoje nagrania",
     "text": "Nowe nagranie widzisz tylko ty, dopóki go nie udostępnisz. W ustawieniach konta możesz włączyć udostępnianie od razu.",
     "private": "Niepubliczne",
@@ -183,6 +186,8 @@
     "device": "To urządzenie"
   },
   "blocked": {
+    "unblocked": "Odblokowano konto: {name}.",
+    "blockedAgain": "Zablokowano ponownie konto: {name}.",
     "title": "Zablokowane konta",
     "text": "Zablokowana osoba nie może się zalogować.",
     "unblock": "Odblokuj konto: {name}",
@@ -324,10 +329,11 @@
     "live": "{name} jest na żywo"
   },
   "chat": {
+    "restored": "Przywrócono wiadomość.",
+    "unblocked": "Odblokowano: {name}.",
     "title": "Czat",
     "messages": "Wiadomości",
     "check": "Sprawdź ponownie",
-    "undo": "Cofnij",
     "signIn": "{signIn}, żeby pisać na czacie.",
     "blockedUntil": "Moderator zablokował ci pisanie do {end}. Czat możesz dalej czytać.",
     "connecting": "Łączymy z czatem…",
@@ -382,6 +388,8 @@
     "denied": "Nie masz do tego uprawnień."
   },
   "moderators": {
+    "removed": "Usunięto moderatora: {name}.",
+    "restored": "Przywrócono moderatora: {name}.",
     "failed": "Nie udało się pobrać moderatorów. Odśwież stronę.",
     "remove": "Usuń moderatora: {name}",
     "add": "Dodaj moderatora",
@@ -389,6 +397,8 @@
     "self": "Na swoim czacie masz już wszystkie uprawnienia."
   },
   "alerts": {
+    "imageRemoved": "Usunięto obraz.",
+    "soundRemoved": "Usunięto dźwięk.",
     "add": "Dodaj alerty do OBS",
     "address": "Adres alertów",
     "step1": "W OBS dodaj źródło „Przeglądarka”.",

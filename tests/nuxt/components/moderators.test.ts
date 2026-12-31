@@ -1,7 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ModeratorsPanel } from '#components'
+import { AppSnackbar, ModeratorsPanel } from '#components'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
 mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
@@ -43,6 +43,41 @@ describe('ModeratorsPanel', () => {
     await wrapper.get('[aria-label="Usuń moderatora: nina_rysuje"]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(false))
     expect(api).toHaveBeenCalledWith('/users/me/moderators/nina', { method: 'DELETE' })
+  })
+
+  it('removes a moderator before the backend answers, and undoes it', async () => {
+    moderators = [nina]
+    const snackbar = await mountSuspended(AppSnackbar)
+    const { wrapper } = await open()
+    await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(true))
+    const { promise, resolve } = Promise.withResolvers<void>()
+    api.mockReturnValueOnce(promise)
+
+    await wrapper.get('li button').trigger('click')
+    expect(wrapper.find('li').exists()).toBe(false)
+    expect(snackbar.text()).toContain('Usunięto moderatora: nina_rysuje.')
+
+    // The backend gets the second change only after the first one.
+    api.mockClear()
+    await snackbar.get('.undo').trigger('click')
+    expect(api).not.toHaveBeenCalled()
+    resolve()
+    await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(true))
+    expect(api).toHaveBeenCalledWith('/users/me/moderators', { method: 'POST', body: { username: 'nina_rysuje' } })
+    expect(snackbar.text()).toContain('Przywrócono moderatora: nina_rysuje.')
+  })
+
+  it('puts a moderator back when the backend refuses', async () => {
+    moderators = [nina]
+    const snackbar = await mountSuspended(AppSnackbar)
+    const { wrapper } = await open()
+    await vi.waitFor(() => expect(wrapper.find('li').exists()).toBe(true))
+    api.mockRejectedValueOnce({ status: 500 })
+
+    await wrapper.get('li button').trigger('click')
+    await vi.waitFor(() => expect(snackbar.text()).toContain('Coś poszło nie tak.'))
+    expect(wrapper.get('li').text()).toContain('nina_rysuje')
+    expect(snackbar.find('.undo').exists()).toBe(false)
   })
 
   it('keeps the list when it cannot be read again', async () => {

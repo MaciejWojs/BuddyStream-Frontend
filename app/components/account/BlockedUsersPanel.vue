@@ -7,13 +7,11 @@
         <BaseIconButton
           icon="lucide:lock-open"
           :label="$t('blocked.unblock', { name: user.username })"
-          @click="release(user.id)"
+          @click="release(user)"
         />
       </li>
     </ul>
-    <p v-if="failure || error" class="failure" role="alert">
-      {{ failure || $t('blocked.failed') }}
-    </p>
+    <p v-if="error" class="failure" role="alert">{{ $t('blocked.failed') }}</p>
 
     <form novalidate @submit.prevent>
       <BaseField
@@ -68,16 +66,14 @@ const messages = computed(() => ({
   422: t('errors.unknownUser')
 }))
 
-const failure = ref('')
+const { announce } = useSnackbar()
+const describe = (error: unknown) => describeApiError(error, messages.value)
 
-async function release(id: string) {
-  failure.value = ''
-  try {
-    await unblock(id)
-  } catch (error) {
-    failure.value = describeApiError(error, {})
-  }
-}
+const release = (user: UserSummary) =>
+  announce(t('blocked.unblocked', { name: user.username }), unblock(user), {
+    describe,
+    undo: () => announce(t('blocked.blockedAgain', { name: user.username }), block(user.username), { describe })
+  })
 </script>
 
 <style scoped>
