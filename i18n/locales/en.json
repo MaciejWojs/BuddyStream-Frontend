@@ -130,10 +130,23 @@
     "failedList": "Could not load the recordings",
     "failedListText": "Reload the page in a moment.",
     "none": "No recordings yet",
-    "noneText": "A recording appears after a stream has ended.",
+    "noneText": "A recording appears when the streamer makes it public after the stream.",
     "failed": "Could not load the recording",
     "notFound": "There is no such recording",
     "date": "Recorded on {date}."
+  },
+  "ownRecordings": {
+    "title": "Your recordings",
+    "text": "Only you see a new recording until you make it public.",
+    "private": "Private",
+    "public": "Public",
+    "processing": "Preparing the recording",
+    "failed": "The recording failed",
+    "hide": "Hide from viewers",
+    "delete": "Delete recording",
+    "ask": "Delete the recording “{title}”?",
+    "warning": "You cannot undo this. The recording will be gone for the viewers and for you.",
+    "noneText": "It will appear here after every stream."
   },
   "following": {
     "none": "You do not follow anybody yet",
@@ -194,7 +207,7 @@
   },
   "watch": {
     "ended": "The stream has ended",
-    "endedText": "If there is a recording, it will appear on the channel in a few minutes.",
+    "endedText": "The recording will appear on the channel if the streamer makes it public.",
     "toChannel": "Go to the channel",
     "onAir": "On the air:",
     "chatClosed": "The chat was closed together with the stream.",
@@ -428,6 +441,7 @@
       "channel": "profile",
       "studio": "studio stream broadcast",
       "statistics": "viewers analytics",
+      "ownRecordings": "video replays vod publish delete",
       "alerts": "notifications",
       "settings": "profile",
       "createStream": "new start",
