@@ -1,5 +1,6 @@
 *
 !app/**
+!i18n/**
 !public/**
 !bun.lock
 !nuxt.config.ts
