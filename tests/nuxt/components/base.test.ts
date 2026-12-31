@@ -1,9 +1,9 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { useForm } from 'vee-validate'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BaseButton, BaseCopyField, BaseField, BaseImagePicker } from '#components'
+import { BaseButton, BaseConfirm, BaseCopyField, BaseField, BaseImagePicker } from '#components'
 
 describe('BaseButton', () => {
   it('is a link when it has an address', async () => {
@@ -102,5 +102,51 @@ describe('BaseImagePicker', () => {
     const wrapper = await pick(() => Promise.reject({ status: 422 }))
     await flushPromises()
     expect(wrapper.get('[role=alert]').text()).toContain('Nie udało się odczytać tego zdjęcia.')
+  })
+})
+
+describe('BaseConfirm', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  async function ask() {
+    const confirm = vi.fn(async () => {})
+    const wrapper = await mountSuspended(BaseConfirm, { props: { title: 'Usunąć?', action: 'Usuń', confirm } })
+    await wrapper.get('button').trigger('click')
+    return { confirm, wrapper, button: wrapper.get('dialog .hold') }
+  }
+
+  it.each([
+    ['pointer', 'pointerdown', 'pointerup'],
+    ['keyboard', 'keydown.enter', 'keyup.enter']
+  ])('acts only after the button is held with the %s', async (_name, press, release) => {
+    const { button, confirm } = await ask()
+
+    await button.trigger(press)
+    vi.advanceTimersByTime(1900)
+    await button.trigger(release)
+    vi.advanceTimersByTime(5000)
+    expect(confirm).not.toHaveBeenCalled()
+
+    await button.trigger(press)
+    vi.advanceTimersByTime(2000)
+    expect(confirm).toHaveBeenCalledOnce()
+  })
+
+  it('can be double-clicked by those who cannot hold it', async () => {
+    const { button, confirm } = await ask()
+    await button.trigger('click')
+    expect(confirm).not.toHaveBeenCalled()
+
+    await button.trigger('dblclick')
+    expect(confirm).toHaveBeenCalledOnce()
+  })
+
+  it('does not act after the dialog is closed', async () => {
+    const { button, confirm, wrapper } = await ask()
+    await button.trigger('pointerdown')
+    await wrapper.get('dialog').trigger('close')
+    vi.advanceTimersByTime(5000)
+    expect(confirm).not.toHaveBeenCalled()
   })
 })

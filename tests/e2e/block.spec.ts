@@ -7,7 +7,7 @@ const panel = (page: Page) => page.locator('section', { has: page.getByRole('hea
 async function block(admin: Page, username: string) {
   await panel(admin).getByLabel('Nazwa użytkownika').fill(username)
   await panel(admin).getByRole('button', { name: 'Zablokuj konto' }).click()
-  await admin.getByRole('dialog').getByRole('button', { name: 'Zablokuj konto' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Zablokuj konto' }).click({ delay: 2500 })
 }
 
 async function trySignIn(page: Page, email: string) {

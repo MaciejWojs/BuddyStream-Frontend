@@ -229,7 +229,7 @@ test('an administrator interrupts the stream', async ({ page: owner, browser }) 
   await open(admin, path)
 
   await admin.getByRole('button', { name: 'Przerwij transmisję' }).click()
-  await admin.getByRole('dialog').getByRole('button', { name: 'Przerwij transmisję' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Przerwij transmisję' }).click({ delay: 2500 })
 
   await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
   await owner.waitForURL('/studio')
