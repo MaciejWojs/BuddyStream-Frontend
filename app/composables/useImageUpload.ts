@@ -1,6 +1,6 @@
 const TIMEOUT_MS = 60_000
 
-/** Images that the backend is done with. The events come through `useNotifications`, which is on every page. */
+/** Images that the backend is done with. The events come through `useUserEvents`, which is on every page. */
 export const useProcessedImages = () => useEventBus<ProcessedImage>('processed-images')
 
 /** Sends an image and waits for its sizes, which the backend makes after it has answered. */

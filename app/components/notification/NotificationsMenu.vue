@@ -11,8 +11,8 @@
     <section id="notifications" ref="menu" popover :aria-label="$t('notifications.title')" @toggle="onToggle">
       <h2>{{ $t('notifications.title') }}</h2>
       <ul v-if="items.length">
-        <li v-for="{ id, read, createdAt, stream } in items" :key="id">
-          <NotificationLink :stream :created-at :class="{ unread: !read }" @click="menu?.hidePopover()" />
+        <li v-for="{ isRead, ...stream } in items" :key="stream.streamId">
+          <NotificationLink v-bind="stream" :class="{ unread: !isRead }" @click="menu?.hidePopover()" />
         </li>
       </ul>
       <p v-else>{{ $t('notifications.none') }}</p>
@@ -20,7 +20,7 @@
 
     <div ref="toast" role="status">
       <div v-if="shown && latest" class="toast">
-        <NotificationLink :key="latest.id" :stream="latest.stream" :created-at="latest.createdAt" @click="hide" />
+        <NotificationLink :key="latest.streamId" v-bind="latest" @click="hide" />
         <BaseIconButton icon="lucide:x" :label="$t('common.close')" @click="hide" />
       </div>
     </div>
@@ -28,7 +28,10 @@
 </template>
 
 <script setup lang="ts">
-const { items, unread, latest, markAllRead } = useNotifications()
+const { load, markAllRead } = useNotificationsStore()
+const { items, unread, latest } = storeToRefs(useNotificationsStore())
+onMounted(load)
+useUserEvents()
 const menu = useTemplateRef('menu')
 
 // They stay marked as new for as long as the list is open.

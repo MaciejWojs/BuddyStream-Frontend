@@ -1,20 +1,16 @@
 <template>
-  <NuxtLink :to="`/streams/${stream.id}`" class="notification">
-    <UserAvatar
-      :name="stream.owner.username"
-      :avatar-key="stream.owner.avatar_key"
-      :placeholder="stream.owner.avatar_placeholder"
-    />
+  <NuxtLink :to="`/streams/${streamId}`" class="notification">
+    <UserAvatar :name="owner.username" :avatar-key="owner.avatar_key" :placeholder="owner.avatar_placeholder" />
     <span>
-      <strong>{{ $t('notifications.live', { name: stream.owner.username }) }}</strong>
-      <span class="title">{{ stream.title }}</span>
-      <BaseRelativeTime :datetime="createdAt" />
+      <strong>{{ $t('notifications.live', { name: owner.username }) }}</strong>
+      <span class="title">{{ title }}</span>
+      <BaseRelativeTime :datetime="startedAt" />
     </span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
-defineProps<Pick<UserNotification, 'stream' | 'createdAt'>>()
+defineProps<{ streamId: string; title: string; startedAt: string; owner: UserSummary }>()
 </script>
 
 <style scoped>
