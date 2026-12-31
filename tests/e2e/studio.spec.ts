@@ -19,6 +19,18 @@ test('prepares the first stream and changes it', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Otwórz stronę transmisji' })).toBeHidden()
 })
 
+test('chooses what is public at once, also before the first stream', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio')
+  await expect(page.getByRole('heading', { name: 'Na początku transmisję widzisz tylko ty' })).toBeVisible()
+  await page.getByRole('link', { name: 'Zmień w ustawieniach' }).click()
+  await page.getByLabel('Transmisje').check()
+  await expect(page.getByRole('status').filter({ hasText: 'Zapisano' })).toBeVisible()
+
+  await open(page, '/studio')
+  await expect(page.getByRole('heading', { name: 'Widzowie zobaczą cię od pierwszej sekundy' })).toBeVisible()
+})
+
 test('shows a live stream to others only after its owner publishes it', async ({ page: streamer, browser }) => {
   await signIn(streamer, publisher)
   await open(streamer, '/studio')

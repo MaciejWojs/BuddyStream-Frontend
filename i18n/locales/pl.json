@@ -137,7 +137,7 @@
   },
   "ownRecordings": {
     "title": "Twoje nagrania",
-    "text": "Nowe nagranie widzisz tylko ty, dopóki nie udostępnisz go widzom.",
+    "text": "Nowe nagranie widzisz tylko ty, dopóki go nie udostępnisz. W ustawieniach konta możesz włączyć udostępnianie od razu.",
     "private": "Niepubliczne",
     "public": "Publiczne",
     "processing": "Przygotowujemy nagranie",
@@ -250,6 +250,7 @@
     "youAreLive": "Jesteś na antenie",
     "waitingLong": "Czekamy na obraz z programu nadawczego",
     "waitingText": "Zacznij nadawać w programie. Najpierw zobaczysz podgląd tylko dla siebie, a widzom pokażesz go, kiedy zechcesz.",
+    "waitingPublicText": "Zacznij nadawać w programie. Widzowie zobaczą transmisję od razu.",
     "openLive": "Otwórz panel transmisji",
     "connect": "Połącz program nadawczy",
     "server": "Adres serwera",
@@ -264,6 +265,21 @@
     "alreadyActive": "Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.",
     "privateText": "W panelu transmisji zobaczysz podgląd i udostępnisz ją widzom.",
     "expired": "Niepubliczna transmisja trwała za długo, więc ją przerwaliśmy. Żeby nadawać dalej, skopiuj ze studia nowy klucz."
+  },
+  "publishing": {
+    "title": "Co udostępniać od razu",
+    "streams": "Transmisje",
+    "streamsText": "Widzowie zobaczą transmisję, gdy tylko zaczniesz nadawać, bez podglądu tylko dla ciebie.",
+    "recordings": "Nagrania",
+    "recordingsText": "Nagranie publicznej transmisji będzie publiczne, gdy tylko powstanie.",
+    "streamsAtOnce": "Widzowie zobaczą cię od pierwszej sekundy",
+    "streamsAtOnceText": "Transmisja jest publiczna, gdy tylko zaczniesz nadawać, a obserwujący od razu dostaną powiadomienie.",
+    "streamsLater": "Na początku transmisję widzisz tylko ty",
+    "streamsLaterText": "Widzowie zobaczą ją dopiero, gdy klikniesz „Udostępnij publicznie”.",
+    "recordingsAtOnce": "Nagranie publicznej transmisji też opublikujemy za ciebie.",
+    "recordingsLater": "Nagranie zostanie niepubliczne, dopóki go nie udostępnisz.",
+    "change": "Zmień w ustawieniach",
+    "failed": "Nie udało się pobrać ustawień. Odśwież stronę."
   },
   "live": {
     "title": "Na antenie",
@@ -449,6 +465,7 @@
       "username": "nick",
       "email": "email mail adres",
       "picture": "avatar awatar",
+      "publishing": "publiczne niepubliczne automatycznie vod",
       "moderators": "dodaj",
       "signOut": "wylogowanie"
     }

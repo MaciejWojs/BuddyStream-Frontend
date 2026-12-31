@@ -9,6 +9,7 @@ export async function useStudio() {
   const { data: channel, error } = own
   const stream = computed(() => channel.value?.stream)
   const live = computed(() => stream.value?.status === 'live')
+  const publishing = computed(() => channel.value?.publishing ?? { streams: false, recordings: false })
   const isPublic = computed(() => !!stream.value?.publishedAt)
   // Nothing tells the page that the stream has started or ended.
   usePolling(channel, channels.getOwn, CHECK_MS)
@@ -64,5 +65,15 @@ export async function useStudio() {
   await own
   // Otherwise it would look as if there were no channel yet.
   if (error.value) throw createError({ status: 500, message: translate('channel.failed'), fatal: true })
-  return { stream, live, isPublic, ingest, ingestFailure, save, uploadThumbnail, publish }
+  return {
+    stream,
+    live,
+    isPublic,
+    publishing,
+    ingest,
+    ingestFailure,
+    save,
+    uploadThumbnail,
+    publish
+  }
 }
