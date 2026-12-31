@@ -28,6 +28,7 @@
 
     <template #chat>
       <ChatPanel
+        :popout="stream?.status === 'live' ? id : undefined"
         :messages
         :status
         :send

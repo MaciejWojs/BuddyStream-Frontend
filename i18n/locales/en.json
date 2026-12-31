@@ -365,7 +365,8 @@
     "reactions": "Reactions",
     "heart": "Heart",
     "fire": "Fire",
-    "smile": "Smile"
+    "smile": "Smile",
+    "popout": "Open the chat in its own window"
   },
   "chatErrors": {
     "default": "It did not work. Try again.",

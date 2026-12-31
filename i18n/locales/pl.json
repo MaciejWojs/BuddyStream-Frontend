@@ -365,7 +365,8 @@
     "reactions": "Reakcje",
     "heart": "Serce",
     "fire": "Ogień",
-    "smile": "Uśmiech"
+    "smile": "Uśmiech",
+    "popout": "Otwórz czat w osobnym oknie"
   },
   "chatErrors": {
     "default": "Nie udało się. Spróbuj ponownie.",

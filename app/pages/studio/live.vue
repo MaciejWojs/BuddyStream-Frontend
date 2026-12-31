@@ -44,7 +44,16 @@
       </div>
     </div>
 
-    <ChatPanel :messages :status :send :remove :permissions :moderation @retry="join" />
+    <ChatPanel
+      :popout="isPublic ? id : undefined"
+      :messages
+      :status
+      :send
+      :remove
+      :permissions
+      :moderation
+      @retry="join"
+    />
   </div>
 </template>
 
