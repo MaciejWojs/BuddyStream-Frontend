@@ -1,8 +1,8 @@
 <template>
   <div class="home">
-    <h1 class="visually-hidden">Strona główna</h1>
+    <h1 class="visually-hidden">{{ $t('home.title') }}</h1>
 
-    <FeaturedStream v-if="featured" :stream="featured" action="Oglądaj z innymi">
+    <FeaturedStream v-if="featured" :stream="featured" :action="$t('home.watch')">
       <UserLink :owner="featured.owner">
         <ViewerCount :count="featured.viewers" />
       </UserLink>
@@ -12,19 +12,20 @@
     <BaseEmptyState
       v-else
       icon="lucide:radio"
-      :title="failed ? 'Nie udało się pobrać transmisji' : 'Nikt teraz nie nadaje'"
-      :text="
-        failed
-          ? 'Spróbujemy ponownie za chwilę.'
-          : 'Gdy ktoś zacznie, zobaczysz tu obraz i czat. Możesz też zacząć jako pierwszy.'
-      "
+      :title="failed ? $t('streams.failed') : $t('streams.nobody')"
+      :text="failed ? $t('streams.failedText') : $t('home.startText')"
     >
-      <BaseButton to="/studio" icon="lucide:radio">Rozpocznij transmisję</BaseButton>
+      <BaseButton to="/studio" icon="lucide:radio">{{ $t('home.start') }}</BaseButton>
     </BaseEmptyState>
 
-    <StreamGrid v-if="others.length" title="Na żywo teraz" :items="others.slice(0, 8)" more="/streams" />
+    <StreamGrid v-if="others.length" :title="$t('common.liveNow')" :items="others.slice(0, 8)" more="/streams" />
 
-    <StreamGrid v-if="recordings?.length" title="Nowe nagrania" :items="recordings.slice(0, 4)" more="/recordings" />
+    <StreamGrid
+      v-if="recordings?.length"
+      :title="$t('home.newRecordings')"
+      :items="recordings.slice(0, 4)"
+      more="/recordings"
+    />
     <NoRecordings v-else :failed="!!error" />
   </div>
 </template>

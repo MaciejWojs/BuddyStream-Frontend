@@ -10,7 +10,7 @@
       <p class="meta">
         <span class="author">{{ message.author.username }}</span>
         <time :datetime="message.createdAt">{{ time }}</time>
-        <span v-if="message.updatedAt">edytowano</span>
+        <span v-if="message.updatedAt">{{ $t('chat.edited') }}</span>
       </p>
       <p class="body">{{ message.body }}</p>
     </div>
@@ -18,13 +18,19 @@
       <button
         v-if="blockable"
         type="button"
-        :aria-label="`Zablokuj: ${message.author.username}`"
-        :title="`Zablokuj: ${message.author.username}`"
+        :aria-label="$t('chat.blockWhom', { name: message.author.username })"
+        :title="$t('chat.blockWhom', { name: message.author.username })"
         @click="emit('block')"
       >
         <Icon name="lucide:ban" size="1.125rem" aria-hidden="true" />
       </button>
-      <button v-if="removable" type="button" aria-label="Usuń wiadomość" title="Usuń wiadomość" @click="emit('remove')">
+      <button
+        v-if="removable"
+        type="button"
+        :aria-label="$t('chat.remove')"
+        :title="$t('chat.remove')"
+        @click="emit('remove')"
+      >
         <Icon name="lucide:trash-2" size="1.125rem" aria-hidden="true" />
       </button>
     </div>
@@ -40,7 +46,7 @@ const { message } = defineProps<{
 const emit = defineEmits<{ remove: []; block: [] }>()
 
 const time = computed(() =>
-  new Date(message.createdAt).toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit' })
+  new Date(message.createdAt).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' })
 )
 </script>
 

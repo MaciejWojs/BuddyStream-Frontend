@@ -9,13 +9,13 @@ export const streamSchema = z.compile(
     title: z
       .string()
       .trim()
-      .min(1, 'Wpisz tytuł.')
-      .max(STREAM_TEXT_LIMIT, `Tytuł może mieć najwyżej ${STREAM_TEXT_LIMIT} znaków.`),
+      .min(1, translated('titleRequired'))
+      .max(STREAM_TEXT_LIMIT, translated('titleLong', { limit: STREAM_TEXT_LIMIT })),
     description: z
       .string()
       .trim()
-      .min(1, 'Wpisz opis.')
-      .max(STREAM_TEXT_LIMIT, `Opis może mieć najwyżej ${STREAM_TEXT_LIMIT} znaków.`)
+      .min(1, translated('descriptionRequired'))
+      .max(STREAM_TEXT_LIMIT, translated('descriptionLong', { limit: STREAM_TEXT_LIMIT }))
   })
 )
 
@@ -24,8 +24,8 @@ export const chatMessageSchema = z.compile(
     body: z
       .string()
       .trim()
-      .min(1, 'Wpisz wiadomość.')
-      .max(CHAT_MESSAGE_LIMIT, `Wiadomość może mieć najwyżej ${CHAT_MESSAGE_LIMIT} znaków.`)
+      .min(1, translated('messageRequired'))
+      .max(CHAT_MESSAGE_LIMIT, translated('messageLong', { limit: CHAT_MESSAGE_LIMIT }))
   })
 )
 

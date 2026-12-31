@@ -1,10 +1,10 @@
 <template>
   <form novalidate @submit.prevent="submit">
-    <BaseField name="title" label="Tytuł" autocomplete="off" :limit="STREAM_TEXT_LIMIT" />
-    <BaseField name="description" label="Opis" multiline :limit="STREAM_TEXT_LIMIT" />
+    <BaseField name="title" :label="$t('studio.titleField')" autocomplete="off" :limit="STREAM_TEXT_LIMIT" />
+    <BaseField name="description" :label="$t('studio.descriptionField')" multiline :limit="STREAM_TEXT_LIMIT" />
     <div class="row">
       <BaseButton type="submit" :variant="stream ? 'secondary' : 'primary'" :pending="isSubmitting">
-        {{ stream ? 'Zapisz' : 'Utwórz transmisję' }}
+        {{ stream ? $t('common.save') : $t('studio.create') }}
       </BaseButton>
       <p :class="{ failed }" role="status">{{ message }}</p>
     </div>
@@ -17,6 +17,7 @@ import { useForm } from 'vee-validate'
 /** The title and the description of a new stream, or of the one that is there already, also while it is live. */
 const { stream, save } = defineProps<{ stream?: StreamBody | null; save: (body: StreamBody) => Promise<unknown> }>()
 
+const { t } = useI18n()
 const getSaved = () => ({ title: stream?.title ?? '', description: stream?.description ?? '' })
 const { handleSubmit, isSubmitting, meta, resetForm } = useForm({
   validationSchema: streamSchema,
@@ -37,11 +38,11 @@ const submit = handleSubmit(async body => {
   try {
     await save(body)
     resetForm({ values: body })
-    if (!creating) message.value = 'Zapisano.'
+    if (!creating) message.value = t('common.saved')
   } catch (error) {
     failed.value = true
     message.value = describeApiError(error, {
-      'stream.already_active': 'Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.'
+      'stream.already_active': t('studio.alreadyActive')
     })
   }
 })

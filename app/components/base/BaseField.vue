@@ -21,7 +21,7 @@
 
     <p :id="`${name}-error`" class="error" aria-live="polite">
       <template v-if="errorMessage">
-        <svg viewBox="0 0 16 16" width="14" height="14" role="img" aria-label="Błąd:">
+        <svg viewBox="0 0 16 16" width="14" height="14" role="img" :aria-label="$t('errors.label')">
           <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
           <path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
         </svg>
@@ -29,7 +29,7 @@
       </template>
       <!-- The browser may have restored a value that the server did not know. -->
       <span v-if="limit" class="count" aria-live="off" data-allow-mismatch="text">
-        {{ value?.length ?? 0 }} z {{ limit }} znaków
+        {{ $t('count.characters', { used: value?.length ?? 0, limit }) }}
       </span>
     </p>
   </div>

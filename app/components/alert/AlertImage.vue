@@ -1,8 +1,10 @@
 <template>
   <div class="image">
-    <img v-if="imageKey" :src="`${assetsBase}/${imageFile(imageKey, 256)}`" alt="Obraz w alercie" />
-    <BaseImagePicker :upload>{{ imageKey ? 'Zmień obraz' : 'Dodaj obraz lub GIF' }}</BaseImagePicker>
-    <BaseButton v-if="imageKey" variant="outline" icon="lucide:trash-2" :pending @click="remove">Usuń obraz</BaseButton>
+    <img v-if="imageKey" :src="`${assetsBase}/${imageFile(imageKey, 256)}`" :alt="$t('alerts.image')" />
+    <BaseImagePicker :upload>{{ imageKey ? $t('alerts.changeImage') : $t('alerts.addImage') }}</BaseImagePicker>
+    <BaseButton v-if="imageKey" variant="outline" icon="lucide:trash-2" :pending @click="remove">{{
+      $t('alerts.removeImage')
+    }}</BaseButton>
   </div>
 </template>
 
@@ -10,6 +12,7 @@
 /** The image of one kind of alerts, saved as soon as it is chosen. */
 const { alert } = defineProps<{ alert: Alert }>()
 
+const { t } = useI18n()
 const { assetsBase } = useRuntimeConfig().public
 const alerts = useAlertsApi()
 const uploadImage = useImageUpload()
@@ -28,7 +31,7 @@ async function remove() {
     await alerts.removeImage(alert.kind)
     imageKey.value = null
   } catch {
-    snackbar.show('Nie udało się usunąć obrazu. Spróbuj ponownie za chwilę.')
+    snackbar.show(t('alerts.removeImageFailed'))
   } finally {
     pending.value = false
   }

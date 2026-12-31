@@ -5,13 +5,18 @@
     </template>
 
     <template #before-description>
-      Nagranie z <NuxtTime :datetime="recording.startedAt" locale="pl" day="numeric" month="long" year="numeric" />.
+      <i18n-t keypath="recording.date" tag="span" scope="global">
+        <template #date>
+          <NuxtTime :datetime="recording.startedAt" :locale="getLanguage()" day="numeric" month="long" year="numeric" />
+        </template>
+      </i18n-t>
     </template>
   </WatchLayout>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ compactNav: true, key: route => route.fullPath })
+const { t } = useI18n()
 
 const id = useRoute().params.id as string
 const recordings = useRecordingsApi()
@@ -21,7 +26,7 @@ if (!recording.value) {
   const failed = error.value && ![404, 422].includes(error.value.status!)
   throw createError({
     status: failed ? 500 : 404,
-    message: failed ? 'Nie udało się pobrać nagrania' : 'Nie ma takiego nagrania',
+    message: failed ? t('recording.failed') : t('recording.notFound'),
     fatal: true
   })
 }

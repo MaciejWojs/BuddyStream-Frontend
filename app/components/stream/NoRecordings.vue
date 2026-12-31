@@ -1,8 +1,8 @@
 <template>
   <BaseEmptyState
     icon="lucide:film"
-    :title="failed ? 'Nie udało się pobrać nagrań' : 'Nie ma jeszcze nagrań'"
-    :text="failed ? 'Odśwież stronę za chwilę.' : 'Nagranie pojawia się po zakończonej transmisji.'"
+    :title="failed ? $t('recording.failedList') : $t('recording.none')"
+    :text="failed ? $t('recording.failedListText') : $t('recording.noneText')"
   />
 </template>
 

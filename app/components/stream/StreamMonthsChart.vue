@@ -3,7 +3,7 @@
     <p>{{ summary }}</p>
     <BaseChart
       v-if="months.length"
-      label="Średnia długość transmisji w miesiącu"
+      :label="$t('statistics.lengthMonth')"
       :points
       :format="hours => formatLength(hours * HOUR_MS)"
     />
@@ -13,6 +13,7 @@
 <script setup lang="ts">
 const { months } = defineProps<{ months: StreamMonth[] | null }>()
 
+const { t } = useI18n()
 const HOUR_MS = 60 * 60_000
 
 /** The last 12 months, also those without streams. In hours, so that the axis has round steps. */
@@ -21,7 +22,7 @@ const points = computed(() => {
   return Array.from({ length: 12 }, (_, index) => {
     const date = new Date(today.getFullYear(), today.getMonth() - 11 + index)
     return {
-      name: date.toLocaleDateString('pl', { month: 'short', year: '2-digit' }),
+      name: date.toLocaleDateString(getLanguage(), { month: 'short', year: '2-digit' }),
       value: (find(date)?.averageMs ?? 0) / HOUR_MS
     }
   })
@@ -30,8 +31,8 @@ const points = computed(() => {
 const summary = computed(() => {
   const month = find(new Date())
   return month
-    ? `W tym miesiącu średnio ${formatLength(month.averageMs)}, ${formatStreams(month.streams)}.`
-    : 'W tym miesiącu nie masz jeszcze zakończonych transmisji.'
+    ? t('statistics.month', { length: formatLength(month.averageMs), streams: formatStreams(month.streams) })
+    : t('statistics.noMonth')
 })
 
 function find(date: Date) {

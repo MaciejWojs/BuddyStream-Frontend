@@ -39,7 +39,7 @@ export function useVideoPlayer(
     // The page may be gone by now.
     if (!video.value) return
     if (!isPlayerSupported) {
-      failure.value = 'Ta przeglądarka nie odtworzy transmisji.'
+      failure.value = translate('player.unsupported')
       return
     }
 
@@ -54,7 +54,7 @@ export function useVideoPlayer(
     }
     player.value.addEventListener(PlayerEventType.ERROR, () => {
       if (live) retry()
-      else failure.value = 'Nie udało się odtworzyć nagrania. Odśwież stronę.'
+      else failure.value = translate('player.failed')
     })
     load()
   })

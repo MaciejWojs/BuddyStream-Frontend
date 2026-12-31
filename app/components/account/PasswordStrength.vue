@@ -10,13 +10,10 @@
 <script setup lang="ts">
 const { password } = defineProps<{ password: string }>()
 
+const { t } = useI18n()
 const score = computedAsync(() => (password ? getPasswordScore(password) : null), null)
 const strong = computed(() => score.value !== null && score.value >= 3)
-const description = computed(() =>
-  score.value === null
-    ? 'Siła hasła'
-    : ['Bardzo słabe hasło', 'Bardzo słabe hasło', 'Słabe hasło', 'Mocne hasło', 'Bardzo mocne hasło'][score.value]
-)
+const description = computed(() => t(`strength.${score.value ?? 'none'}`))
 </script>
 
 <style scoped>

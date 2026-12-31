@@ -2,7 +2,7 @@
   <div ref="toast" role="alert">
     <div v-if="shown && message" class="snackbar">
       <p>{{ message.text }}</p>
-      <BaseIconButton icon="lucide:x" label="Zamknij" @click="hide" />
+      <BaseIconButton icon="lucide:x" :label="$t('common.close')" @click="hide" />
     </div>
   </div>
 </template>

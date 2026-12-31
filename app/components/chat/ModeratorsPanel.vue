@@ -6,26 +6,28 @@
         <UserLink :owner="user" :size="2.25" />
         <BaseIconButton
           icon="lucide:x"
-          :label="`Usuń moderatora: ${user.username}`"
+          :label="$t('moderators.remove', { name: user.username })"
           @click="removeModerator(user.id)"
         />
       </li>
     </ul>
-    <p v-if="error" class="failure" role="alert">Nie udało się pobrać moderatorów. Odśwież stronę.</p>
+    <p v-if="error" class="failure" role="alert">{{ $t('moderators.failed') }}</p>
     <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
       <BaseField
         name="moderator"
-        label="Nazwa użytkownika"
+        :label="$t('common.username')"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
         autofocus
       />
-      <BaseButton type="submit" variant="secondary" :pending="isSubmitting">Dodaj</BaseButton>
+      <BaseButton type="submit" variant="secondary" :pending="isSubmitting">{{ $t('common.add') }}</BaseButton>
     </form>
-    <BaseButton v-else variant="outline" icon="lucide:plus" @click="adding = true">Dodaj moderatora</BaseButton>
+    <BaseButton v-else variant="outline" icon="lucide:plus" @click="adding = true">{{
+      $t('moderators.add')
+    }}</BaseButton>
   </BasePanel>
 </template>
 
@@ -34,16 +36,17 @@ import { useForm } from 'vee-validate'
 
 defineProps<{ title: string }>()
 
+const { t } = useI18n()
 const { items, error, add, remove } = useModerators()
 const adding = ref(false)
 
-const messages = {
-  'role.assignment.user_not_found': 'Nie ma takiego użytkownika.',
-  'role.assignment.already_exists': 'Ta osoba jest już moderatorem.',
-  'role.streamer.self': 'Na swoim czacie masz już wszystkie uprawnienia.',
+const messages = computed(() => ({
+  'role.assignment.user_not_found': t('errors.unknownUser'),
+  'role.assignment.already_exists': t('moderators.exists'),
+  'role.streamer.self': t('moderators.self'),
   // A name that nobody can have.
-  422: 'Nie ma takiego użytkownika.'
-}
+  422: t('errors.unknownUser')
+}))
 
 const { handleSubmit, isSubmitting, setErrors, resetForm } = useForm({
   validationSchema: moderatorSchema,
@@ -56,7 +59,7 @@ const submit = handleSubmit(async ({ moderator }) => {
     resetForm()
     adding.value = false
   } catch (error) {
-    setErrors({ moderator: describeApiError(error, messages) })
+    setErrors({ moderator: describeApiError(error, messages.value) })
   }
 })
 

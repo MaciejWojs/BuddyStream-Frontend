@@ -1,21 +1,27 @@
 <template>
   <form novalidate @submit.prevent="submit">
-    <label><input v-model="enabled" type="checkbox" /> Pokazuj ten alert</label>
-    <BaseField :name="alert.kind" label="Treść" :hint autocomplete="off" :limit="ALERT_MESSAGE_LIMIT" />
+    <label><input v-model="enabled" type="checkbox" /> {{ $t('alerts.enabled') }}</label>
+    <BaseField
+      :name="alert.kind"
+      :label="$t('alerts.text')"
+      :hint="$t('alerts.hint')"
+      autocomplete="off"
+      :limit="ALERT_MESSAGE_LIMIT"
+    />
     <label class="volume">
-      Głośność dźwięku
+      {{ $t('alerts.volume') }}
       <input v-model.number="volume" type="range" min="0" max="500" step="10" :aria-valuetext="`${volume}%`" />
       <span>{{ volume }}%</span>
     </label>
-    <p v-if="volume > 100" class="hint">Powyżej 100% głośny dźwięk może trzeszczeć.</p>
+    <p v-if="volume > 100" class="hint">{{ $t('alerts.loud') }}</p>
     <div class="row">
       <BaseButton
         type="submit"
         variant="secondary"
         :pending="isSubmitting"
-        :aria-label="`Zapisz: ${alertTitles[alert.kind]}`"
+        :aria-label="$t('common.saveWhat', { what: $t(`alerts.kinds.${alert.kind}`) })"
       >
-        Zapisz
+        {{ $t('common.save') }}
       </BaseButton>
       <AlertTestButton :kind="alert.kind" />
       <p :class="{ failed }" role="status">{{ message }}</p>
@@ -29,8 +35,8 @@ import { z } from 'zod'
 
 const { alert } = defineProps<{ alert: Alert }>()
 
+const { t } = useI18n()
 const alerts = useAlertsApi()
-const hint = 'W miejscu {nick} pojawi się nazwa użytkownika.'
 const enabled = ref(alert.enabled)
 const volume = ref(alert.volume)
 // The name of the field is also its id, and there are more of these forms on the page.
@@ -50,10 +56,10 @@ const submit = handleSubmit(async body => {
   failed.value = false
   try {
     await alerts.change(alert.kind, { enabled: enabled.value, message: body[alert.kind]!, volume: volume.value })
-    message.value = 'Zapisano.'
+    message.value = t('common.saved')
   } catch {
     failed.value = true
-    message.value = 'Nie udało się zapisać. Spróbuj ponownie za chwilę.'
+    message.value = t('common.notSaved')
   }
 })
 </script>

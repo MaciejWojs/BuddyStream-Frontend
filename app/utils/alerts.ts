@@ -2,19 +2,13 @@ import { z } from 'zod'
 
 export const ALERT_MESSAGE_LIMIT = 100
 
-export const alertTitles = {
-  follow: 'Nowy obserwujący',
-  moderator: 'Nowy moderator',
-  ban: 'Blokada na czacie'
-}
-
-export type AlertKind = keyof typeof alertTitles
+export type AlertKind = Alert['kind']
 
 /** Mirrors the backend rules. */
 export const alertMessageSchema = z.compile(
   z
     .string()
     .trim()
-    .min(1, 'Wpisz treść alertu.')
-    .max(ALERT_MESSAGE_LIMIT, `Treść może mieć najwyżej ${ALERT_MESSAGE_LIMIT} znaków.`)
+    .min(1, translated('alertRequired'))
+    .max(ALERT_MESSAGE_LIMIT, translated('alertLong', { limit: ALERT_MESSAGE_LIMIT }))
 )

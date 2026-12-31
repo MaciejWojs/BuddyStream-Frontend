@@ -1,53 +1,57 @@
 <template>
   <div class="page">
     <div class="heading">
-      <h1>Statystyki</h1>
+      <h1>{{ $t('common.statistics') }}</h1>
       <StatusBadge v-if="status === 'live'" live />
-      <span v-else-if="statistics && status === 'not_live'" class="muted">Ostatnia transmisja się skończyła.</span>
-      <span v-else-if="statistics" class="muted">{{ notices[status] }}</span>
+      <span v-else-if="statistics && status === 'not_live'" class="muted">{{ $t('statistics.lastEnded') }}</span>
+      <span v-else-if="statistics" class="muted">{{ $t(`statistics.${status}`) }}</span>
     </div>
 
     <template v-if="statistics">
       <dl>
         <div>
-          <dt>widzów teraz</dt>
+          <dt>{{ $t('statistics.viewers') }}</dt>
           <dd>{{ formatNumber(statistics.viewers) }}</dd>
         </div>
         <div>
-          <dt>osób pisało na czacie</dt>
+          <dt>{{ $t('statistics.chatters') }}</dt>
           <dd>{{ formatNumber(statistics.chatters) }}</dd>
         </div>
         <div>
-          <dt>wiadomości na minutę średnio</dt>
+          <dt>{{ $t('statistics.perMinute') }}</dt>
           <dd>{{ formatNumber(Math.round(statistics.messagesPerMinute * 10) / 10) }}</dd>
         </div>
       </dl>
 
       <div class="panels">
-        <BasePanel title="Widzowie w ostatniej godzinie">
-          <BaseChart label="Widzowie w każdej minucie" type="line" :points="getHistory('viewers')" />
+        <BasePanel :title="$t('statistics.viewersHour')">
+          <BaseChart :label="$t('statistics.viewersMinute')" type="line" :points="getHistory('viewers')" />
         </BasePanel>
-        <BasePanel title="Wiadomości w ostatniej godzinie">
-          <BaseChart label="Wiadomości w każdej minucie" :points="getHistory('messages')" />
+        <BasePanel :title="$t('statistics.messagesHour')">
+          <BaseChart :label="$t('statistics.messagesMinute')" :points="getHistory('messages')" />
         </BasePanel>
-        <BasePanel title="Najaktywniejsi na czacie">
+        <BasePanel :title="$t('statistics.top')">
           <ol v-if="statistics.topChatters.length">
             <li v-for="{ user, messages } in statistics.topChatters" :key="user.id">
               <UserLink :owner="user" :size="2.25" />
               <span>{{ formatMessages(messages) }}</span>
             </li>
           </ol>
-          <p v-else class="muted">Nikt jeszcze nic nie napisał.</p>
+          <p v-else class="muted">{{ $t('statistics.nobody') }}</p>
         </BasePanel>
-        <BasePanel title="Średnia długość transmisji">
+        <BasePanel :title="$t('statistics.length')">
           <StreamMonthsChart :months />
         </BasePanel>
       </div>
     </template>
 
     <template v-else>
-      <BaseEmptyState icon="lucide:chart-column" title="Statystyki na żywo" :text="notices[status]" />
-      <BasePanel title="Średnia długość transmisji">
+      <BaseEmptyState
+        icon="lucide:chart-column"
+        :title="$t('statistics.live')"
+        :text="status === 'live' ? '' : $t(`statistics.${status}`)"
+      />
+      <BasePanel :title="$t('statistics.length')">
         <StreamMonthsChart :months />
       </BasePanel>
     </template>
@@ -56,7 +60,8 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', compactNav: true })
-useHead({ title: 'Statystyki' })
+const { t } = useI18n()
+useHead({ title: () => t('common.statistics') })
 
 const { statistics, status } = useLiveStatistics()
 const { months, load } = useStreamMonths()
@@ -65,15 +70,9 @@ watch(status, now => {
   if (now === 'not_live') load()
 })
 
-const notices = {
-  connecting: 'Łączymy ze statystykami…',
-  live: '',
-  not_live: 'Pojawią się tu same, gdy zaczniesz nadawać.'
-}
-
 function getHistory(what: 'viewers' | 'messages') {
   return statistics.value!.history.map(entry => ({
-    name: new Date(entry.minute).toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit' }),
+    name: new Date(entry.minute).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' }),
     value: entry[what]
   }))
 }

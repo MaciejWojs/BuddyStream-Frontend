@@ -15,6 +15,7 @@ const { accept, messages, upload } = defineProps<{
   upload: (file: File) => Promise<unknown>
 }>()
 
+const { t } = useI18n()
 const { open, onChange } = useFileDialog({ accept, multiple: false, reset: true })
 const pending = ref(false)
 const failure = ref('')
@@ -28,7 +29,7 @@ onChange(async files => {
   try {
     await upload(file)
   } catch (error) {
-    failure.value = describeApiError(error, messages, 'Nie udało się wgrać pliku. Spróbuj ponownie za chwilę.')
+    failure.value = describeApiError(error, messages, t('errors.file'))
   } finally {
     pending.value = false
   }

@@ -1,35 +1,43 @@
 <template>
   <div class="shell" :class="{ compact: $route.meta.compactNav }">
-    <a href="#main" class="skip">Przejdź do treści</a>
+    <a href="#main" class="skip">{{ $t('app.skip') }}</a>
 
     <header>
       <AppLogo />
       <SearchBox />
       <div class="account">
+        <LanguageSelect />
         <template v-if="user">
-          <BaseButton to="/studio" icon="lucide:radio"><span class="label">Nadawaj</span></BaseButton>
+          <BaseButton to="/studio" icon="lucide:radio"
+            ><span class="label">{{ $t('common.goLive') }}</span></BaseButton
+          >
           <NotificationsMenu />
-          <NuxtLink :to="`/channels/${user.username}`" class="profile" aria-label="Twój kanał" title="Twój kanał">
+          <NuxtLink
+            :to="`/channels/${user.username}`"
+            class="profile"
+            :aria-label="$t('common.yourChannel')"
+            :title="$t('common.yourChannel')"
+          >
             <UserAvatar :name="user.username" :avatar-key="user.avatar_key" :placeholder="user.avatar_placeholder" />
           </NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink to="/login">Zaloguj się</NuxtLink>
-          <BaseButton to="/register">Załóż konto</BaseButton>
+          <NuxtLink to="/login">{{ $t('common.signIn') }}</NuxtLink>
+          <BaseButton to="/register">{{ $t('common.signUp') }}</BaseButton>
         </template>
       </div>
     </header>
 
-    <nav aria-label="Główna">
+    <nav :aria-label="$t('app.navigation')">
       <NuxtLink v-for="link in links" :key="link.to" :to="link.to" :title="link.label">
         <Icon :name="link.icon" size="1.5rem" aria-hidden="true" />
         <span>{{ link.label }}</span>
       </NuxtLink>
 
       <section v-if="user">
-        <h2>Obserwujesz</h2>
+        <h2>{{ $t('app.followed') }}</h2>
         <ChannelRow v-for="{ owner } in following" :key="owner.id" :owner :stream="getStream(owner)" />
-        <p v-if="!following.length">Nikogo jeszcze nie obserwujesz.</p>
+        <p v-if="!following.length">{{ $t('app.nobodyFollowed') }}</p>
       </section>
     </nav>
 
@@ -40,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 const { user } = storeToRefs(useUserStore())
 const followingStore = useFollowingStore()
 const { items: following } = storeToRefs(followingStore)
@@ -56,9 +65,9 @@ function getStream(owner: UserSummary) {
 }
 
 const links = computed(() => [
-  { to: '/', label: 'Główna', icon: 'lucide:house' },
-  ...(user.value ? [{ to: '/following', label: 'Obserwowani', icon: 'lucide:users' }] : []),
-  { to: '/recordings', label: 'Nagrania', icon: 'lucide:film' }
+  { to: '/', label: t('common.home'), icon: 'lucide:house' },
+  ...(user.value ? [{ to: '/following', label: t('common.following'), icon: 'lucide:users' }] : []),
+  { to: '/recordings', label: t('common.recordings'), icon: 'lucide:film' }
 ])
 </script>
 

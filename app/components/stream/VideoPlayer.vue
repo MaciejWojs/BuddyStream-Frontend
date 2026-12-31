@@ -27,21 +27,21 @@
         type="range"
         min="0"
         :max="duration"
-        aria-label="Pozycja w nagraniu"
-        :aria-valuetext="`${formatDuration(time)} z ${formatDuration(duration)}`"
+        :aria-label="$t('player.position')"
+        :aria-valuetext="$t('player.positionText', { time: formatDuration(time), duration: formatDuration(duration) })"
         @input="seek(Number(($event.target as HTMLInputElement).value))"
         :style="{ '--progress': `${(time / duration) * 100}%` }"
       />
       <div class="row">
         <BaseIconButton
           :icon="paused ? 'lucide:play' : 'lucide:pause'"
-          :label="paused ? 'Odtwórz' : 'Wstrzymaj'"
-          :hotkey="{ keys: 'Space', label: 'spacja' }"
+          :label="paused ? $t('player.play') : $t('player.pause')"
+          :hotkey="{ keys: 'Space', label: $t('player.space') }"
           @click="togglePlay"
         />
         <BaseIconButton
           :icon="loudness ? 'lucide:volume-2' : 'lucide:volume-x'"
-          :label="loudness ? 'Wycisz' : 'Włącz dźwięk'"
+          :label="loudness ? $t('player.mute') : $t('player.unmute')"
           :hotkey="{ keys: 'M', label: 'M' }"
           @click="toggleSound"
         />
@@ -52,7 +52,7 @@
           min="0"
           max="1"
           step="0.05"
-          aria-label="Głośność"
+          :aria-label="$t('player.volume')"
           :aria-valuetext="`${Math.round(loudness * 100)}%`"
           :style="{ '--progress': `${loudness * 100}%` }"
         />
@@ -60,7 +60,7 @@
         <StatusBadge v-else live />
         <BaseIconButton
           icon="lucide:maximize"
-          label="Pełny ekran"
+          :label="$t('player.fullscreen')"
           :hotkey="{ keys: 'F', label: 'F' }"
           @click="toggle"
         />

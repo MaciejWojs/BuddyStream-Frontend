@@ -1,5 +1,5 @@
 <template>
-  <div class="reactions" role="group" aria-label="Ocena transmisji">
+  <div class="reactions" role="group" :aria-label="$t('watch.rating')">
     <button
       v-for="{ name, icon, label, count } in buttons"
       :key="name"
@@ -24,11 +24,12 @@ const { reactions, react } = defineProps<{
   disabled?: boolean
 }>()
 
+const { t } = useI18n()
 const buttons = computed(
   () =>
     [
-      { name: 'like', icon: 'lucide:thumbs-up', label: 'Podoba mi się', count: reactions.likes },
-      { name: 'dislike', icon: 'lucide:thumbs-down', label: 'Nie podoba mi się', count: reactions.dislikes }
+      { name: 'like', icon: 'lucide:thumbs-up', label: t('watch.like'), count: reactions.likes },
+      { name: 'dislike', icon: 'lucide:thumbs-down', label: t('watch.dislike'), count: reactions.dislikes }
     ] as const
 )
 

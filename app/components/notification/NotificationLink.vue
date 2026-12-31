@@ -6,7 +6,7 @@
       :placeholder="stream.owner.avatar_placeholder"
     />
     <span>
-      <strong>{{ stream.owner.username }} jest na żywo</strong>
+      <strong>{{ $t('notifications.live', { name: stream.owner.username }) }}</strong>
       <span class="title">{{ stream.title }}</span>
       <BaseRelativeTime :datetime="createdAt" />
     </span>

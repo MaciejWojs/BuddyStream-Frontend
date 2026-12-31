@@ -15,21 +15,22 @@ export function insertChatMessage(messages: ChatMessage[], message: ChatMessage)
   messages.splice(next === -1 ? messages.length : next, 0, message)
 }
 
+/** Keys of `chatErrors` in the translations. */
 const chatErrors: Record<string, string> = {
-  'chat.rate_limited': 'Za szybko. Odczekaj chwilę i spróbuj ponownie.',
-  'chat.user.blocked': 'Moderator zablokował ci pisanie na tym czacie.',
-  'chat.block.protected': 'Tej osoby nie możesz zablokować.',
-  'chat.message.deleted_by_author': 'Autor sam usunął tę wiadomość, więc nie da się jej przywrócić.',
-  'permission.denied': 'Nie masz do tego uprawnień.'
+  'chat.rate_limited': 'rateLimited',
+  'chat.user.blocked': 'blocked',
+  'chat.block.protected': 'protected',
+  'chat.message.deleted_by_author': 'deletedByAuthor',
+  'permission.denied': 'denied'
 }
 
 export function describeChatError(error: unknown) {
-  return chatErrors[(error as { code?: string }).code ?? ''] ?? 'Nie udało się. Spróbuj ponownie.'
+  return translate(`chatErrors.${chatErrors[(error as { code?: string }).code ?? ''] ?? 'default'}`)
 }
 
 /** `21:10`, or `20 gru, 21:10` on another day. */
 export function formatBlockEnd(expiresAt: string) {
   const end = new Date(expiresAt)
   const day = end.toDateString() === new Date().toDateString() ? {} : ({ day: 'numeric', month: 'short' } as const)
-  return end.toLocaleString('pl', { ...day, hour: '2-digit', minute: '2-digit' })
+  return end.toLocaleString(getLanguage(), { ...day, hour: '2-digit', minute: '2-digit' })
 }

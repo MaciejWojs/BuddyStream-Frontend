@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/fonts', '@nuxt/icon', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
+  modules: ['@nuxt/fonts', '@nuxt/icon', '@nuxtjs/i18n', '@pinia/nuxt', 'nuxt-echarts', '@vueuse/nuxt'],
   compatibilityDate: '2025-07-15',
   nitro: { minify: true, compressPublicAssets: true },
   devtools: { enabled: true },
@@ -33,9 +33,18 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   app: {
     head: {
-      htmlAttrs: { lang: 'pl' },
       meta: [{ name: 'color-scheme', content: 'light dark' }]
     }
+  },
+  // The same addresses in every language. The cookie keeps the choice, and before it the browser says what it prefers.
+  i18n: {
+    strategy: 'no_prefix',
+    defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
+      { code: 'pl', language: 'pl-PL', name: 'Polski', file: 'pl.json' }
+    ],
+    detectBrowserLanguage: { cookieKey: 'language', fallbackLocale: 'en' }
   },
   // Icons are part of the bundle, so they never wait for a request.
   icon: { mode: 'svg', provider: 'none', clientBundle: { scan: true } },

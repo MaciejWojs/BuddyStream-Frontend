@@ -10,7 +10,7 @@ export function useRefresh() {
     // Several connections may learn it at once.
     if (!user.value) return
     user.value = null
-    useSnackbar().show('To konto jest zablokowane.')
+    useSnackbar().show(translate('errors.accountBlocked'))
     await navigateTo('/login')
   }
 

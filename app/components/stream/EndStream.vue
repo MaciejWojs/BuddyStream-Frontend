@@ -1,18 +1,17 @@
 <template>
   <BaseConfirm
-    title="Zakończyć transmisję?"
-    :action="own ? 'Zakończ transmisję' : 'Przerwij transmisję'"
+    :title="$t('endStream.ask')"
+    :action="own ? $t('endStream.end') : $t('endStream.interrupt')"
     :confirm="end"
-    :messages="{ 'stream.status.not_live': 'Ta transmisja już się skończyła.' }"
+    :messages="{ 'stream.status.not_live': $t('endStream.over') }"
     variant="danger"
     icon="lucide:square"
   >
     <template v-if="own">
-      Widzowie od razu zobaczą jej koniec. Zatrzymaj też nadawanie w programie, bo inaczej połączy się on ponownie.
+      {{ $t('endStream.ownText') }}
     </template>
     <template v-else>
-      Program nadawcy zostanie rozłączony, a jego klucz przestanie działać. Nadawca może wziąć nowy klucz i zacząć od
-      nowa. Żeby temu zapobiec, zablokuj konto.
+      {{ $t('endStream.otherText') }}
     </template>
   </BaseConfirm>
 </template>

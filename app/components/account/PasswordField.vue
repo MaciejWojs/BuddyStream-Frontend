@@ -10,8 +10,8 @@
       <button
         type="button"
         class="toggle"
-        aria-label="Pokaż hasło"
-        title="Pokaż hasło"
+        :aria-label="$t('auth.showPassword')"
+        :title="$t('auth.showPassword')"
         :aria-pressed="visible"
         @click="visible = !visible"
       >

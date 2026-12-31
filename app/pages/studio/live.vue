@@ -3,7 +3,7 @@
     <div class="content">
       <header>
         <StatusBadge live />
-        <h1>Na antenie: <BaseElapsedTime v-if="stream.startedAt" :since="stream.startedAt" /></h1>
+        <h1>{{ $t('watch.onAir') }} <BaseElapsedTime v-if="stream.startedAt" :since="stream.startedAt" /></h1>
         <EndStream own :end />
       </header>
 
@@ -11,32 +11,32 @@
         <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
         <dl>
           <div class="live">
-            <dt>widzów teraz</dt>
+            <dt>{{ $t('statistics.viewers') }}</dt>
             <dd>{{ statistics ? formatNumber(statistics.viewers) : '–' }}</dd>
           </div>
           <div>
-            <dt>osób pisało na czacie</dt>
+            <dt>{{ $t('statistics.chatters') }}</dt>
             <dd>{{ statistics ? formatNumber(statistics.chatters) : '–' }}</dd>
           </div>
           <div>
-            <dt>wiadomości na minutę średnio</dt>
+            <dt>{{ $t('statistics.perMinute') }}</dt>
             <dd>{{ statistics ? formatNumber(Math.round(statistics.messagesPerMinute * 10) / 10) : '–' }}</dd>
           </div>
         </dl>
       </div>
 
       <div class="panels">
-        <BasePanel title="Co widzą widzowie">
+        <BasePanel :title="$t('live.see')">
           <StreamForm :stream :save />
           <div class="picture">
             <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
             <div>
-              <p>Miniatura na stronie głównej</p>
-              <BaseImagePicker :upload="uploadThumbnail">Zmień miniaturę</BaseImagePicker>
+              <p>{{ $t('live.homeThumbnail') }}</p>
+              <BaseImagePicker :upload="uploadThumbnail">{{ $t('live.changeThumbnail') }}</BaseImagePicker>
             </div>
           </div>
         </BasePanel>
-        <ModeratorsPanel title="Moderatorzy czatu" />
+        <ModeratorsPanel :title="$t('live.moderators')" />
       </div>
     </div>
 
@@ -46,7 +46,8 @@
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', compactNav: true })
-useHead({ title: 'Na antenie' })
+const { t } = useI18n()
+useHead({ title: () => t('live.title') })
 
 const { stream, live, save, uploadThumbnail, end } = await useStudio()
 if (!live.value) await navigateTo('/studio')
