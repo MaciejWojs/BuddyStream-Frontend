@@ -67,6 +67,19 @@ describe('useSessionApi', () => {
     expect(getPaths()).toEqual(['/api/v1/channels'])
   })
 
+  it('stops waiting for an answer, but not for a file to be sent', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new Error('timeout')))
+    fetchMock.mockImplementation(async (_request, options) => {
+      options?.signal?.throwIfAborted()
+      return answer(200)
+    })
+    const { send } = useSessionApi()
+
+    await expect(send('/streams/1', { method: 'DELETE' })).rejects.toThrow('timeout')
+    await expect(send('/users/me/avatar', { method: 'PUT', body: new FormData() })).resolves.toEqual({})
+    timeout.mockRestore()
+  })
+
   it('gives up when the session cannot be renewed', async () => {
     fetchMock.mockImplementation(() => answer(401))
 
