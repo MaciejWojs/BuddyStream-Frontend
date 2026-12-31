@@ -190,6 +190,21 @@ test('a message sent again after a lost answer appears once', async ({ page: own
   await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
 })
 
+test('the owner sees the statistics of the live stream', async ({ page: owner, browser }) => {
+  const { page: viewer } = await newUser(browser, 'olek')
+  await open(viewer, path)
+  await viewer.getByRole('textbox', { name: 'Wiadomość' }).fill('Dobre statystyki?')
+  await viewer.getByRole('button', { name: 'Wyślij' }).click()
+  await expect(viewer.getByRole('textbox', { name: 'Wiadomość' })).toHaveValue('')
+
+  await open(owner, '/studio/statistics')
+  const value = (name: string) => owner.locator('dl > div', { hasText: name }).getByRole('definition')
+  await expect(value('widzów teraz')).toHaveText(/^[1-9]/, { timeout: 15_000 })
+  await expect(value('osób pisało na czacie')).toHaveText(/^[1-9]/)
+  await expect(owner.getByRole('heading', { name: 'Średnia długość transmisji' })).toBeVisible()
+  await expect(owner.getByRole('main').getByRole('alert')).toHaveCount(0)
+})
+
 test('OBS shows the chat of a live stream', async ({ page: owner, browser }) => {
   const { page: viewer, username } = await newUser(browser, 'olek')
   await open(viewer, path)
