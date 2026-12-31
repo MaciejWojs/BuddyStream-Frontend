@@ -28,6 +28,10 @@
     "email": "E-mail",
     "password": "Hasło"
   },
+  "confirm": {
+    "hold": "Przytrzymaj czerwony przycisk przez 2 sekundy albo kliknij go dwukrotnie."
+  },
+
   "app": {
     "navigation": "Główna",
     "description": "Oglądaj transmisje na żywo, rozmawiaj na czacie i nadawaj na własnym kanale.",

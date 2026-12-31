@@ -28,6 +28,10 @@
     "email": "E-mail",
     "password": "Password"
   },
+  "confirm": {
+    "hold": "Hold the red button for 2 seconds or double-click it."
+  },
+
   "app": {
     "navigation": "Main",
     "description": "Watch live streams, talk in the chat and go live on your own channel.",

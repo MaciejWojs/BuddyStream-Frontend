@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Recordings from '~/pages/studio/recordings.vue'
 
+import { confirm } from '../confirm'
+
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
 mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
@@ -50,7 +52,7 @@ describe('own recordings', () => {
     expect(wrapper.get('dialog h2').text()).toBe('Usunąć nagranie „Noc w lesie”?')
     expect(recordings).toHaveLength(1)
 
-    await wrapper.findAll('dialog button').at(-1)!.trigger('click')
+    await confirm(wrapper)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Nie ma jeszcze nagrań'))
     expect(api).toHaveBeenCalledWith('/streams/rec/recording', { method: 'DELETE' })
   })

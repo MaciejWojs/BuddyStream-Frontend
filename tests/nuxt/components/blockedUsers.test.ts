@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BlockedUsersPanel } from '#components'
 
+import { confirm } from '../confirm'
+
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
 mockNuxtImport('useSessionApi', () => () => createApi(api as unknown as typeof $fetch))
 
@@ -30,7 +32,7 @@ async function open() {
       await wrapper.get('[type=submit]').trigger('click')
       await flushPromises()
     },
-    confirm: () => wrapper.findAll('dialog button').at(-1)!.trigger('click')
+    confirm: () => confirm(wrapper)
   }
 }
 

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EndStream, StreamForm, StreamReactions, VideoPlayer } from '#components'
 
+import { confirm } from '../confirm'
+
 const player = vi.hoisted(() => ({
   addEventListener: vi.fn(),
   attachHTMLVideoElement: vi.fn(),
@@ -47,11 +49,11 @@ describe('EndStream', () => {
 
   it('asks before it ends the stream', async () => {
     const end = vi.fn(async () => {})
-    const { dialog } = await open(end)
+    const { dialog, wrapper } = await open(end)
     expect(end).not.toHaveBeenCalled()
     expect(dialog.text()).toContain('klucz przestanie działać')
 
-    await dialog.findAll('button').at(-1)!.trigger('click')
+    await confirm(wrapper)
     await flushPromises()
     expect(end).toHaveBeenCalledOnce()
     expect(dialog.element).toHaveProperty('open', false)
@@ -59,9 +61,9 @@ describe('EndStream', () => {
 
   it('stays open and says why the stream was not ended', async () => {
     const end = vi.fn().mockRejectedValue({ status: 409, data: { code: 'stream.status.not_live' } })
-    const { dialog } = await open(end)
+    const { dialog, wrapper } = await open(end)
 
-    await dialog.findAll('button').at(-1)!.trigger('click')
+    await confirm(wrapper)
     await flushPromises()
     expect(dialog.element).toHaveProperty('open', true)
     expect(dialog.get('[role=alert]').text()).toBe('Ta transmisja już się skończyła.')
