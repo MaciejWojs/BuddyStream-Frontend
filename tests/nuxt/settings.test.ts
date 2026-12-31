@@ -56,6 +56,29 @@ it('says in the panel whether a setting is saved', async () => {
   expect(input.element.checked).toBe(false)
 })
 
+it('shows the settings of the next user, and the defaults when nobody is signed in', async () => {
+  const { settings } = createUser()
+  useUserStore().user = createUser({ settings: { ...settings, chatLarge: true, notifiesStreams: false } })
+  const panel = await mountSuspended(PreferencesPanel)
+  const checked = () => panel.findAll<HTMLInputElement>('input').map(({ element }) => [element.id, element.checked])
+  expect(checked()).toEqual([
+    ['notifiesStreams', false],
+    ['chatTimes', true],
+    ['chatLarge', true]
+  ])
+
+  useUserStore().user = createUser({ id: 'next', settings: { ...settings, chatTimes: false } })
+  await nextTick()
+  expect(checked()).toEqual([
+    ['notifiesStreams', true],
+    ['chatTimes', false],
+    ['chatLarge', false]
+  ])
+
+  useUserStore().user = null
+  expect(useSettingsStore().settings).toEqual(settings)
+})
+
 it('takes the language from the account', async () => {
   const { $i18n } = useNuxtApp()
   api.mockResolvedValueOnce(createUser({ settings: { ...createUser().settings, language: 'en' } }))
