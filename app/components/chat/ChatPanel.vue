@@ -1,7 +1,7 @@
 <template>
   <section
     class="chat"
-    :class="{ large: settings.large, timeless: !settings.times }"
+    :class="{ large: settings.chatLarge, timeless: !settings.chatTimes }"
     :aria-label="title ?? $t('chat.title')"
   >
     <div class="heading">
@@ -12,7 +12,7 @@
         :permissions
       />
       <ChatPopout v-if="popout" :stream-id="popout" />
-      <ChatSettings v-model="settings" />
+      <ChatSettings />
     </div>
 
     <ChatMessageList v-if="status === 'joined' && messages.length" v-slot="{ message }" :messages>
@@ -77,7 +77,7 @@ const emit = defineEmits<{ retry: [] }>()
 
 const { t } = useI18n()
 const { user } = storeToRefs(useUserStore())
-const settings = useLocalStorage('chat-settings', { times: true, large: false }, { initOnMounted: true })
+const { settings } = storeToRefs(useSettingsStore())
 
 const isModerator = computed(
   () => permissions && (permissions.canDelete || permissions.canRestore || permissions.canBlock)

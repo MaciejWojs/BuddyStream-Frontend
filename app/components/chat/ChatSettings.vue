@@ -1,14 +1,26 @@
 <template>
   <BaseIconButton icon="lucide:sliders-horizontal" :label="$t('chat.look')" popovertarget="chat-settings" />
   <div id="chat-settings" popover>
-    <label><input v-model="settings.times" type="checkbox" /> {{ $t('chat.times') }}</label>
-    <label><input v-model="settings.large" type="checkbox" /> {{ $t('chat.large') }}</label>
+    <label v-for="(label, name) in { chatTimes: $t('chat.times'), chatLarge: $t('chat.large') }" :key="name">
+      <input type="checkbox" :checked="settings[name]" @change="toggle(name, $event)" /> {{ label }}
+    </label>
   </div>
 </template>
 
 <script setup lang="ts">
 /** How the chat looks to this person. */
-const settings = defineModel<{ times: boolean; large: boolean }>({ required: true })
+const { change } = useSettingsStore()
+const { settings } = storeToRefs(useSettingsStore())
+const { show } = useSnackbar()
+const { t } = useI18n()
+
+async function toggle(name: 'chatTimes' | 'chatLarge', { target }: Event) {
+  try {
+    await change(name, (target as HTMLInputElement).checked)
+  } catch {
+    show(t('common.notSaved'))
+  }
+}
 </script>
 
 <style scoped>

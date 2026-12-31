@@ -279,6 +279,15 @@
     "privateText": "W panelu transmisji zobaczysz podgląd i udostępnisz ją widzom.",
     "expired": "Niepubliczna transmisja trwała za długo, więc ją przerwaliśmy. Żeby nadawać dalej, skopiuj ze studia nowy klucz."
   },
+  "preferences": {
+    "title": "Powiadomienia i czat",
+    "notifiesStreams": "Powiadomienia o transmisjach",
+    "notifiesStreamsText": "Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.",
+    "chatTimes": "Czas wiadomości",
+    "chatTimesText": "Na czacie przy każdej wiadomości zobaczysz, kiedy przyszła.",
+    "chatLarge": "Większy tekst czatu",
+    "chatLargeText": "Wiadomości na każdym czacie będą łatwiejsze do przeczytania."
+  },
   "publishing": {
     "title": "Co udostępniać od razu",
     "streams": "Transmisje",
@@ -491,6 +500,7 @@
       "alerts": "powiadomienia",
       "chatOverlay": "nakładka wiadomości ekran",
       "settings": "profil",
+      "preferences": "ustawienia wygląd tekst czas",
       "createStream": "nowa zacznij",
       "streamKey": "obs serwer adres",
       "username": "nick",

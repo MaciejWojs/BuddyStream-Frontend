@@ -24,7 +24,7 @@ const { name, schema, save, taken } = defineProps<{
   label: string
   hint?: string
   schema: typeof usernameSchema | typeof emailSchema
-  save: (value: string) => Promise<User>
+  save: (value: string) => Promise<Account>
   /** Error for a value that belongs to somebody else. */
   taken: string
 }>()
@@ -43,7 +43,8 @@ const submit = handleSubmit(async body => {
   message.value = ''
   failed.value = false
   try {
-    user.value = await save(body[name]!)
+    const account = await save(body[name]!)
+    user.value = { ...user.value!, ...account }
     resetForm({ values: { [name]: user.value[name] } })
     message.value = t('common.saved')
   } catch (error) {
