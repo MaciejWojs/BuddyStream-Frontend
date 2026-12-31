@@ -21,7 +21,9 @@ async function search(text: string) {
   await wrapper.get('input').setValue(text)
   return {
     wrapper,
-    labels: () => wrapper.findAll('[role=option]').map(option => option.text()),
+    labels: () =>
+      wrapper.findAll('[role=option]').map(option => option.get('span').element.firstChild!.textContent!.trim()),
+    english: () => wrapper.findAll('small').map(label => label.text()),
     submit: () => wrapper.get('form').trigger('submit')
   }
 }
@@ -42,6 +44,25 @@ describe('CommandPalette', () => {
     expect(labels()[0]).toBe('Zmień nazwę użytkownika')
     await wrapper.get('input').setValue('OBS serwer')
     expect(labels()[0]).toBe('Pokaż klucz transmisji')
+  })
+
+  it('finds a function by its English name as well, and shows that name', async () => {
+    const { english, labels, wrapper } = await search('change user')
+    expect(labels()[0]).toBe('Zmień nazwę użytkownika')
+    expect(english()).toEqual(['Change username'])
+    await wrapper.get('input').setValue('broadcast')
+    expect(labels()[0]).toBe('Nadawaj')
+  })
+
+  it('shows and finds only English names in English', async () => {
+    const { setLocale } = useNuxtApp().$i18n
+    await setLocale('en')
+    const { english, labels, wrapper } = await search('change user')
+    expect(labels()[0]).toBe('Change username')
+    expect(english()).toEqual([])
+    await wrapper.get('input').setValue('zmien nazwe')
+    expect(labels()).toEqual(['Search for “zmien nazwe” among channels and streams'])
+    await setLocale('pl')
   })
 
   it('opens the chosen page', async () => {

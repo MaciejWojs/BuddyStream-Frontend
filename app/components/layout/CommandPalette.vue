@@ -36,14 +36,17 @@
         <div
           v-for="command in items"
           :id="`command-${found.indexOf(command)}`"
-          :key="command.label"
+          :key="command.title"
           role="option"
           :aria-selected="command === active"
           @pointermove="index = found.indexOf(command)"
           @click="run(command)"
         >
           <Icon :name="command.icon" size="1.25rem" aria-hidden="true" />
-          <span>{{ command.label }}</span>
+          <span>
+            {{ command.title }}
+            <small v-if="command.english !== command.title" lang="en">{{ command.english }}</small>
+          </span>
         </div>
       </div>
     </div>
@@ -56,11 +59,12 @@ import { detectPlatform, formatForAria, formatForDisplay, useHotkeys } from '@ta
 const { t } = useI18n()
 
 type Command = {
-  group: 'pages' | 'features' | 'search'
+  group: 'pages' | 'features'
+  /** Key of the translation. */
   label: string
   icon: string
-  /** Other words that find it. */
-  words?: string
+  /** Key of other words that find it. */
+  words: string
   /** With the id of a field after `#`, the field gets the focus. */
   to?: string
   run?: () => unknown
@@ -74,20 +78,20 @@ const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 
 const commands = computed<Command[]>(() => [
-  { group: 'pages', label: t('common.home'), icon: 'lucide:house', to: '/', words: t('palette.words.home') },
+  { group: 'pages', label: 'common.home', icon: 'lucide:house', to: '/', words: 'palette.words.home' },
   {
     group: 'pages',
-    label: t('common.liveNow'),
+    label: 'common.liveNow',
     icon: 'lucide:radio',
     to: '/streams',
-    words: t('palette.words.streams')
+    words: 'palette.words.streams'
   },
   {
     group: 'pages',
-    label: t('common.recordings'),
+    label: 'common.recordings',
     icon: 'lucide:film',
     to: '/recordings',
-    words: t('palette.words.recordings')
+    words: 'palette.words.recordings'
   },
   ...(user.value ? getUserCommands(user.value) : getGuestCommands())
 ])
@@ -95,17 +99,17 @@ const commands = computed<Command[]>(() => [
 const getGuestCommands = (): Command[] => [
   {
     group: 'features',
-    label: t('common.signIn'),
+    label: 'common.signIn',
     icon: 'lucide:log-in',
     to: '/login',
-    words: t('palette.words.signIn')
+    words: 'palette.words.signIn'
   },
   {
     group: 'features',
-    label: t('common.signUp'),
+    label: 'common.signUp',
     icon: 'lucide:user-plus',
     to: '/register',
-    words: t('palette.words.signUp')
+    words: 'palette.words.signUp'
   }
 ]
 
@@ -113,94 +117,94 @@ function getUserCommands({ username }: User): Command[] {
   return [
     {
       group: 'pages',
-      label: t('common.following'),
+      label: 'common.following',
       icon: 'lucide:users',
       to: '/following',
-      words: t('palette.words.following')
+      words: 'palette.words.following'
     },
     {
       group: 'pages',
-      label: t('common.yourChannel'),
+      label: 'common.yourChannel',
       icon: 'lucide:user',
       to: `/channels/${username}`,
-      words: t('palette.words.channel')
+      words: 'palette.words.channel'
     },
     {
       group: 'pages',
-      label: t('common.goLive'),
+      label: 'common.goLive',
       icon: 'lucide:radio',
       to: '/studio',
-      words: t('palette.words.studio')
+      words: 'palette.words.studio'
     },
     {
       group: 'pages',
-      label: t('common.statistics'),
+      label: 'common.statistics',
       icon: 'lucide:chart-column',
       to: '/studio/statistics',
-      words: t('palette.words.statistics')
+      words: 'palette.words.statistics'
     },
     {
       group: 'pages',
-      label: t('common.alerts'),
+      label: 'common.alerts',
       icon: 'lucide:bell-ring',
       to: '/studio/alerts',
-      words: t('palette.words.alerts')
+      words: 'palette.words.alerts'
     },
     {
       group: 'pages',
-      label: t('common.settings'),
+      label: 'common.settings',
       icon: 'lucide:settings',
       to: '/settings',
-      words: t('palette.words.settings')
+      words: 'palette.words.settings'
     },
     {
       group: 'features',
-      label: t('studio.create'),
+      label: 'studio.create',
       icon: 'lucide:plus',
       to: '/studio#title',
-      words: t('palette.words.createStream')
+      words: 'palette.words.createStream'
     },
     {
       group: 'features',
-      label: t('palette.labels.streamKey'),
+      label: 'palette.labels.streamKey',
       icon: 'lucide:key',
       to: '/studio',
-      words: t('palette.words.streamKey')
+      words: 'palette.words.streamKey'
     },
     {
       group: 'features',
-      label: t('palette.labels.username'),
+      label: 'palette.labels.username',
       icon: 'lucide:pencil',
       to: '/settings#username',
-      words: t('palette.words.username')
+      words: 'palette.words.username'
     },
     {
       group: 'features',
-      label: t('palette.labels.email'),
+      label: 'palette.labels.email',
       icon: 'lucide:mail',
       to: '/settings#email',
-      words: t('palette.words.email')
+      words: 'palette.words.email'
     },
     {
       group: 'features',
-      label: t('palette.labels.picture'),
+      label: 'palette.labels.picture',
       icon: 'lucide:image',
       to: '/settings',
-      words: t('palette.words.picture')
+      words: 'palette.words.picture'
     },
     {
       group: 'features',
-      label: t('live.moderators'),
+      label: 'live.moderators',
       icon: 'lucide:shield',
       to: '/settings#moderators',
-      words: t('palette.words.moderators')
+      words: 'palette.words.moderators'
     },
     {
       group: 'features',
-      label: t('common.signOut'),
+      label: 'common.signOut',
       icon: 'lucide:log-out',
       run: signOut,
-      words: t('palette.words.signOut')
+      words: 'palette.words.signOut'
     }
   ]
 }
@@ -211,21 +215,17 @@ const index = ref(0)
 const found = computed(() => {
   const text = query.value.trim()
   const words = simplify(text).split(/\s+/)
-  const matching = commands.value.filter(command => {
-    const searched = simplify(` ${command.label} ${command.words}`)
-    return words.every(word => searched.includes(` ${word}`))
+  const matching = commands.value.flatMap(command => {
+    // English always works too, like in VS Code.
+    const inEnglish = (key: string) => t(key, {}, { locale: 'en' })
+    const [title, english] = [t(command.label), inEnglish(command.label)]
+    const searched = simplify(` ${title} ${t(command.words)} ${english} ${inEnglish(command.words)}`)
+    return words.every(word => searched.includes(` ${word}`)) ? { ...command, title, english } : []
   })
   if (!text) return matching
+  const title = t('palette.searchFor', { query: text })
   const to = `/search?q=${encodeURIComponent(text)}`
-  return [
-    ...matching,
-    {
-      group: 'search',
-      label: t('palette.searchFor', { query: text }),
-      icon: 'lucide:search',
-      to
-    } as Command
-  ]
+  return [...matching, { group: 'search' as const, title, english: title, icon: 'lucide:search', to, run: undefined }]
 })
 const groups = computed(() => Object.groupBy(found.value, ({ group }) => group))
 const active = computed(() => found.value[index.value])
@@ -256,7 +256,7 @@ useHotkeys([
 const router = useRouter()
 const nuxtApp = useNuxtApp()
 
-async function run({ run, to }: Command) {
+async function run({ run, to }: Pick<Command, 'run' | 'to'>) {
   dialog.value?.close()
   if (!to) return run?.()
 
@@ -373,6 +373,12 @@ p {
 [role='option'] > :deep(svg) {
   flex: none;
   color: var(--color-text-muted);
+}
+
+small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
 }
 
 [aria-selected='true'] {
