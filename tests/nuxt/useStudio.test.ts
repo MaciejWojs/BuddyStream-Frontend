@@ -3,11 +3,11 @@ import { expect, it, vi } from 'vitest'
 
 const { getOwnChannel, getIngest } = vi.hoisted(() => ({ getOwnChannel: vi.fn(), getIngest: vi.fn() }))
 mockNuxtImport('useChannelsApi', () => () => ({ getOwn: getOwnChannel, getIngest }))
-mockNuxtImport('useStreamsApi', () => () => ({ end: vi.fn() }))
+mockNuxtImport('useStreamsApi', () => () => ({ publish: vi.fn() }))
 
-it('does not show the old key when the new one cannot be read', async () => {
-  getOwnChannel.mockResolvedValueOnce({ id: 'channel', stream: { id: 'stream' } })
-  getIngest.mockResolvedValueOnce({ server: 'rtmps://ingest.example', streamKey: 'old' })
+const channel = { id: 'channel', updatedAt: null, stream: { id: 'stream', status: 'live', privateUntil: null } }
+
+async function openStudio() {
   let studio!: Awaited<ReturnType<typeof useStudio>>
   await mountSuspended({
     async setup() {
@@ -15,14 +15,40 @@ it('does not show the old key when the new one cannot be read', async () => {
       return () => null
     }
   })
+  return studio
+}
+
+it('does not show the old key when the new one cannot be read', async () => {
+  getOwnChannel.mockResolvedValueOnce(channel)
+  getIngest.mockResolvedValueOnce({ server: 'rtmps://ingest.example', streamKey: 'old' })
+  const studio = await openStudio()
   await vi.waitFor(() => expect(studio.ingest.value?.streamKey).toBe('old'))
 
-  getOwnChannel.mockResolvedValue({ id: 'channel', stream: null })
+  getOwnChannel.mockResolvedValue({ ...channel, updatedAt: '2026-12-31T12:00:00.000Z' })
   getIngest.mockRejectedValueOnce({ status: 409, data: { code: 'channel.video.not_configured' } })
-  await studio.end()
+  await studio.publish()
 
   await vi.waitFor(() => expect(studio.ingestFailure.value).toContain('nie ma też klucza'))
   expect(studio.ingest.value).toBeUndefined()
   expect(getIngest).toHaveBeenCalledTimes(2)
   expect(getIngest).toHaveBeenLastCalledWith('channel')
+})
+
+it.each([
+  { name: 'says why a stream that stayed private has ended', privateUntil: '2026-01-01T00:00:00.000Z', shown: true },
+  { name: 'says nothing when the streamer ends it earlier', privateUntil: '2100-01-01T00:00:00.000Z', shown: false }
+])('$name', async ({ privateUntil, shown }) => {
+  const { message } = useSnackbar()
+  message.value = null as typeof message.value
+  clearNuxtData('own-channel')
+  getIngest.mockResolvedValue({ server: 'rtmps://ingest.example', streamKey: 'key' })
+  getOwnChannel.mockResolvedValue({ ...channel, stream: { ...channel.stream, privateUntil } })
+  const studio = await openStudio()
+  expect(studio.isPublic.value).toBe(false)
+
+  getOwnChannel.mockResolvedValue({ ...channel, stream: null })
+  await studio.publish()
+
+  await vi.waitFor(() => expect(studio.stream.value).toBeNull())
+  expect(message.value?.text.includes('trwała za długo') ?? false).toBe(shown)
 })

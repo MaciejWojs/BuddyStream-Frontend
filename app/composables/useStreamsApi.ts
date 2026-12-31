@@ -11,7 +11,9 @@ export function useStreamsApi() {
     /** Use it with `useImageUpload`. */
     changeThumbnail: (id: string, image: File) =>
       send(`/streams/${id}/thumbnail`, { method: 'PUT', body: createImageForm(image) }),
-    /** For the owner, and for those who may do it to anybody. */
+    /** Shows a live stream to everybody. */
+    publish: (id: string) => send(`/streams/${id}/publish`, { method: 'POST' }),
+    /** For administrators. Replaces the key of the streamer too. */
     end: (id: string) => send(`/streams/${id}/end`, { method: 'POST' })
   }
 }

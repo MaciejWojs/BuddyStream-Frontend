@@ -57,7 +57,7 @@
           :style="{ '--progress': `${loudness * 100}%` }"
         />
         <span v-if="duration" class="time">{{ formatDuration(time) }} / {{ formatDuration(duration) }}</span>
-        <StatusBadge v-else live />
+        <StatusBadge v-else :live="!preview" :label="$t('player.preview')" />
         <BaseIconButton
           icon="lucide:maximize"
           :label="$t('player.fullscreen')"
@@ -77,7 +77,11 @@ const VOLUME_STEP = 0.05
 
 const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max)
 
-const { item } = defineProps<{ item: StreamDetails | RecordingDetails }>()
+const { item, preview } = defineProps<{
+  item: Pick<StreamDetails, 'playbackUrl' | 'thumbnail_key' | 'thumbnail_placeholder'> | RecordingDetails
+  /** For the streamer, who would hear themselves: starts without sound. */
+  preview?: boolean
+}>()
 
 /** Second of the recording. */
 const time = defineModel<number>('time', { default: 0 })
@@ -85,7 +89,7 @@ const time = defineModel<number>('time', { default: 0 })
 const duration = computed(() => ('durationMs' in item ? item.durationMs / 1000 : 0))
 const playbackUrl = computed(() => item.playbackUrl)
 const paused = ref(true)
-const muted = ref(false)
+const muted = ref(preview)
 const volume = useLocalStorage('player-volume', 1, { initOnMounted: true })
 
 const video = useTemplateRef('video')

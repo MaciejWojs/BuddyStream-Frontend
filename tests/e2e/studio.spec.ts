@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open, signUp } from './helpers'
+import { newUser, open, publisher, signIn, signUp } from './helpers'
 
 test('prepares the first stream and changes it', async ({ page }) => {
   await signUp(page, 'marta')
@@ -16,7 +16,28 @@ test('prepares the first stream and changes it', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Zapisano' })).toBeVisible()
   await open(page, '/studio')
   await expect(page.getByLabel('Tytuł')).toHaveValue('Noc w górach')
+  await expect(page.getByRole('link', { name: 'Otwórz stronę transmisji' })).toBeHidden()
+})
 
-  await page.getByRole('link', { name: 'Otwórz stronę transmisji' }).click()
-  await expect(page.getByRole('heading', { name: 'Transmisja zaraz się zacznie' })).toBeVisible()
+test('shows a live stream to others only after its owner publishes it', async ({ page: streamer, browser }) => {
+  await signIn(streamer, publisher)
+  await open(streamer, '/studio')
+  const channel = (await streamer.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
+  const { page: viewer } = await newUser(browser, 'olek')
+  await open(viewer, channel)
+  await expect(viewer.getByText('Teraz poza anteną')).toBeVisible()
+  await viewer.getByRole('button', { name: 'Obserwuj' }).click()
+  await expect(viewer.getByRole('button', { name: 'Obserwujesz' })).toBeVisible()
+
+  await streamer.getByRole('link', { name: 'Otwórz panel transmisji' }).click()
+  await expect(streamer.getByRole('heading', { name: 'Tylko ty widzisz tę transmisję' })).toBeVisible()
+  await expect(streamer.getByText('Potem ją przerwiemy i zmienimy klucz')).toBeVisible()
+  await expect(streamer.getByText('Czat otworzy się, gdy transmisja będzie publiczna.')).toBeVisible()
+  await streamer.getByRole('button', { name: 'Udostępnij publicznie' }).click()
+
+  await expect(streamer.getByRole('heading', { name: 'Na antenie' })).toBeVisible()
+  await expect(streamer.getByRole('textbox', { name: 'Wiadomość' })).toBeEnabled()
+  await expect(viewer.getByRole('button', { name: 'Powiadomienia, nowe: 1' })).toBeVisible()
+  await open(viewer, channel)
+  await expect(viewer.getByRole('link', { name: 'Dołącz do transmisji' })).toBeVisible()
 })

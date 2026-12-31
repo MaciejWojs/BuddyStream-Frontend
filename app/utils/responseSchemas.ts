@@ -43,7 +43,11 @@ const ownStreamSchema = z.object({
   title: z.string(),
   description: z.string(),
   status: z.enum(['ready', 'live', 'ended']),
-  startedAt: z.string().nullable()
+  /** Present while it is live, also before it is public. */
+  playbackUrl: z.string().nullable(),
+  /** When it ends unless the owner publishes it first. */
+  privateUntil: z.string().nullable(),
+  publishedAt: z.string().nullable()
 })
 
 // Only these are used to parse. A schema made from a compiled one is not compiled.
@@ -55,7 +59,16 @@ export const channelSummariesSchema = z.compile(channelSummarySchema.array())
 export const liveStreamsSchema = z.compile(liveStreamSchema.array())
 export const recordingsSchema = z.compile(recordingSchema.array())
 export const createdChannelSchema = z.compile(z.object({ id: z.string() }))
-export const ownChannelSchema = z.compile(z.object({ id: z.string(), stream: ownStreamSchema.nullable() }).nullable())
+export const ownChannelSchema = z.compile(
+  z
+    .object({
+      id: z.string(),
+      /** Changes with the stream key. */
+      updatedAt: z.string().nullable(),
+      stream: ownStreamSchema.nullable()
+    })
+    .nullable()
+)
 export const channelIngestSchema = z.compile(z.object({ server: z.string(), streamKey: z.string() }))
 
 export const channelPageSchema = z.compile(
@@ -71,8 +84,14 @@ export const searchResultsSchema = z.compile(
 )
 
 export const streamDetailsSchema = z.compile(
-  ownStreamSchema.extend({
+  z.object({
     ...channelSummarySchema.shape,
+    ...thumbnailShape,
+    id: z.string(),
+    title: z.string(),
+    description: z.string(),
+    status: z.enum(['live', 'ended']),
+    startedAt: z.string(),
     viewers: z.number(),
     playbackUrl: z.string().nullable()
   })

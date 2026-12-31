@@ -3,7 +3,7 @@ import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { GenericContainer, Network, PullPolicy, type StartedTestContainer, Wait } from 'testcontainers'
 
 import { apiBase, apiPort, appUrl, assetsBase, s3Port } from '../../playwright.config'
-import { admin, owner, password, streamer } from './helpers'
+import { admin, owner, password, publisher, streamer } from './helpers'
 
 /** The last releases, or images built from a branch of the backend. */
 const { BACKEND_IMAGE, WORKER_IMAGE } = process.env
@@ -84,12 +84,14 @@ export default async function startBackend() {
   await run(backend, '/backend/app seed')
 
   await register(admin)
-  for (const email of [owner, streamer]) await createStream(await register(email))
+  for (const email of [owner, streamer, publisher]) await createStream(await register(email))
   // Only Amazon IVS can start a stream, and only the database can make the first administrator.
   await run(
     database,
     `psql --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --set=ON_ERROR_STOP=1 <<'SQL'
-      update streams set status = 'live', started_at = now();
+      update streams set status = 'live', started_at = now(), published_at = now();
+      update streams set published_at = null where channel_id =
+        (select c.id from channels c join users u on u.id = c.owner_id where u.email = '${publisher}');
       insert into global_user_roles (user_id, global_role_id)
         select u.id, r.id from users u, global_roles r where u.email = '${admin}' and r.name = 'admin';
 SQL`

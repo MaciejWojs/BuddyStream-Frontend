@@ -193,8 +193,6 @@
     "unfollowFailed": "Could not unfollow {name}. Try again."
   },
   "watch": {
-    "soon": "The stream is about to start",
-    "soonText": "The video will appear here by itself once the streamer starts.",
     "ended": "The stream has ended",
     "endedText": "If there is a recording, it will appear on the channel in a few minutes.",
     "toChannel": "Go to the channel",
@@ -220,15 +218,14 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "volume": "Volume",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "preview": "Preview"
   },
   "endStream": {
-    "ask": "End the stream?",
-    "end": "End stream",
+    "ask": "Interrupt the stream?",
     "interrupt": "Interrupt stream",
     "over": "This stream has already ended.",
-    "ownText": "Viewers will see the end at once. Stop the broadcast in your program too, or it will connect again.",
-    "otherText": "The program of the streamer will be disconnected and their key will stop working. The streamer can take a new key and start again. To prevent that, block the account."
+    "text": "The program of the streamer will be disconnected and their key will stop working. The streamer can take a new key and start again. To prevent that, block the account."
   },
   "studio": {
     "yours": "Your stream",
@@ -238,9 +235,8 @@
     "thumbnail": "Upload a thumbnail",
     "openStream": "Open the page of the stream",
     "youAreLive": "You are on the air",
-    "youAreLiveText": "You can end the stream in the live panel.",
     "waitingLong": "Waiting for the video from your broadcasting program",
-    "waitingText": "When the signal comes, the stream starts by itself and the chat opens.",
+    "waitingText": "Start the broadcast in your program. At first only you will see a preview, and you decide when to show it to viewers.",
     "openLive": "Open the live panel",
     "connect": "Connect your broadcasting program",
     "server": "Server address",
@@ -252,14 +248,21 @@
     "titleField": "Title",
     "descriptionField": "Description",
     "create": "Create stream",
-    "alreadyActive": "You already have a stream prepared. You can create a new one when that one ends."
+    "alreadyActive": "You already have a stream prepared. You can create a new one when that one ends.",
+    "privateText": "The live panel shows you a preview and lets you publish the stream.",
+    "expired": "The stream stayed private for too long, so we have interrupted it. To go live again, copy the new key from the studio."
   },
   "live": {
     "title": "On the air",
     "see": "What viewers see",
     "homeThumbnail": "Thumbnail on the home page",
     "changeThumbnail": "Change the thumbnail",
-    "moderators": "Moderators of the chat"
+    "moderators": "Moderators of the chat",
+    "private": "Private",
+    "onlyYou": "Only you can see this stream",
+    "publish": "Make it public",
+    "limit": "Make it public by {end}. After that we will interrupt it and replace the key, so you will have to paste the new one into your program.",
+    "howToEnd": "To end the stream, stop the broadcast in your program. Viewers will see the end after about half a minute."
   },
   "statistics": {
     "viewers": "viewers now",
@@ -295,7 +298,7 @@
     "blockedUntil": "A moderator has blocked you from writing until {end}. You can still read the chat.",
     "connecting": "Connecting to the chat…",
     "joined": "Nobody has written anything yet.",
-    "not_live": "The chat opens when the stream starts.",
+    "not_live": "The chat opens once the stream is public.",
     "not_found": "There is no such stream.",
     "failed": "Could not connect to the chat.",
     "nowModerator": "You are now a moderator of this chat.",

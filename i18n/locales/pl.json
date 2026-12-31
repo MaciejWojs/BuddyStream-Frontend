@@ -193,8 +193,6 @@
     "unfollowFailed": "Nie udało się przestać obserwować kanału {name}. Spróbuj ponownie."
   },
   "watch": {
-    "soon": "Transmisja zaraz się zacznie",
-    "soonText": "Obraz pojawi się tu sam, gdy nadawca ruszy.",
     "ended": "Transmisja się skończyła",
     "endedText": "Nagranie, jeśli powstało, pojawi się na kanale po kilku minutach.",
     "toChannel": "Przejdź na kanał",
@@ -220,15 +218,14 @@
     "mute": "Wycisz",
     "unmute": "Włącz dźwięk",
     "volume": "Głośność",
-    "fullscreen": "Pełny ekran"
+    "fullscreen": "Pełny ekran",
+    "preview": "Podgląd"
   },
   "endStream": {
-    "ask": "Zakończyć transmisję?",
-    "end": "Zakończ transmisję",
+    "ask": "Przerwać transmisję?",
     "interrupt": "Przerwij transmisję",
     "over": "Ta transmisja już się skończyła.",
-    "ownText": "Widzowie od razu zobaczą jej koniec. Zatrzymaj też nadawanie w programie, bo inaczej połączy się on ponownie.",
-    "otherText": "Program nadawcy zostanie rozłączony, a jego klucz przestanie działać. Nadawca może wziąć nowy klucz i zacząć od nowa. Żeby temu zapobiec, zablokuj konto."
+    "text": "Program nadawcy zostanie rozłączony, a jego klucz przestanie działać. Nadawca może wziąć nowy klucz i zacząć od nowa. Żeby temu zapobiec, zablokuj konto."
   },
   "studio": {
     "yours": "Twoja transmisja",
@@ -238,9 +235,8 @@
     "thumbnail": "Wgraj miniaturę",
     "openStream": "Otwórz stronę transmisji",
     "youAreLive": "Jesteś na antenie",
-    "youAreLiveText": "Zakończysz ją w panelu transmisji.",
     "waitingLong": "Czekamy na obraz z programu nadawczego",
-    "waitingText": "Gdy sygnał dotrze, transmisja ruszy sama i otworzy się czat.",
+    "waitingText": "Zacznij nadawać w programie. Najpierw zobaczysz podgląd tylko dla siebie, a widzom pokażesz go, kiedy zechcesz.",
     "openLive": "Otwórz panel transmisji",
     "connect": "Połącz program nadawczy",
     "server": "Adres serwera",
@@ -252,14 +248,21 @@
     "titleField": "Tytuł",
     "descriptionField": "Opis",
     "create": "Utwórz transmisję",
-    "alreadyActive": "Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy."
+    "alreadyActive": "Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.",
+    "privateText": "W panelu transmisji zobaczysz podgląd i udostępnisz ją widzom.",
+    "expired": "Niepubliczna transmisja trwała za długo, więc ją przerwaliśmy. Żeby nadawać dalej, skopiuj ze studia nowy klucz."
   },
   "live": {
     "title": "Na antenie",
     "see": "Co widzą widzowie",
     "homeThumbnail": "Miniatura na stronie głównej",
     "changeThumbnail": "Zmień miniaturę",
-    "moderators": "Moderatorzy czatu"
+    "moderators": "Moderatorzy czatu",
+    "private": "Niepubliczna",
+    "onlyYou": "Tylko ty widzisz tę transmisję",
+    "publish": "Udostępnij publicznie",
+    "limit": "Udostępnij ją do {end}. Potem ją przerwiemy i zmienimy klucz, więc trzeba będzie wkleić do programu nowy.",
+    "howToEnd": "Żeby zakończyć transmisję, zatrzymaj nadawanie w programie. Widzowie zobaczą koniec po mniej więcej pół minuty."
   },
   "statistics": {
     "viewers": "widzów teraz",
@@ -295,7 +298,7 @@
     "blockedUntil": "Moderator zablokował ci pisanie do {end}. Czat możesz dalej czytać.",
     "connecting": "Łączymy z czatem…",
     "joined": "Nikt jeszcze nic nie napisał.",
-    "not_live": "Czat otworzy się, gdy transmisja ruszy.",
+    "not_live": "Czat otworzy się, gdy transmisja będzie publiczna.",
     "not_found": "Nie ma takiej transmisji.",
     "failed": "Nie udało się połączyć z czatem.",
     "nowModerator": "Jesteś teraz moderatorem tego czatu.",

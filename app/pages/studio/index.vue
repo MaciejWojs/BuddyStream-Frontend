@@ -2,7 +2,7 @@
   <div>
     <div class="heading">
       <h1>{{ stream ? $t('studio.yours') : $t('channel.prepare') }}</h1>
-      <StatusBadge v-if="stream" :live :label="$t('studio.waiting')" />
+      <StatusBadge v-if="stream" :live="isPublic" :label="live ? $t('live.private') : $t('studio.waiting')" />
       <div class="links">
         <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">{{
           $t('common.alerts')
@@ -20,7 +20,7 @@
           <BaseImagePicker :upload="uploadThumbnail">
             {{ stream.thumbnail_key ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
           </BaseImagePicker>
-          <BaseButton :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
+          <BaseButton v-if="isPublic" :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
             {{ $t('studio.openStream') }}
           </BaseButton>
         </div>
@@ -35,8 +35,8 @@
         <BaseEmptyState
           v-if="stream"
           icon="lucide:radio"
-          :title="live ? $t('studio.youAreLive') : $t('studio.waitingLong')"
-          :text="live ? $t('studio.youAreLiveText') : $t('studio.waitingText')"
+          :title="isPublic ? $t('studio.youAreLive') : live ? $t('live.onlyYou') : $t('studio.waitingLong')"
+          :text="isPublic ? $t('live.howToEnd') : live ? $t('studio.privateText') : $t('studio.waitingText')"
         >
           <BaseButton v-if="live" to="/studio/live" variant="secondary">{{ $t('studio.openLive') }}</BaseButton>
         </BaseEmptyState>
@@ -60,7 +60,7 @@ definePageMeta({ middleware: 'auth', compactNav: true })
 const { t } = useI18n()
 useHead({ title: () => t('common.goLive') })
 
-const { stream, live, ingest, ingestFailure, save, uploadThumbnail } = await useStudio()
+const { stream, live, isPublic, ingest, ingestFailure, save, uploadThumbnail } = await useStudio()
 </script>
 
 <style scoped>
