@@ -114,6 +114,31 @@ describe('VideoPlayer', () => {
     expect(onUpdate).toHaveBeenCalledWith(120)
   })
 
+  it('asks whether to continue where the user stopped', async () => {
+    vi.clearAllMocks()
+    useWatchedRecordingsStore().save(recording.id, 125.4, 245)
+    const wrapper = await mountSuspended(VideoPlayer, { props: { item: recording } })
+    await vi.waitFor(() => expect(player.load).toHaveBeenCalled())
+    expect(player.play).not.toHaveBeenCalled()
+
+    const button = wrapper.get('.resume button')
+    expect(button.text()).toBe('Kontynuuj od 0:02:05')
+    await button.trigger('click')
+    expect(player.seekTo).toHaveBeenCalledWith(125)
+    expect(player.play).toHaveBeenCalledOnce()
+
+    await wrapper.get('video').trigger('play')
+    expect(wrapper.find('.resume').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps the position when the user leaves without an answer', async () => {
+    useWatchedRecordingsStore().save(recording.id, 125, 245)
+    const wrapper = await mountSuspended(VideoPlayer, { props: { item: recording } })
+    wrapper.unmount()
+    expect(useWatchedRecordingsStore().getPosition(recording.id)).toBe(125)
+  })
+
   describe('with the keyboard', () => {
     async function openPlayer() {
       const wrapper = await mountSuspended(VideoPlayer, {

@@ -11,7 +11,9 @@ const RETRY_MS = 3000
 export function useVideoPlayer(
   video: Readonly<Ref<HTMLVideoElement | null>>,
   url: () => string | null | undefined,
-  live: boolean
+  live: boolean,
+  /** Whether the user has to choose something first. */
+  waits: () => boolean = () => false
 ) {
   const player = shallowRef<MediaPlayer>()
   const failure = ref('')
@@ -19,7 +21,7 @@ export function useVideoPlayer(
   function load() {
     if (!url()) return
     player.value?.load(url()!)
-    player.value?.play()
+    if (!waits()) player.value?.play()
   }
 
   /** Loads a live stream again every time, because after a pause the player would stay behind the broadcast. */

@@ -5,7 +5,7 @@
       v-if="playbackUrl"
       ref="video"
       playsinline
-      @play="paused = false"
+      @play="onPlay"
       @pause="paused = true"
       @timeupdate="onTimeUpdate"
       @volumechange="muted = video!.muted"
@@ -19,6 +19,14 @@
     />
 
     <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
+
+    <div v-if="resumeFrom" class="resume" role="group" :aria-label="$t('player.resume')">
+      <p>{{ $t('player.resume') }}</p>
+      <BaseButton icon="lucide:play" @click="resume">{{
+        $t('player.resumeFrom', { time: formatDuration(resumeFrom) })
+      }}</BaseButton>
+      <BaseButton variant="secondary" @click="play">{{ $t('player.startOver') }}</BaseButton>
+    </div>
 
     <div class="controls">
       <input
@@ -93,7 +101,36 @@ const muted = ref(preview)
 const volume = useLocalStorage('player-volume', 1, { initOnMounted: true })
 
 const video = useTemplateRef('video')
-const { player, play, failure } = useVideoPlayer(video, () => playbackUrl.value, !duration.value)
+const watched = useWatchedRecordingsStore()
+/** Where the user stopped the last time, until they choose where to start. */
+const resumeFrom = ref(0)
+onMounted(() => {
+  if ('durationMs' in item) resumeFrom.value = watched.getPosition(item.id)
+})
+
+const { player, play, failure } = useVideoPlayer(
+  video,
+  () => playbackUrl.value,
+  !duration.value,
+  () => !!resumeFrom.value
+)
+
+function resume() {
+  seek(resumeFrom.value)
+  play()
+}
+
+function onPlay() {
+  paused.value = false
+  resumeFrom.value = 0
+}
+
+function savePosition() {
+  // Without an answer the old position stays.
+  if ('durationMs' in item && !resumeFrom.value) watched.save(item.id, time.value, duration.value)
+}
+onBeforeUnmount(savePosition)
+useEventListener('pagehide', savePosition)
 
 // The events of the video then change the buttons.
 function togglePlay() {
@@ -186,6 +223,22 @@ useHotkeys(
   inset: 0;
   display: grid;
   place-items: center;
+}
+
+.resume {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 0.75rem;
+  background: rgb(0 0 0 / 60%);
+}
+
+.resume > p {
+  width: 100%;
+  font-weight: 600;
+  text-align: center;
 }
 
 .controls {

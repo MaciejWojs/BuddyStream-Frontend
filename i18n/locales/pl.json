@@ -242,7 +242,10 @@
     "unmute": "Włącz dźwięk",
     "volume": "Głośność",
     "fullscreen": "Pełny ekran",
-    "preview": "Podgląd"
+    "preview": "Podgląd",
+    "resume": "Chcesz kontynuować oglądanie?",
+    "resumeFrom": "Kontynuuj od {time}",
+    "startOver": "Od początku"
   },
   "endStream": {
     "ask": "Przerwać transmisję?",
