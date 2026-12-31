@@ -6,10 +6,10 @@
       v-for="item in items"
       :key="item.id"
       :item
-      :change="isPublic => change(item.id, isPublic)"
-      :remove="() => remove(item.id)"
+      :change="isPublic => change(item, isPublic)"
+      :remove="() => announce($t('ownRecordings.deleted', { title: item.title }), remove(item), { describe })"
     />
-    <NoRecordings v-if="!items?.length" :failed="!!error" :text="$t('ownRecordings.noneText')" />
+    <NoRecordings v-if="!items.length" :failed="!!error" :text="$t('ownRecordings.noneText')" />
   </div>
 </template>
 
@@ -19,6 +19,8 @@ const { t } = useI18n()
 useHead({ title: () => t('ownRecordings.title') })
 
 const { items, error, change, remove } = useOwnRecordings()
+const { announce } = useSnackbar()
+const describe = (failure: unknown) => describeApiError(failure, {}, t('ownRecordings.deleteFailed'))
 </script>
 
 <style scoped>

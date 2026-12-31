@@ -144,6 +144,37 @@ describe('useChat', () => {
     expect(chat.reactions.value).toEqual({ likes: 1, dislikes: 2, own: null })
   })
 
+  it('shows the own changes at once, and takes them back when they are refused', async () => {
+    const chat = await openChat({ messages: [message] })
+    const refuse = async (change: () => Promise<unknown>, check: () => void) => {
+      const { promise, reject } = Promise.withResolvers<void>()
+      socket.emitWithAck.mockReturnValueOnce(promise)
+      const changing = change()
+      check()
+      reject({ code: 'permission.denied' })
+      await expect(changing).rejects.toEqual({ code: 'permission.denied' })
+    }
+
+    await refuse(
+      () => chat.react('dislike'),
+      () => expect(chat.reactions.value).toEqual({ likes: 1, dislikes: 2, own: 'dislike' })
+    )
+    expect(chat.reactions.value).toEqual(reactions)
+
+    await refuse(
+      () => chat.remove(message),
+      () => expect(chat.messages.value).toEqual([])
+    )
+    expect(chat.messages.value).toEqual([message])
+
+    const other = { ...message, id: 'other' }
+    await refuse(
+      () => chat.moderation.restore(other),
+      () => expect(chat.messages.value).toHaveLength(2)
+    )
+    expect(chat.messages.value).toEqual([message])
+  })
+
   it('takes over the permissions that change while the chat is open', async () => {
     const chat = await openChat()
     const granted = { canDelete: true, canRestore: true, canBlock: true }

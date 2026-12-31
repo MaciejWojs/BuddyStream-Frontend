@@ -6,14 +6,14 @@
     <template v-if="permissions.canBlock">
       <h3>{{ $t('chat.blockedList') }}</h3>
       <ul v-if="blocks.length">
-        <li v-for="{ userId, user, expiresAt } in blocks" :key="userId">
+        <li v-for="block in blocks" :key="block.userId">
           <p>
-            <strong>{{ user.username }}</strong> {{ $t('chat.until', { end: formatEnd(expiresAt) }) }}
+            <strong>{{ block.user.username }}</strong> {{ $t('chat.until', { end: formatEnd(block.expiresAt) }) }}
           </p>
           <BaseButton
             variant="secondary"
-            :aria-label="$t('chat.unblockWhom', { name: user.username })"
-            @click="unblock(userId)"
+            :aria-label="$t('chat.unblockWhom', { name: block.user.username })"
+            @click="unblock(block)"
           >
             {{ $t('chat.unblock') }}
           </BaseButton>
@@ -25,13 +25,16 @@
     <template v-if="permissions.canRestore">
       <h3>{{ $t('chat.deletedList') }}</h3>
       <ul v-if="messages.length">
-        <li v-for="{ id, body, author } in messages" :key="id">
+        <li v-for="message in messages" :key="message.id">
           <p>
-            <strong>{{ author.username }}</strong> {{ body }}
+            <strong>{{ message.author.username }}</strong> {{ message.body }}
           </p>
-          <BaseButton variant="secondary" :aria-label="$t('chat.restoreWhat', { body })" @click="restore(id)">{{
-            $t('chat.restore')
-          }}</BaseButton>
+          <BaseButton
+            variant="secondary"
+            :aria-label="$t('chat.restoreWhat', { body: message.body })"
+            @click="restore(message)"
+            >{{ $t('chat.restore') }}</BaseButton
+          >
         </li>
       </ul>
       <p v-else class="empty">{{ $t('chat.nothingToRestore') }}</p>
@@ -46,37 +49,38 @@ const { moderation } = defineProps<{
   moderation: ReturnType<typeof useChat>['moderation']
 }>()
 
-const messages = ref<RemovedMessage[]>([])
-const blocks = ref<PlacedBlock[]>([])
+const messages = shallowRef<RemovedMessage[]>([])
+const blocks = shallowRef<PlacedBlock[]>([])
 const failure = ref('')
 
-async function attempt(action: () => Promise<void>) {
+async function load() {
   failure.value = ''
   try {
-    await action()
+    const result = await moderation.list()
+    messages.value = result.messages
+    blocks.value = result.blocks
   } catch (error) {
     failure.value = describeChatError(error)
   }
 }
 
-const load = () =>
-  attempt(async () => {
-    const result = await moderation.list()
-    messages.value = result.messages
-    blocks.value = result.blocks
-  })
+const { t } = useI18n()
+const { announce } = useSnackbar()
+const describe = describeChatError
 
-const restore = (id: string) =>
-  attempt(async () => {
-    await moderation.restore(id)
-    messages.value = messages.value.filter(message => message.id !== id)
-  })
+const restore = (message: RemovedMessage) =>
+  announce(
+    t('chat.restored'),
+    takeOut(messages, message, () => moderation.restore(message)),
+    { describe }
+  )
 
-const unblock = (userId: string) =>
-  attempt(async () => {
-    await moderation.unblock(userId)
-    blocks.value = blocks.value.filter(block => block.userId !== userId)
-  })
+const unblock = (block: PlacedBlock) =>
+  announce(
+    t('chat.unblocked', { name: block.user.username }),
+    takeOut(blocks, block, () => moderation.unblock(block.userId)),
+    { describe }
+  )
 
 function onToggle(event: ToggleEvent) {
   if (event.newState === 'open') load()

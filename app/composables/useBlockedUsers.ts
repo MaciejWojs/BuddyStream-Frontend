@@ -18,10 +18,7 @@ export function useBlockedUsers() {
     await refresh()
   }
 
-  async function unblock(id: string) {
-    await send(`${path}/${id}`, { method: 'DELETE' })
-    await refresh()
-  }
+  const unblock = (user: UserSummary) => takeOut(items, user, () => send(`${path}/${user.id}`, { method: 'DELETE' }))
 
   return { items, error, block, unblock }
 }

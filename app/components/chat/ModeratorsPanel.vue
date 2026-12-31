@@ -7,12 +7,11 @@
         <BaseIconButton
           icon="lucide:x"
           :label="$t('moderators.remove', { name: user.username })"
-          @click="removeModerator(user.id)"
+          @click="removeModerator(user)"
         />
       </li>
     </ul>
     <p v-if="error" class="failure" role="alert">{{ $t('moderators.failed') }}</p>
-    <p v-if="failure" class="failure" role="alert">{{ failure }}</p>
 
     <form v-if="adding" novalidate @submit.prevent="submit">
       <BaseField
@@ -63,16 +62,14 @@ const submit = handleSubmit(async ({ moderator }) => {
   }
 })
 
-const failure = ref('')
+const { announce } = useSnackbar()
+const describe = (error: unknown) => describeApiError(error, messages.value)
 
-async function removeModerator(id: string) {
-  failure.value = ''
-  try {
-    await remove(id)
-  } catch (error) {
-    failure.value = describeApiError(error, { 'role.assignment.not_found': '' })
-  }
-}
+const removeModerator = (user: UserSummary) =>
+  announce(t('moderators.removed', { name: user.username }), remove(user), {
+    describe,
+    undo: () => announce(t('moderators.restored', { name: user.username }), add(user.username), { describe })
+  })
 </script>
 
 <style scoped>

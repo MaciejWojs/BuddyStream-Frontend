@@ -1,5 +1,6 @@
 {
   "common": {
+    "undo": "Undo",
     "add": "Add",
     "cancel": "Cancel",
     "close": "Close",
@@ -141,6 +142,8 @@
     "date": "Recorded on {date}."
   },
   "ownRecordings": {
+    "deleted": "Recording “{title}” deleted.",
+    "deleteFailed": "Could not delete the recording. Try again in a moment.",
     "title": "Your recordings",
     "text": "Only you see a new recording until you make it public. In account settings you can choose to publish them at once.",
     "private": "Private",
@@ -183,6 +186,8 @@
     "device": "This device"
   },
   "blocked": {
+    "unblocked": "Account unblocked: {name}.",
+    "blockedAgain": "Account blocked again: {name}.",
     "title": "Blocked accounts",
     "text": "A blocked person cannot sign in.",
     "unblock": "Unblock the account: {name}",
@@ -324,10 +329,11 @@
     "live": "{name} is live"
   },
   "chat": {
+    "restored": "Message restored.",
+    "unblocked": "Unblocked: {name}.",
     "title": "Chat",
     "messages": "Messages",
     "check": "Check again",
-    "undo": "Undo",
     "signIn": "{signIn} to write in the chat.",
     "blockedUntil": "A moderator has blocked you from writing until {end}. You can still read the chat.",
     "connecting": "Connecting to the chat…",
@@ -382,6 +388,8 @@
     "denied": "You are not allowed to do that."
   },
   "moderators": {
+    "removed": "Moderator removed: {name}.",
+    "restored": "Moderator restored: {name}.",
     "failed": "Could not load the moderators. Reload the page.",
     "remove": "Remove the moderator: {name}",
     "add": "Add a moderator",
@@ -389,6 +397,8 @@
     "self": "You already have all permissions in your own chat."
   },
   "alerts": {
+    "imageRemoved": "Image removed.",
+    "soundRemoved": "Sound removed.",
     "add": "Add alerts to OBS",
     "address": "Address of the alerts",
     "step1": "In OBS add a “Browser” source.",

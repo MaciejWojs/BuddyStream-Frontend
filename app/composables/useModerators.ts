@@ -20,14 +20,15 @@ export function useModerators() {
     await reload()
   }
 
-  async function remove(id: string) {
-    try {
-      await send(`${path}/${id}`, { method: 'DELETE' })
-    } finally {
-      // Refused when another tab has done it first.
-      await reload()
-    }
-  }
+  const remove = (user: UserSummary) =>
+    takeOut(items, user, async () => {
+      try {
+        await send(`${path}/${user.id}`, { method: 'DELETE' })
+      } catch (error) {
+        // Another tab has done it first.
+        if (readApiError(error).code !== 'role.assignment.not_found') throw error
+      }
+    })
 
   return { items, error, add, remove }
 }

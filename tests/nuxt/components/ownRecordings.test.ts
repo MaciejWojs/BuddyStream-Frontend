@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Recordings from '~/pages/studio/recordings.vue'
 
+import { AppSnackbar } from '#components'
+
 import { confirm } from '../confirm'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
@@ -55,6 +57,21 @@ describe('own recordings', () => {
     await confirm(wrapper)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Nie ma jeszcze nagrań'))
     expect(api).toHaveBeenCalledWith('/streams/rec/recording', { method: 'DELETE' })
+  })
+
+  it('shows the recording again when it was not deleted', async () => {
+    const snackbar = await mountSuspended(AppSnackbar)
+    const wrapper = await mountSuspended(Recordings)
+    const { promise, reject } = Promise.withResolvers<void>()
+    api.mockReturnValueOnce(promise)
+    await wrapper.findAll('article > .actions > button').at(-1)!.trigger('click')
+    await confirm(wrapper)
+    expect(wrapper.find('article').exists()).toBe(false)
+    expect(snackbar.text()).toContain('Usunięto nagranie „Noc w lesie”.')
+
+    reject({ status: 500 })
+    await vi.waitFor(() => expect(wrapper.find('article').exists()).toBe(true))
+    expect(snackbar.text()).toContain('Nie udało się usunąć nagrania.')
   })
 
   it('has nothing to play or change while the recording is not ready', async () => {

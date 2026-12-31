@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ChatMessageList, ChatModeration, ChatPanel } from '#components'
+import { AppSnackbar, ChatMessageList, ChatModeration, ChatPanel } from '#components'
 
 import { createUser } from '../createUser'
 
@@ -130,15 +130,35 @@ describe('ChatPanel', () => {
 
   it('lets a moderator undo a deletion', async () => {
     const remove = vi.fn(async () => {})
+    const snackbar = await mountSuspended(AppSnackbar)
     await mountPanel({ messages: [createMessage('1')], remove, permissions: moderatorPermissions, moderation })
     await wrapper.get('[aria-label="Usuń wiadomość"]').trigger('click')
     await flushPromises()
-    expect(remove).toHaveBeenCalledWith('1')
+    expect(remove).toHaveBeenCalledWith(createMessage('1'))
+    expect(snackbar.text()).toContain('Usunięto wiadomość.')
 
-    await wrapper.get('.undo button').trigger('click')
+    await snackbar.get('.undo').trigger('click')
     await flushPromises()
-    expect(moderation.restore).toHaveBeenCalledWith('1')
-    expect(wrapper.find('.undo').exists()).toBe(false)
+    expect(moderation.restore).toHaveBeenCalledWith(createMessage('1'))
+    expect(snackbar.text()).toContain('Przywrócono wiadomość.')
+    expect(snackbar.find('.undo').exists()).toBe(false)
+  })
+
+  it('does not offer to undo once the chat is gone', async () => {
+    const snackbar = await mountSuspended(AppSnackbar)
+    await mountPanel({
+      messages: [createMessage('1')],
+      remove: async () => {},
+      permissions: moderatorPermissions,
+      moderation
+    })
+    await wrapper.get('[aria-label="Usuń wiadomość"]').trigger('click')
+    await flushPromises()
+    expect(snackbar.find('.undo').exists()).toBe(true)
+
+    wrapper.unmount()
+    await flushPromises()
+    expect(snackbar.text()).toBe('')
   })
 
   it('gives and takes the tools of a moderator at once, and says so', async () => {
@@ -158,6 +178,7 @@ describe('ChatPanel', () => {
   })
 
   it('blocks the author for the chosen time', async () => {
+    const snackbar = await mountSuspended(AppSnackbar)
     await mountPanel({ messages: [createMessage('1')], permissions: moderatorPermissions, moderation })
     await wrapper.get('[aria-label^="Zablokuj:"]').trigger('click')
     await wrapper.get('dialog [type=radio][value="3600"]').setValue()
@@ -165,7 +186,10 @@ describe('ChatPanel', () => {
     await flushPromises()
 
     expect(moderation.block).toHaveBeenCalledWith('author', 3600)
-    expect(wrapper.get('.undo').text()).toContain('nazwa-author: blokada do')
+    expect(snackbar.text()).toContain('nazwa-author: blokada do')
+    await snackbar.get('.undo').trigger('click')
+    await flushPromises()
+    expect(moderation.unblock).toHaveBeenCalledWith('author')
   })
 
   it('has no tools once the chat is closed', async () => {
@@ -203,7 +227,7 @@ describe('ChatModeration', () => {
     await wrapper.get('[aria-label="Przywróć: treść 1"]').trigger('click')
     await flushPromises()
     expect(moderation.unblock).toHaveBeenCalledWith('author')
-    expect(moderation.restore).toHaveBeenCalledWith('1')
+    expect(moderation.restore).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }))
     expect(wrapper.findAll('li')).toHaveLength(0)
   })
 })

@@ -36,7 +36,7 @@ type Chat = ReturnType<typeof useChat>
 
 const { send } = defineProps<{ status: Chat['status']['value']; send: Chat['send'] }>()
 /** Also for what went wrong elsewhere in the chat. */
-const failure = defineModel<string>('failure', { required: true })
+const failure = ref('')
 
 const { handleSubmit, defineField, errors, isSubmitting, resetForm } = useForm({
   validationSchema: chatMessageSchema,
