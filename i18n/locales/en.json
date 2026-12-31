@@ -16,6 +16,7 @@
     "search": "Search",
     "statistics": "Statistics",
     "alerts": "Alerts in OBS",
+    "chatOverlay": "Chat in OBS",
     "settings": "Account settings",
     "goLive": "Go live",
     "stream": "Stream",
@@ -432,6 +433,17 @@
       "ban": "Block in the chat"
     }
   },
+  "chatOverlay": {
+    "add": "Add the chat to OBS",
+    "address": "Chat address",
+    "step2": "Paste the address and set the size of the chat, for example 400 by 600.",
+    "note": "The address stays the same for every stream. After you change your username, paste the new one in OBS. You can change the font and colours there in “Custom CSS”.",
+    "previewTitle": "Chat preview",
+    "previewText": "Messages appear here and in OBS once your stream is public. A test message disappears after 10 seconds. If you are live, your viewers will see it too.",
+    "test": "Send a test message",
+    "example": "This is what a chat message looks like.",
+    "testFailed": "Could not send the message. Try again in a moment."
+  },
   "palette": {
     "title": "Search pages and features",
     "field": "Page or feature",
@@ -460,6 +472,7 @@
       "statistics": "viewers analytics",
       "ownRecordings": "video replays vod publish delete",
       "alerts": "notifications",
+      "chatOverlay": "overlay messages screen",
       "settings": "profile",
       "createStream": "new start",
       "streamKey": "obs server address",

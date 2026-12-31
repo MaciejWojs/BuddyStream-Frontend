@@ -159,6 +159,13 @@ function getUserCommands({ username }: User): Command[] {
     },
     {
       group: 'pages',
+      label: 'common.chatOverlay',
+      icon: 'lucide:message-square-text',
+      to: '/studio/chat',
+      words: 'palette.words.chatOverlay'
+    },
+    {
+      group: 'pages',
       label: 'common.settings',
       icon: 'lucide:settings',
       to: '/settings',

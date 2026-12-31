@@ -7,6 +7,9 @@
         <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">{{
           $t('common.alerts')
         }}</BaseButton>
+        <BaseButton to="/studio/chat" variant="secondary" icon="lucide:message-square-text">{{
+          $t('common.chatOverlay')
+        }}</BaseButton>
         <BaseButton to="/studio/recordings" variant="secondary" icon="lucide:film">{{
           $t('ownRecordings.title')
         }}</BaseButton>
