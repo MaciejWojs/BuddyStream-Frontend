@@ -52,8 +52,8 @@ const { t } = useI18n()
 const { user } = storeToRefs(useUserStore())
 const followingStore = useFollowingStore()
 const { items: following } = storeToRefs(followingStore)
-// The page works without the list as well.
-if (user.value) await callOnce(`following-${user.value.id}`, () => followingStore.load().catch(() => {}))
+// Also after somebody else has signed in. The page works without the list as well.
+if (user.value) await callOnce('following', () => followingStore.load().catch(() => {}), { mode: 'navigation' })
 const liveStreams = useLiveStreamsStore()
 const { items: streams } = storeToRefs(liveStreams)
 // Also after coming back from the pages without this layout.
