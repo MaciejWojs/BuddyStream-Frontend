@@ -46,6 +46,7 @@
       </div>
 
       <div class="column">
+        <PublishingSettings />
         <ModeratorsPanel id="moderators" :title="$t('settings.moderators')">
           <p class="note">{{ $t('settings.moderatorsText') }}</p>
         </ModeratorsPanel>

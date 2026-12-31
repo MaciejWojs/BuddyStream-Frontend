@@ -201,6 +201,13 @@ function getUserCommands({ username }: User): Command[] {
     },
     {
       group: 'features',
+      label: 'publishing.title',
+      icon: 'lucide:globe',
+      to: '/settings#streams',
+      words: 'palette.words.publishing'
+    },
+    {
+      group: 'features',
       label: 'live.moderators',
       icon: 'lucide:shield',
       to: '/settings#moderators',

@@ -137,7 +137,7 @@
   },
   "ownRecordings": {
     "title": "Your recordings",
-    "text": "Only you see a new recording until you make it public.",
+    "text": "Only you see a new recording until you make it public. In account settings you can choose to publish them at once.",
     "private": "Private",
     "public": "Public",
     "processing": "Preparing the recording",
@@ -250,6 +250,7 @@
     "youAreLive": "You are on the air",
     "waitingLong": "Waiting for the video from your broadcasting program",
     "waitingText": "Start the broadcast in your program. At first only you will see a preview, and you decide when to show it to viewers.",
+    "waitingPublicText": "Start broadcasting in your program. Viewers will see the stream at once.",
     "openLive": "Open the live panel",
     "connect": "Connect your broadcasting program",
     "server": "Server address",
@@ -264,6 +265,21 @@
     "alreadyActive": "You already have a stream prepared. You can create a new one when that one ends.",
     "privateText": "The live panel shows you a preview and lets you publish the stream.",
     "expired": "The stream stayed private for too long, so we have interrupted it. To go live again, copy the new key from the studio."
+  },
+  "publishing": {
+    "title": "What to publish at once",
+    "streams": "Streams",
+    "streamsText": "Viewers see your stream as soon as you start broadcasting, without a preview only for you.",
+    "recordings": "Recordings",
+    "recordingsText": "The recording of a public stream is public as soon as it is ready.",
+    "streamsAtOnce": "Viewers will see you from the first second",
+    "streamsAtOnceText": "Your stream is public as soon as you start broadcasting, and your followers get a notification at once.",
+    "streamsLater": "At first only you see your stream",
+    "streamsLaterText": "Viewers will see it only after you click “Make it public”.",
+    "recordingsAtOnce": "We will also publish the recording of a public stream for you.",
+    "recordingsLater": "The recording stays private until you publish it.",
+    "change": "Change in settings",
+    "failed": "Could not load the settings. Reload the page."
   },
   "live": {
     "title": "On the air",
@@ -449,6 +465,7 @@
       "username": "nick name",
       "email": "email mail address",
       "picture": "avatar image",
+      "publishing": "public private automatic vod",
       "moderators": "add",
       "signOut": "logout log out"
     }

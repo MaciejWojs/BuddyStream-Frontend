@@ -16,6 +16,8 @@
       </div>
     </div>
 
+    <PublishingBanner :publishing />
+
     <div class="columns">
       <BasePanel :title="$t('studio.willSee')">
         <StreamForm :stream :save />
@@ -39,7 +41,15 @@
           v-if="stream"
           icon="lucide:radio"
           :title="isPublic ? $t('studio.youAreLive') : live ? $t('live.onlyYou') : $t('studio.waitingLong')"
-          :text="isPublic ? $t('live.howToEnd') : live ? $t('studio.privateText') : $t('studio.waitingText')"
+          :text="
+            isPublic
+              ? $t('live.howToEnd')
+              : live
+                ? $t('studio.privateText')
+                : publishing.streams
+                  ? $t('studio.waitingPublicText')
+                  : $t('studio.waitingText')
+          "
         >
           <BaseButton v-if="live" to="/studio/live" variant="secondary">{{ $t('studio.openLive') }}</BaseButton>
         </BaseEmptyState>
@@ -63,7 +73,7 @@ definePageMeta({ middleware: 'auth', compactNav: true })
 const { t } = useI18n()
 useHead({ title: () => t('common.goLive') })
 
-const { stream, live, isPublic, ingest, ingestFailure, save, uploadThumbnail } = await useStudio()
+const { stream, live, isPublic, ingest, ingestFailure, publishing, save, uploadThumbnail } = await useStudio()
 </script>
 
 <style scoped>

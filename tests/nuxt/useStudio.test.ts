@@ -5,7 +5,12 @@ const { getOwnChannel, getIngest } = vi.hoisted(() => ({ getOwnChannel: vi.fn(),
 mockNuxtImport('useChannelsApi', () => () => ({ getOwn: getOwnChannel, getIngest }))
 mockNuxtImport('useStreamsApi', () => () => ({ publish: vi.fn() }))
 
-const channel = { id: 'channel', updatedAt: null, stream: { id: 'stream', status: 'live', privateUntil: null } }
+const channel = {
+  id: 'channel',
+  updatedAt: null,
+  publishing: { streams: false, recordings: false },
+  stream: { id: 'stream', status: 'live', privateUntil: null }
+}
 
 async function openStudio() {
   let studio!: Awaited<ReturnType<typeof useStudio>>

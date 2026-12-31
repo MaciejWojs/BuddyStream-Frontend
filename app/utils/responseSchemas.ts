@@ -50,6 +50,9 @@ const ownStreamSchema = z.object({
   publishedAt: z.string().nullable()
 })
 
+/** What is public at once, without the owner publishing it. */
+const publishingSchema = z.object({ streams: z.boolean(), recordings: z.boolean() })
+
 // Only these are used to parse. A schema made from a compiled one is not compiled.
 export const sessionSchema = z.compile(z.object({ accessToken: z.string() }))
 export const userSchema = z.compile(userSummarySchema.extend({ email: z.string() }))
@@ -74,6 +77,7 @@ export const ownChannelSchema = z.compile(
   z
     .object({
       id: z.string(),
+      publishing: publishingSchema,
       /** Changes with the stream key. */
       updatedAt: z.string().nullable(),
       stream: ownStreamSchema.nullable()
@@ -170,6 +174,7 @@ export type LiveStream = z.output<typeof liveStreamSchema>
 export type Recording = z.output<typeof recordingSchema>
 export type OwnRecording = z.output<typeof ownRecordingsSchema>[number]
 export type OwnChannel = NonNullable<z.output<typeof ownChannelSchema>>
+export type Publishing = z.output<typeof publishingSchema>
 export type ChannelIngest = z.output<typeof channelIngestSchema>
 export type StreamDetails = z.output<typeof streamDetailsSchema>
 export type RecordingDetails = z.output<typeof recordingDetailsSchema>
