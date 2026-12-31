@@ -40,6 +40,23 @@ test('people talk during a stream and the owner moderates', async ({ page: owner
   await expect(owner.locator('.message', { hasText: answer })).toBeVisible()
 })
 
+test('the chat works in a window of its own', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  await Promise.all([open(owner, path), open(viewer, path)])
+  const opened = viewer.waitForEvent('popup')
+  await viewer.getByRole('link', { name: 'Otwórz czat w osobnym oknie' }).click()
+  const popup = await opened
+  await expect(popup).toHaveURL(new RegExp(`${path}/chat$`))
+  await expect(popup.getByRole('banner')).toHaveCount(0)
+
+  const text = `Z okna ${username}`
+  const field = popup.getByRole('textbox', { name: 'Wiadomość' })
+  await field.fill(text)
+  await field.press('Enter')
+  await expect(owner.getByText(text)).toBeVisible()
+  await expect(viewer.getByText(text)).toBeVisible()
+})
+
 test('a viewer sees a new title at once', async ({ page: owner, browser }) => {
   const { page: viewer } = await newUser(browser, 'olek')
   await open(viewer, path)

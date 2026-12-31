@@ -11,6 +11,7 @@
         :moderation
         :permissions
       />
+      <ChatPopout v-if="popout" :stream-id="popout" />
       <ChatSettings v-model="settings" />
     </div>
 
@@ -63,6 +64,8 @@ type Chat = ReturnType<typeof useChat>
 
 const { messages, status, send, remove, permissions, moderation } = defineProps<{
   title?: string
+  /** The stream whose chat can be opened in a window of its own. */
+  popout?: string
   messages: ChatMessage[]
   status: Chat['status']['value']
   send?: Chat['send']
@@ -134,7 +137,10 @@ const block = (seconds: number) =>
 }
 
 h2 {
+  overflow: hidden;
   margin-right: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .large :deep(ol .body) {
