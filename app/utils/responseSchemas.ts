@@ -5,7 +5,7 @@ import { z } from 'zod'
  * Rules for what a user types are in the schemas of the forms.
  */
 
-const userSummarySchema = z.object({
+export const userSummarySchema = z.object({
   id: z.string(),
   username: z.string(),
   avatar_key: z.string().nullable(),

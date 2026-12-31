@@ -24,7 +24,7 @@ export function useChat(streamId: string, { onEnded, onChanged }: StreamListener
   const blockedUntil = ref<string | null>(null)
   const reactions = ref<StreamReactions>({ likes: 0, dislikes: 0, own: null })
 
-  const { socket, ask } = useChatSocket(streamId, {
+  const { socket, ask, listen } = useChatSocket(streamId, {
     onLost: () => {
       status.value = 'connecting'
     },
@@ -114,27 +114,27 @@ export function useChat(streamId: string, { onEnded, onChanged }: StreamListener
   }
 
   socket.on('connect', join)
-  socket.on('chat.message.sent', message => addChatMessage(messages.value, message))
-  socket.on('chat.message.edited', ({ id, body, updatedAt }) => {
+  listen('chat.message.sent', message => addChatMessage(messages.value, message))
+  listen('chat.message.edited', ({ id, body, updatedAt }) => {
     const message = messages.value.find(message => message.id === id)
     if (message) Object.assign(message, { body, updatedAt })
   })
-  socket.on('chat.message.deleted', ({ id }) => drop(id))
-  socket.on('chat.message.restored', message => insertChatMessage(messages.value, message))
-  socket.on('chat.reactions.changed', ({ likes, dislikes }) => Object.assign(reactions.value, { likes, dislikes }))
-  socket.on('chat.permissions.changed', changed => {
+  listen('chat.message.deleted', ({ id }) => drop(id))
+  listen('chat.message.restored', message => insertChatMessage(messages.value, message))
+  listen('chat.reactions.changed', ({ likes, dislikes }) => Object.assign(reactions.value, { likes, dislikes }))
+  listen('chat.permissions.changed', changed => {
     if (status.value === 'joined') permissions.value = changed
     else newerPermissions = changed
   })
   // The whole room hears about every block.
-  socket.on('chat.block.placed', ({ userId, expiresAt }) => {
+  listen('chat.block.placed', ({ userId, expiresAt }) => {
     if (userId === user.value?.id) setBlockedUntil(expiresAt)
   })
-  socket.on('chat.block.lifted', ({ userId }) => {
+  listen('chat.block.lifted', ({ userId }) => {
     if (userId === user.value?.id) setBlockedUntil(null)
   })
-  socket.on('stream.changed', stream => onChanged?.(stream))
-  socket.on('stream.ended', () => onEnded?.())
+  listen('stream.changed', stream => onChanged?.(stream))
+  listen('stream.ended', () => onEnded?.())
 
   return { messages, status, permissions, blockedUntil, reactions, join, send, remove, react, moderation }
 }
