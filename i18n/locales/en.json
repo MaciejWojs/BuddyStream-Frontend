@@ -242,7 +242,10 @@
     "unmute": "Unmute",
     "volume": "Volume",
     "fullscreen": "Full screen",
-    "preview": "Preview"
+    "preview": "Preview",
+    "resume": "Do you want to continue watching?",
+    "resumeFrom": "Continue from {time}",
+    "startOver": "Start over"
   },
   "endStream": {
     "ask": "Interrupt the stream?",
