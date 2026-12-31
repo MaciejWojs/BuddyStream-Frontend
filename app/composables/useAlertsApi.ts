@@ -1,10 +1,11 @@
 /** Alerts that OBS shows on the picture of the signed-in user's stream. */
 export function useAlertsApi() {
   const { read, send } = useSessionApi()
+  const { $i18n } = useNuxtApp()
 
   return {
-    /** One for each kind. */
-    getAll: () => read('/users/me/alerts', alertsSchema),
+    /** One for each kind. The backend translates the default messages. */
+    getAll: () => read('/users/me/alerts', alertsSchema, { query: { lang: $i18n.locale.value } }),
     change: (kind: AlertKind, body: { enabled: boolean; message: string; volume: number }) =>
       send(`/users/me/alerts/${kind}`, { method: 'PUT', body }),
     /** A GIF stays animated. Use it with `useImageUpload`. */

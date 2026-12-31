@@ -14,3 +14,21 @@ test('a test message shows also before the first stream and then disappears', as
   }).toPass()
   await expect(preview.getByRole('listitem')).toHaveCount(0, { timeout: 15_000 })
 })
+
+test('the pages for OBS are in the language of the site', async ({ page }) => {
+  await signUp(page, 'marta')
+  for (const [path, field] of [
+    ['/studio/chat', 'Adres czatu'],
+    ['/studio/alerts', 'Adres alertów']
+  ] as const) {
+    await open(page, path)
+    await expect(page.getByRole('textbox', { name: field })).toHaveValue(/\?lang=pl$/)
+    const preview = page.frameLocator('iframe').locator('html')
+    await expect(preview).toHaveAttribute('lang', 'pl')
+
+    await page.getByLabel('Język').selectOption('English')
+    await expect(page.locator('input[readonly]').first()).toHaveValue(/\?lang=en$/)
+    await expect(preview).toHaveAttribute('lang', 'en')
+    await page.getByLabel('Language').selectOption('Polski')
+  }
+})
