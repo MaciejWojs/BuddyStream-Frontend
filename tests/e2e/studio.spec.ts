@@ -35,7 +35,7 @@ test('shows a live stream to others only after its owner publishes it', async ({
   await signIn(streamer, publisher)
   await open(streamer, '/studio')
   const channel = (await streamer.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
-  const { page: viewer } = await newUser(browser, 'olek')
+  const { page: viewer, username } = await newUser(browser, 'olek')
   await open(viewer, channel)
   await expect(viewer.getByText('Teraz poza anteną')).toBeVisible()
   await viewer.getByRole('button', { name: 'Obserwuj' }).click()
@@ -52,4 +52,14 @@ test('shows a live stream to others only after its owner publishes it', async ({
   await expect(viewer.getByRole('button', { name: 'Powiadomienia, nowe: 1' })).toBeVisible()
   await open(viewer, channel)
   await expect(viewer.getByRole('link', { name: 'Dołącz do transmisji' })).toBeVisible()
+
+  // The same person on another device, which was not there when the stream started.
+  const elsewhere = await (await browser.newContext()).newPage()
+  await signIn(elsewhere, `${username}@example.com`)
+  await elsewhere.getByRole('button', { name: 'Powiadomienia, nowe: 1' }).click()
+  await expect(elsewhere.getByRole('link', { name: /^Nowa transmisja/ })).toBeVisible()
+  await elsewhere.keyboard.press('Escape')
+  await expect(elsewhere.getByRole('button', { name: 'Powiadomienia', exact: true })).toBeVisible()
+  await open(viewer, channel)
+  await expect(viewer.getByRole('button', { name: 'Powiadomienia', exact: true })).toBeVisible()
 })

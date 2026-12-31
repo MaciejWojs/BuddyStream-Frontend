@@ -329,7 +329,7 @@
     "title": "Powiadomienia",
     "unread": "Powiadomienia, nowe: {count}",
     "none": "Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.",
-    "live": "{name} jest na żywo"
+    "live": "Nowa transmisja: {name}"
   },
   "chat": {
     "restored": "Przywrócono wiadomość.",

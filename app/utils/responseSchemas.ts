@@ -162,11 +162,20 @@ export const imageProcessedSchema = z.compile(
   })
 )
 
-/** Data of the `stream_started` event. */
-export const streamStartedSchema = z.compile(
-  z.object({ streamId: z.string(), title: z.string(), startedAt: z.string(), owner: userSummarySchema })
-)
+const startedStreamSchema = z.object({
+  streamId: z.string(),
+  title: z.string(),
+  startedAt: z.string(),
+  owner: userSummarySchema
+})
 
+/** Data of the `stream_started` event. */
+export const streamStartedSchema = z.compile(startedStreamSchema)
+
+export const notificationsSchema = z.compile(startedStreamSchema.extend({ isRead: z.boolean() }).array())
+
+export type UserNotification = z.output<typeof notificationsSchema>[number]
+export type StartedStream = z.output<typeof streamStartedSchema>
 export type UserSummary = z.output<typeof userSummarySchema>
 export type User = z.output<typeof userSchema>
 export type ChannelSummary = z.output<typeof channelSummarySchema>

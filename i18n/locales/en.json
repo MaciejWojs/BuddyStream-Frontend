@@ -329,7 +329,7 @@
     "title": "Notifications",
     "unread": "Notifications, new: {count}",
     "none": "We will let you know when somebody you follow goes live.",
-    "live": "{name} is live"
+    "live": "{name} went live"
   },
   "chat": {
     "restored": "Message restored.",
