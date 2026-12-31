@@ -41,3 +41,18 @@ export async function signIn(page: Page, email: string, secret = password) {
   await page.getByRole('button', { name: 'Zaloguj się' }).click()
   await page.waitForURL('/')
 }
+
+/** In the same tab, without loading the page again, which would clear everything. Works in both languages. */
+export async function changeUser(page: Page, username: string) {
+  await page.getByRole('link', { name: /^(Twój kanał|Your channel)$/ }).click()
+  await page.getByRole('main').locator('a[href="/settings"]').click()
+  await page.getByRole('button', { name: /^(Wyloguj się|Sign out)$/ }).click()
+  await page.waitForURL('/login')
+  await page.getByLabel('E-mail').fill(`${username}@example.com`)
+  await page.getByLabel(/^(Hasło|Password)$/).fill(password)
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^(Zaloguj się|Sign in)$/ })
+    .click()
+  await page.waitForURL('/')
+}

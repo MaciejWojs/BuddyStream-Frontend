@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { newUser, open, password, signUp } from './helpers'
+import { changeUser, newUser, open, signUp } from './helpers'
 
 test('follows a channel, and takes it back when the backend fails', async ({ page, browser }) => {
   const { username } = await newUser(browser, 'marta')
@@ -49,19 +49,8 @@ test('shows everybody their own list after another person has used the same tab'
   const inSidebar = page.getByRole('navigation').getByText(marta)
   await expect(inSidebar).toBeVisible()
 
-  // Without loading the page again, which would clear everything.
-  const changeTo = async (username: string) => {
-    await page.getByRole('link', { name: 'Twój kanał' }).click()
-    await page.getByRole('link', { name: 'Ustawienia' }).click()
-    await page.getByRole('button', { name: 'Wyloguj' }).click()
-    await page.waitForURL('/login')
-    await page.getByLabel('E-mail').fill(`${username}@example.com`)
-    await page.getByLabel('Hasło', { exact: true }).fill(password)
-    await page.getByRole('button', { name: 'Zaloguj się' }).click()
-    await page.waitForURL('/')
-  }
-  await changeTo(other)
+  await changeUser(page, other)
   await expect(page.getByText('Nikogo jeszcze nie obserwujesz')).toBeVisible()
-  await changeTo(viewer)
+  await changeUser(page, viewer)
   await expect(inSidebar).toBeVisible()
 })
