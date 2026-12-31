@@ -53,9 +53,21 @@ const ownStreamSchema = z.object({
 /** What is public at once, without the owner publishing it. */
 const publishingSchema = z.object({ streams: z.boolean(), recordings: z.boolean() })
 
+const accountSchema = userSummarySchema.extend({ email: z.string() })
+
+const settingsSchema = z.object({
+  chatLarge: z.boolean(),
+  chatTimes: z.boolean(),
+  /** `null` until the user chooses one. */
+  language: z.enum(['en', 'pl']).nullable(),
+  notifiesStreams: z.boolean()
+})
+
 // Only these are used to parse. A schema made from a compiled one is not compiled.
 export const sessionSchema = z.compile(z.object({ accessToken: z.string() }))
-export const userSchema = z.compile(userSummarySchema.extend({ email: z.string() }))
+export const userSchema = z.compile(accountSchema.extend({ settings: settingsSchema }))
+/** After a change of the account, without the settings. */
+export const changedAccountSchema = z.compile(accountSchema)
 export const usersSchema = z.compile(userSummarySchema.array())
 export const permissionsSchema = z.compile(z.string().array())
 export const channelSummariesSchema = z.compile(channelSummarySchema.array())
@@ -178,6 +190,8 @@ export type UserNotification = z.output<typeof notificationsSchema>[number]
 export type StartedStream = z.output<typeof streamStartedSchema>
 export type UserSummary = z.output<typeof userSummarySchema>
 export type User = z.output<typeof userSchema>
+export type Account = z.output<typeof changedAccountSchema>
+export type UserSettings = User['settings']
 export type ChannelSummary = z.output<typeof channelSummarySchema>
 export type LiveStream = z.output<typeof liveStreamSchema>
 export type Recording = z.output<typeof recordingSchema>

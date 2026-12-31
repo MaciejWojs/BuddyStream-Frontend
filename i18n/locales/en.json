@@ -279,6 +279,15 @@
     "privateText": "The live panel shows you a preview and lets you publish the stream.",
     "expired": "The stream stayed private for too long, so we have interrupted it. To go live again, copy the new key from the studio."
   },
+  "preferences": {
+    "title": "Notifications and chat",
+    "notifiesStreams": "Notifications about streams",
+    "notifiesStreamsText": "We will let you know when somebody you follow goes live.",
+    "chatTimes": "Time of messages",
+    "chatTimesText": "In the chat you will see when each message came.",
+    "chatLarge": "Larger chat text",
+    "chatLargeText": "Messages in every chat will be easier to read."
+  },
   "publishing": {
     "title": "What to publish at once",
     "streams": "Streams",
@@ -491,6 +500,7 @@
       "alerts": "notifications",
       "chatOverlay": "overlay messages screen",
       "settings": "profile",
+      "preferences": "settings look text time",
       "createStream": "new start",
       "streamKey": "obs server address",
       "username": "nick name",

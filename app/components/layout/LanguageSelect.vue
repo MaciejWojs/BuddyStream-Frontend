@@ -5,10 +5,23 @@
 </template>
 
 <script setup lang="ts">
-const { locale, locales, setLocale } = useI18n()
+const { locale, locales, setLocale, t } = useI18n()
+const { isLoggedIn } = storeToRefs(useUserStore())
+const { change } = useSettingsStore()
+const { show } = useSnackbar()
 
-/** Also remembered in a cookie. */
-const language = computed({ get: () => locale.value, set: setLocale })
+/** Remembered in a cookie, and in the account of a signed-in user. */
+const language = computed({ get: () => locale.value, set: choose })
+
+async function choose(code: typeof locale.value) {
+  await setLocale(code)
+  if (!isLoggedIn.value) return
+  try {
+    await change('language', code)
+  } catch {
+    show(t('common.notSaved'))
+  }
+}
 </script>
 
 <style scoped>

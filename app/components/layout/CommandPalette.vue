@@ -208,6 +208,13 @@ function getUserCommands({ username }: User): Command[] {
     },
     {
       group: 'features',
+      label: 'preferences.title',
+      icon: 'lucide:sliders-horizontal',
+      to: '/settings#notifiesStreams',
+      words: 'palette.words.preferences'
+    },
+    {
+      group: 'features',
       label: 'publishing.title',
       icon: 'lucide:globe',
       to: '/settings#streams',

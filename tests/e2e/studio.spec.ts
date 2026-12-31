@@ -41,6 +41,13 @@ test('shows a live stream to others only after its owner publishes it', async ({
   await viewer.getByRole('button', { name: 'Obserwuj' }).click()
   await expect(viewer.getByRole('button', { name: 'Obserwujesz' })).toBeVisible()
 
+  const { page: quiet } = await newUser(browser, 'ola')
+  await open(quiet, channel)
+  await quiet.getByRole('button', { name: 'Obserwuj' }).click()
+  await open(quiet, '/settings')
+  await quiet.getByLabel('Powiadomienia o transmisjach').uncheck()
+  await expect(quiet.getByText('Zapisano.')).toBeVisible()
+
   await streamer.getByRole('link', { name: 'Otwórz panel transmisji' }).click()
   await expect(streamer.getByRole('heading', { name: 'Tylko ty widzisz tę transmisję' })).toBeVisible()
   await expect(streamer.getByText('Potem ją przerwiemy i zmienimy klucz')).toBeVisible()
@@ -52,6 +59,10 @@ test('shows a live stream to others only after its owner publishes it', async ({
   await expect(viewer.getByRole('button', { name: 'Powiadomienia, nowe: 1' })).toBeVisible()
   await open(viewer, channel)
   await expect(viewer.getByRole('link', { name: 'Dołącz do transmisji' })).toBeVisible()
+  await quiet.reload()
+  await quiet.getByRole('button', { name: 'Powiadomienia', exact: true }).click()
+  await expect(quiet.getByText('Damy znać, gdy ktoś, kogo obserwujesz, zacznie nadawać.').last()).toBeVisible()
+  await expect(quiet.getByRole('link', { name: /^Nowa transmisja/ })).toBeHidden()
 
   // The same person on another device, which was not there when the stream started.
   const elsewhere = await (await browser.newContext()).newPage()
