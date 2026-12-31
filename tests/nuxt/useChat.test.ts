@@ -179,6 +179,17 @@ describe('useChat', () => {
     expect(chat.blockedUntil.value).toBeNull()
   })
 
+  it('shows nothing of an answer or an event that it does not understand', async () => {
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const chat = await openChat({ messages: [{ ...message, body: null }] })
+    expect(chat.status.value).toBe('failed')
+    expect(chat.messages.value).toEqual([])
+
+    await expect(receive('chat.message.sent', { id: 'message' })).rejects.toThrow()
+    expect(chat.messages.value).toEqual([])
+    expect(report).toHaveBeenCalledTimes(2)
+  })
+
   it('renews the session when the backend refuses the token', async () => {
     await openChat()
     socket.connect.mockClear()

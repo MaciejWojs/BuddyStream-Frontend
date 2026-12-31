@@ -1,22 +1,24 @@
 import { io, type Socket } from 'socket.io-client'
 
-type ClientEvents = Record<string, (data: object, ack: (result: object) => void) => void>
-
 /** The connection to the chat, open for as long as the component is mounted. Renews the session when it expires. */
 export function useChatSocket(streamId: string, { onLost, onFailed }: { onLost: () => void; onFailed: () => void }) {
   const refresh = useRefresh()
 
-  const socket: Socket<ChatServerEvents, ClientEvents> = io(new URL(useRuntimeConfig().public.apiBase).origin, {
+  const socket: Socket = io(new URL(useRuntimeConfig().public.apiBase).origin, {
     autoConnect: false,
     transports: ['websocket'],
     withCredentials: true
   })
 
   /** Throws a `ChatError` when the backend refuses. Without an ack there would be no answer to an invalid payload. */
-  async function ask<Name extends keyof ChatCommands>(name: Name, data: ChatCommands[Name][0]) {
-    const result = await socket.timeout(5000).emitWithAck(name as string, { streamId, ...data })
+  async function ask<Name extends keyof ChatCommands>(name: Name, data: ChatCommands[Name]): Promise<ChatAnswer<Name>> {
+    const result = await socket.timeout(5000).emitWithAck(name, { streamId, ...data })
     if ('code' in result) throw result
-    return result as ChatCommands[Name][1]
+    return parseResponse(chatAnswers[name], result) as ChatAnswer<Name>
+  }
+
+  function listen<Name extends keyof typeof chatEvents>(name: Name, listener: (data: ChatEvent<Name>) => void) {
+    socket.on(name as string, (data: unknown) => listener(parseResponse(chatEvents[name], data) as ChatEvent<Name>))
   }
 
   // The backend disconnects the socket when the access token expires, and then refuses the old token.
@@ -39,5 +41,5 @@ export function useChatSocket(streamId: string, { onLost, onFailed }: { onLost: 
   onMounted(() => socket.connect())
   onBeforeUnmount(() => socket.disconnect())
 
-  return { socket, ask }
+  return { socket, ask, listen }
 }
