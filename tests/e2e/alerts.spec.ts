@@ -6,7 +6,7 @@ import { newUser, open, signUp } from './helpers'
 async function openInObs(page: Page) {
   const address = await page.getByRole('textbox', { name: 'Adres alertów' }).inputValue()
   const obs = await (await page.context().browser()!.newContext()).newPage()
-  const connected = obs.waitForResponse(response => response.url().endsWith('/events'))
+  const connected = obs.waitForResponse(response => response.url().includes('/events?lang=pl'))
   await obs.goto(address)
   await connected
   return obs
