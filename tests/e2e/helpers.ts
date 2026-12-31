@@ -4,9 +4,10 @@ import type { Browser, Page } from '@playwright/test'
 
 export const password = 'Bardzo-Dlugie-Haslo-7391!'
 
-// The accounts from `startBackend.ts`. The owner and the streamer are live.
+// The accounts from `startBackend.ts`. The owner and the streamer are live. The publisher is too, but in private.
 export const owner = 'owner@example.com'
 export const streamer = 'streamer@example.com'
+export const publisher = 'publisher@example.com'
 export const admin = 'guardian@example.com'
 
 /** Before that, a form would be sent without JavaScript. */

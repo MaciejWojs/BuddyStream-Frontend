@@ -39,17 +39,17 @@ const openReactions = (own: StreamReaction | null, react = vi.fn(async () => {})
   mountSuspended(StreamReactions, { props: { reactions: { likes: 12, dislikes: 3, own }, react } })
 
 describe('EndStream', () => {
-  const open = async (end: () => Promise<unknown>, own = false) => {
-    const wrapper = await mountSuspended(EndStream, { props: { end, own } })
+  const open = async (end: () => Promise<unknown>) => {
+    const wrapper = await mountSuspended(EndStream, { props: { end } })
     await wrapper.get('button').trigger('click')
     return { wrapper, dialog: wrapper.get('dialog') }
   }
 
   it('asks before it ends the stream', async () => {
     const end = vi.fn(async () => {})
-    const { dialog } = await open(end, true)
+    const { dialog } = await open(end)
     expect(end).not.toHaveBeenCalled()
-    expect(dialog.text()).toContain('Zatrzymaj też nadawanie w programie')
+    expect(dialog.text()).toContain('klucz przestanie działać')
 
     await dialog.findAll('button').at(-1)!.trigger('click')
     await flushPromises()

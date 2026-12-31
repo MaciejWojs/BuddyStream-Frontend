@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { newUser, open, owner as ownerEmail, signIn } from './helpers'
+import { admin as adminEmail, newUser, open, owner as ownerEmail, signIn } from './helpers'
 
 let path: string
 test.beforeEach(async ({ page }) => {
@@ -173,14 +173,20 @@ test('a message sent again after a lost answer appears once', async ({ page: own
   await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
 })
 
-// The last one, because afterwards nobody is live.
-test('the owner ends the stream', async ({ page: owner, browser }) => {
+// The last one, because afterwards the owner is not live.
+test('an administrator interrupts the stream', async ({ page: owner, browser }) => {
   const { page: viewer } = await newUser(browser, 'olek')
   await open(viewer, path)
+  await expect(viewer.getByRole('button', { name: 'Przerwij transmisję' })).toBeHidden()
   await open(owner, '/studio/live')
+  await expect(owner.getByText('zatrzymaj nadawanie w programie')).toBeVisible()
+  const admin = await (await browser.newContext()).newPage()
+  await signIn(admin, adminEmail)
+  await open(admin, path)
 
-  await owner.getByRole('button', { name: 'Zakończ transmisję' }).click()
-  await owner.getByRole('dialog').getByRole('button', { name: 'Zakończ transmisję' }).click()
-  await owner.waitForURL('/studio')
+  await admin.getByRole('button', { name: 'Przerwij transmisję' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Przerwij transmisję' }).click()
+
   await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
+  await owner.waitForURL('/studio')
 })

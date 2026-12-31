@@ -2,11 +2,6 @@
   <WatchLayout :item="stream">
     <template #video>
       <VideoPlayer v-if="stream?.status === 'live'" :item="stream" />
-      <div v-else-if="stream?.status === 'ready'" class="notice">
-        <Icon name="lucide:radio" size="2.5rem" aria-hidden="true" />
-        <h2>{{ $t('watch.soon') }}</h2>
-        <p>{{ $t('watch.soonText') }}</p>
-      </div>
       <div v-else class="notice">
         <Icon :name="stream ? 'lucide:clock' : 'lucide:radio'" size="2.5rem" aria-hidden="true" />
         <template v-if="stream">
@@ -25,7 +20,7 @@
 
     <template #actions>
       <StreamReactions v-if="stream?.status === 'live'" :reactions :react :disabled="status !== 'joined'" />
-      <span v-if="stream?.status === 'live' && stream.startedAt">
+      <span v-if="stream?.status === 'live'">
         {{ $t('watch.onAir') }} <BaseElapsedTime :since="stream.startedAt" />
       </span>
       <EndStream v-if="canInterrupt" :end />
@@ -69,18 +64,8 @@ const { messages, status, permissions, blockedUntil, reactions, join, send, remo
   }
 })
 
-// Nothing tells the page that a stream has started, only that it has changed or ended. Later this reads the viewers.
-usePolling(
-  stream,
-  () => streams.get(id),
-  () => (stream.value?.status === 'ready' ? 5000 : 30_000)
-)
-watch(
-  () => stream.value?.status,
-  status => {
-    if (status === 'live') join()
-  }
-)
+// For the number of viewers. The chat tells the page about the changes and the end.
+usePolling(stream, () => streams.get(id))
 
 const { can } = usePermissions()
 const canInterrupt = computed(() => {

@@ -2,13 +2,17 @@
   <div v-if="stream" class="studio">
     <div class="content">
       <header>
-        <StatusBadge live />
-        <h1>{{ $t('watch.onAir') }} <BaseElapsedTime v-if="stream.startedAt" :since="stream.startedAt" /></h1>
-        <EndStream own :end />
+        <StatusBadge :live="isPublic" :label="$t('live.private')" />
+        <h1 v-if="stream.publishedAt">{{ $t('watch.onAir') }} <BaseElapsedTime :since="stream.publishedAt" /></h1>
+        <h1 v-else>{{ $t('live.onlyYou') }}</h1>
+        <BaseButton v-if="!isPublic" icon="lucide:globe" :pending @click="show">{{ $t('live.publish') }}</BaseButton>
       </header>
+      <p v-if="stream.privateUntil" class="hint">{{ $t('live.limit', { end: formatEnd(stream.privateUntil) }) }}</p>
+      <p v-else class="hint">{{ $t('live.howToEnd') }}</p>
 
       <div class="overview">
-        <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
+        <VideoPlayer v-if="stream.playbackUrl" preview :item="stream" />
+        <StreamThumbnail v-else :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
         <dl>
           <div class="live">
             <dt>{{ $t('statistics.viewers') }}</dt>
@@ -49,7 +53,7 @@ definePageMeta({ middleware: 'auth', compactNav: true })
 const { t } = useI18n()
 useHead({ title: () => t('live.title') })
 
-const { stream, live, save, uploadThumbnail, end } = await useStudio()
+const { stream, live, isPublic, save, uploadThumbnail, publish } = await useStudio()
 if (!live.value) await navigateTo('/studio')
 watch(live, () => navigateTo('/studio'))
 
@@ -57,6 +61,21 @@ const { statistics } = useLiveStatistics()
 
 const id = stream.value?.id ?? ''
 const { messages, status, permissions, join, send, remove, moderation } = useChat(id)
+// The chat opens together with the stream.
+watch(isPublic, () => join())
+
+const snackbar = useSnackbar()
+const pending = ref(false)
+async function show() {
+  pending.value = true
+  try {
+    await publish()
+  } catch (error) {
+    snackbar.show(describeApiError(error, { 'stream.status.not_live': t('endStream.over') }))
+  } finally {
+    pending.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -84,6 +103,11 @@ header {
 
 h1 {
   margin-right: auto;
+}
+
+.hint {
+  max-width: 48rem;
+  color: var(--color-text-muted);
 }
 
 .overview {

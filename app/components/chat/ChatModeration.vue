@@ -8,7 +8,7 @@
       <ul v-if="blocks.length">
         <li v-for="{ userId, user, expiresAt } in blocks" :key="userId">
           <p>
-            <strong>{{ user.username }}</strong> {{ $t('chat.until', { end: formatBlockEnd(expiresAt) }) }}
+            <strong>{{ user.username }}</strong> {{ $t('chat.until', { end: formatEnd(expiresAt) }) }}
           </p>
           <BaseButton
             variant="secondary"

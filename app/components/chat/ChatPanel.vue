@@ -45,7 +45,7 @@
       </template>
     </i18n-t>
     <p v-else-if="blockedUntil" class="footer" role="status">
-      {{ $t('chat.blockedUntil', { end: formatBlockEnd(blockedUntil) }) }}
+      {{ $t('chat.blockedUntil', { end: formatEnd(blockedUntil) }) }}
     </p>
     <ChatComposer v-else v-model:failure="failure" class="footer" :status :send="send!" />
 
@@ -111,7 +111,7 @@ const block = (seconds: number) =>
     const { id, username } = blockTarget.value!
     const end = await moderation!.block(id, seconds)
     return {
-      text: t('chat.blocked', { name: username, end: formatBlockEnd(end) }),
+      text: t('chat.blocked', { name: username, end: formatEnd(end) }),
       action: () => moderation!.unblock(id)
     }
   })

@@ -9,6 +9,7 @@ export async function useStudio() {
   const { data: channel, error } = own
   const stream = computed(() => channel.value?.stream)
   const live = computed(() => stream.value?.status === 'live')
+  const isPublic = computed(() => !!stream.value?.publishedAt)
   // Nothing tells the page that the stream has started or ended.
   usePolling(channel, channels.getOwn, CHECK_MS)
 
@@ -28,8 +29,8 @@ export async function useStudio() {
     channel.value = await channels.getOwn()
   }
 
-  async function end() {
-    await streams.end(stream.value!.id)
+  async function publish() {
+    await streams.publish(stream.value!.id)
     channel.value = await channels.getOwn()
   }
 
@@ -51,13 +52,17 @@ export async function useStudio() {
     }
   }
   // Only in the browser, so that the key is never a part of the page.
-  // An administrator who ends the stream replaces the key too.
   if (import.meta.client) {
-    watchImmediate([() => channel.value?.id, () => stream.value?.id], ([channelId]) => loadIngest(channelId))
+    watchImmediate([() => channel.value?.id, () => channel.value?.updatedAt], ([channelId]) => loadIngest(channelId))
   }
+
+  const { show } = useSnackbar()
+  watch(stream, (now, before) => {
+    if (!now && before?.privateUntil && new Date(before.privateUntil) <= new Date()) show(translate('studio.expired'))
+  })
 
   await own
   // Otherwise it would look as if there were no channel yet.
   if (error.value) throw createError({ status: 500, message: translate('channel.failed'), fatal: true })
-  return { stream, live, ingest, ingestFailure, save, uploadThumbnail, end }
+  return { stream, live, isPublic, ingest, ingestFailure, save, uploadThumbnail, publish }
 }
