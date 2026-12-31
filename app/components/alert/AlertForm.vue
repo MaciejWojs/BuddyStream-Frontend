@@ -34,12 +34,16 @@ const hint = 'W miejscu {nick} pojawi się nazwa użytkownika.'
 const enabled = ref(alert.enabled)
 const volume = ref(alert.volume)
 // The name of the field is also its id, and there are more of these forms on the page.
-const { handleSubmit, isSubmitting } = useForm<Record<string, string>>({
+const { handleSubmit, isSubmitting, values } = useForm<Record<string, string>>({
   validationSchema: z.object({ [alert.kind]: alertMessageSchema }),
   initialValues: { [alert.kind]: alert.message }
 })
 const message = ref('')
 const failed = ref(false)
+// It would say that the new version is saved.
+watch([enabled, volume, values], () => {
+  message.value = ''
+})
 
 const submit = handleSubmit(async body => {
   message.value = ''

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const ALERT_MESSAGE_LIMIT = 200
+export const ALERT_MESSAGE_LIMIT = 100
 
 export const alertTitles = {
   follow: 'Nowy obserwujący',

@@ -38,6 +38,8 @@ test('the streamer changes what an alert says and turns it off', async ({ page, 
   await panel.getByLabel('Pokazuj ten alert').uncheck()
   await panel.getByRole('button', { name: 'Zapisz' }).click()
   await expect(panel.getByRole('status')).toHaveText('Zapisano.')
+  await panel.getByRole('slider', { name: 'Głośność dźwięku' }).fill('110')
+  await expect(panel.getByRole('status')).toBeEmpty()
 
   const { page: viewer } = await newUser(browser, 'widz')
   await open(viewer, `/channels/${username}`)
@@ -51,6 +53,23 @@ test('the streamer changes what an alert says and turns it off', async ({ page, 
   await expect(panel.getByLabel('Treść')).toHaveValue('Witaj, {nick}!')
   await expect(panel.getByLabel('Pokazuj ten alert')).not.toBeChecked()
   await expect(page.locator('section').filter({ hasText: 'Blokada na czacie' }).getByRole('checkbox')).not.toBeChecked()
+})
+
+test('the longest alert fits in a small source in OBS', async ({ page }) => {
+  const username = await signUp(page, 'a'.repeat(21))
+  expect(username).toHaveLength(30)
+  await open(page, '/studio/alerts')
+  const obs = await openInObs(page)
+  await obs.setViewportSize({ width: 400, height: 300 })
+  const panel = page.locator('section').filter({ hasText: 'Nowy obserwujący' })
+  await panel.getByLabel('Treść').fill('{nick}'.padEnd(100, ' szeroka'))
+  await panel.getByRole('button', { name: 'Zapisz' }).click()
+  await expect(panel.getByRole('status')).toHaveText('Zapisano.')
+
+  await panel.getByRole('button', { name: 'Wyślij próbny alert' }).click()
+  await expect(obs.getByText(username)).toBeVisible()
+  await expect(obs.locator('.alert')).toBeInViewport({ ratio: 1 })
+  expect(await obs.evaluate(() => document.documentElement.scrollHeight)).toBe(300)
 })
 
 test('an alert has a GIF until the streamer removes it', async ({ page }) => {
