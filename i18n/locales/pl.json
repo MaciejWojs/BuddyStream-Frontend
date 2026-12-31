@@ -130,10 +130,23 @@
     "failedList": "Nie udało się pobrać nagrań",
     "failedListText": "Odśwież stronę za chwilę.",
     "none": "Nie ma jeszcze nagrań",
-    "noneText": "Nagranie pojawia się po zakończonej transmisji.",
+    "noneText": "Nagranie pojawia się, gdy po transmisji nadawca je udostępni.",
     "failed": "Nie udało się pobrać nagrania",
     "notFound": "Nie ma takiego nagrania",
     "date": "Nagranie z {date}."
+  },
+  "ownRecordings": {
+    "title": "Twoje nagrania",
+    "text": "Nowe nagranie widzisz tylko ty, dopóki nie udostępnisz go widzom.",
+    "private": "Niepubliczne",
+    "public": "Publiczne",
+    "processing": "Przygotowujemy nagranie",
+    "failed": "Nagranie się nie udało",
+    "hide": "Ukryj przed widzami",
+    "delete": "Usuń nagranie",
+    "ask": "Usunąć nagranie „{title}”?",
+    "warning": "Nie da się tego cofnąć. Nagranie zniknie dla widzów i dla ciebie.",
+    "noneText": "Pojawi się tu po każdej zakończonej transmisji."
   },
   "following": {
     "none": "Nikogo jeszcze nie obserwujesz",
@@ -194,7 +207,7 @@
   },
   "watch": {
     "ended": "Transmisja się skończyła",
-    "endedText": "Nagranie, jeśli powstało, pojawi się na kanale po kilku minutach.",
+    "endedText": "Nagranie pojawi się na kanale, jeśli nadawca je udostępni.",
     "toChannel": "Przejdź na kanał",
     "onAir": "Na antenie:",
     "chatClosed": "Czat zamknięto razem z transmisją.",
@@ -428,6 +441,7 @@
       "channel": "profil",
       "studio": "studio transmisja",
       "statistics": "widzowie",
+      "ownRecordings": "wideo powtórki vod udostępnij usuń",
       "alerts": "powiadomienia",
       "settings": "profil",
       "createStream": "nowa zacznij",

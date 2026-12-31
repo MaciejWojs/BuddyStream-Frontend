@@ -58,6 +58,17 @@ export const permissionsSchema = z.compile(z.string().array())
 export const channelSummariesSchema = z.compile(channelSummarySchema.array())
 export const liveStreamsSchema = z.compile(liveStreamSchema.array())
 export const recordingsSchema = z.compile(recordingSchema.array())
+export const ownRecordingsSchema = z.compile(
+  recordingSchema
+    .pick({ id: true, title: true, startedAt: true, thumbnail_key: true, thumbnail_placeholder: true })
+    .extend({
+      status: z.enum(['processing', 'ready', 'failed']),
+      durationMs: z.number().nullable(),
+      /** Until then only the owner sees it. */
+      publishedAt: z.string().nullable()
+    })
+    .array()
+)
 export const createdChannelSchema = z.compile(z.object({ id: z.string() }))
 export const ownChannelSchema = z.compile(
   z
@@ -157,6 +168,7 @@ export type User = z.output<typeof userSchema>
 export type ChannelSummary = z.output<typeof channelSummarySchema>
 export type LiveStream = z.output<typeof liveStreamSchema>
 export type Recording = z.output<typeof recordingSchema>
+export type OwnRecording = z.output<typeof ownRecordingsSchema>[number]
 export type OwnChannel = NonNullable<z.output<typeof ownChannelSchema>>
 export type ChannelIngest = z.output<typeof channelIngestSchema>
 export type StreamDetails = z.output<typeof streamDetailsSchema>

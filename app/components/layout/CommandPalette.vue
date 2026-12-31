@@ -145,6 +145,13 @@ function getUserCommands({ username }: User): Command[] {
     },
     {
       group: 'pages',
+      label: 'ownRecordings.title',
+      icon: 'lucide:film',
+      to: '/studio/recordings',
+      words: 'palette.words.ownRecordings'
+    },
+    {
+      group: 'pages',
       label: 'common.alerts',
       icon: 'lucide:bell-ring',
       to: '/studio/alerts',
