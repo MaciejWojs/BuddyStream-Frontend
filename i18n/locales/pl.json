@@ -16,6 +16,7 @@
     "search": "Szukaj",
     "statistics": "Statystyki",
     "alerts": "Alerty w OBS",
+    "chatOverlay": "Czat w OBS",
     "settings": "Ustawienia konta",
     "goLive": "Nadawaj",
     "stream": "Transmisja",
@@ -432,6 +433,17 @@
       "ban": "Blokada na czacie"
     }
   },
+  "chatOverlay": {
+    "add": "Dodaj czat do OBS",
+    "address": "Adres czatu",
+    "step2": "Wklej adres i ustaw rozmiar okna czatu, np. 400 na 600.",
+    "note": "Adres jest ten sam przy każdej transmisji. Po zmianie nazwy użytkownika wklej w OBS nowy. Czcionkę i kolory zmienisz tam polem „Własny CSS”.",
+    "previewTitle": "Podgląd czatu",
+    "previewText": "Wiadomości pojawią się tu i w OBS, gdy transmisja będzie publiczna. Próbna wiadomość znika po 10 sekundach. Jeśli nadajesz, zobaczą ją też widzowie.",
+    "test": "Wyślij próbną wiadomość",
+    "example": "Tak wygląda wiadomość na czacie.",
+    "testFailed": "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę."
+  },
   "palette": {
     "title": "Szukaj stron i funkcji",
     "field": "Strona lub funkcja",
@@ -460,6 +472,7 @@
       "statistics": "widzowie",
       "ownRecordings": "wideo powtórki vod udostępnij usuń",
       "alerts": "powiadomienia",
+      "chatOverlay": "nakładka wiadomości ekran",
       "settings": "profil",
       "createStream": "nowa zacznij",
       "streamKey": "obs serwer adres",

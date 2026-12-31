@@ -190,6 +190,33 @@ test('a message sent again after a lost answer appears once', async ({ page: own
   await expect(owner.locator('.message', { hasText: text })).toHaveCount(1)
 })
 
+test('OBS shows the chat of a live stream', async ({ page: owner, browser }) => {
+  const { page: viewer, username } = await newUser(browser, 'olek')
+  await open(viewer, path)
+  const write = async (text: string) => {
+    await viewer.getByRole('textbox', { name: 'Wiadomość' }).fill(text)
+    await viewer.getByRole('button', { name: 'Wyślij' }).click()
+  }
+  await write(`Przed OBS ${username}`)
+  await expect(viewer.locator('.message', { hasText: 'Przed OBS' })).toBeVisible()
+
+  // OBS opens the address without an account.
+  await owner.getByRole('link', { name: 'Czat w OBS' }).click()
+  const address = await owner.getByRole('textbox', { name: 'Adres czatu' }).inputValue()
+  const obs = await (await browser.newContext()).newPage()
+  await obs.goto(address)
+  await expect(obs.getByText(`Przed OBS ${username}`)).toBeVisible()
+  await write(`<b>Teraz</b> ${username}`)
+  const message = obs.getByRole('listitem').filter({ hasText: `<b>Teraz</b> ${username}` })
+  await expect(message).toContainText(username)
+
+  const seen = viewer.locator('.message', { hasText: 'Teraz' })
+  await seen.hover()
+  await seen.getByRole('button', { name: 'Usuń wiadomość' }).click()
+  await expect(message).toBeHidden()
+  await expect(obs.getByText(`Przed OBS ${username}`)).toBeVisible()
+})
+
 // The last one, because afterwards the owner is not live.
 test('an administrator interrupts the stream', async ({ page: owner, browser }) => {
   const { page: viewer } = await newUser(browser, 'olek')

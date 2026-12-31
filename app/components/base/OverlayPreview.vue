@@ -1,10 +1,10 @@
 <template>
-  <!-- The same page that OBS opens, so it shows also the alerts that come in the meantime. -->
-  <iframe :src="address" :title="$t('alerts.previewTitle')" />
+  <!-- The same page that OBS opens, so it shows also what comes in the meantime. -->
+  <iframe :src="address" :title />
 </template>
 
 <script setup lang="ts">
-defineProps<{ address: string }>()
+defineProps<{ address: string; title: string }>()
 </script>
 
 <style scoped>
