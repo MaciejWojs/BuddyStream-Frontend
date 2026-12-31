@@ -1,8 +1,18 @@
 /** Channels that the signed-in user follows, from `GET /users/me/following`. */
 export const useFollowingStore = defineStore('following', () => {
   const { read, send } = useSessionApi()
+  const { user } = storeToRefs(useUserStore())
   const items = ref<ChannelSummary[]>([])
   const ids = computed(() => items.value.map(({ owner }) => owner.id))
+
+  // The next user of this tab must not see it.
+  watch(
+    () => user.value?.id,
+    () => {
+      items.value = []
+    },
+    { flush: 'sync' }
+  )
 
   /** Changes that the backend has not confirmed yet. */
   const pending = new Set<string>()
