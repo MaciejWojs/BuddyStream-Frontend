@@ -100,4 +100,18 @@ li {
   margin-bottom: 0.75rem;
   color: var(--color-error-text);
 }
+
+@media (width < 48rem), (height < 30rem) {
+  li {
+    gap: 0.5rem;
+  }
+
+  /* A hit area of 44px that takes no room, and a long name in full. */
+  li :deep(a) {
+    margin-block: -0.625rem;
+    padding-block: 0.625rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
 </style>

@@ -168,7 +168,8 @@ function onTimeUpdate() {
 }
 
 const root = useTemplateRef('player')
-const { toggle } = useFullscreen(root)
+// Safari on iPhone has it only for the video itself.
+const { toggle } = useFullscreen(computed(() => (root.value?.requestFullscreen ? root.value : video.value)))
 
 const skip = (seconds: number) => seek(clamp(time.value + seconds, duration.value))
 // Up and down only when the focus is in the player, because elsewhere they scroll the page.
@@ -303,6 +304,21 @@ input {
 .volume {
   width: 5rem;
   margin-right: 0.5rem;
+}
+
+/* Phones have buttons for the volume, and iOS ignores the slider. */
+@media (hover: none) {
+  .controls {
+    padding-top: 1.25rem;
+  }
+
+  input {
+    height: 2.75rem;
+  }
+
+  .volume {
+    display: none;
+  }
 }
 
 input::-webkit-slider-thumb {

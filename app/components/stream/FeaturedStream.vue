@@ -54,4 +54,25 @@ const { variant = 'primary' } = defineProps<{
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (width < 48rem), (height < 30rem) {
+  .details {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* The name of the streamer: a hit area of 44px that takes no room, and a long name in full. */
+  .details :deep(.user a) {
+    margin-block: -0.625rem;
+    padding-block: 0.625rem;
+    white-space: normal;
+  }
+}
+
+@media (height < 30rem) {
+  .featured {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
 </style>

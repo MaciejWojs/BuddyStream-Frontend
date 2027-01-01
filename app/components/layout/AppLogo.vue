@@ -14,6 +14,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 2.75rem;
   color: var(--color-text);
   font: 600 1.25rem/1.3 var(--font-heading);
 }

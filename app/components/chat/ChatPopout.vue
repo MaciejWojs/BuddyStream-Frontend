@@ -36,4 +36,11 @@ a {
 a:hover {
   background: var(--color-raised);
 }
+
+/* A phone has no windows to put side by side. */
+@media (hover: none) {
+  a {
+    display: none;
+  }
+}
 </style>

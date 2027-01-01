@@ -39,6 +39,7 @@ const empty = computed(() => !results.value || Object.values(results.value).ever
 <style scoped>
 .results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 

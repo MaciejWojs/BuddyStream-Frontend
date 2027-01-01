@@ -97,6 +97,7 @@ h1 {
 
 .column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -115,6 +116,16 @@ h1 {
 @media (width < 48rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .picture {
+    flex-wrap: wrap;
+  }
+
+  .picture > div {
+    flex: 1 1 12rem;
   }
 }
 </style>

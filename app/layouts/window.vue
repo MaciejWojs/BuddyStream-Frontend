@@ -9,6 +9,6 @@
 main {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  height: 100vh;
+  height: 100dvh;
 }
 </style>

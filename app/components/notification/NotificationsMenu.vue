@@ -60,7 +60,8 @@ watch(latest, show)
 [popover] {
   inset: 4.75rem 1.5rem auto auto;
   width: 25rem;
-  max-height: calc(100vh - 6rem);
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 6rem);
   padding: 0.5rem;
   border: 1px solid var(--color-line);
   border-radius: 1rem;
@@ -114,5 +115,18 @@ ul {
   border-radius: 1rem;
   background: var(--color-surface);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+}
+
+@media (width < 48rem), (height < 30rem) {
+  [popover] {
+    inset: calc(4rem + env(safe-area-inset-top)) 0.5rem auto auto;
+  }
+
+  /* Above the bar with the links. */
+  .toast {
+    left: 0.5rem;
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    width: min(22rem, calc(100vw - 1rem));
+  }
 }
 </style>

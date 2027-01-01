@@ -104,4 +104,14 @@ form > .button {
   height: 3rem;
   margin-bottom: 1.5rem;
 }
+
+@media (width < 48rem), (height < 30rem) {
+  li :deep(.user) {
+    overflow-wrap: anywhere;
+  }
+
+  li :deep(a) {
+    white-space: normal;
+  }
+}
 </style>

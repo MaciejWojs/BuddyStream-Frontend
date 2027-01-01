@@ -7,6 +7,7 @@
     @click="open"
   >
     <span class="visually-hidden">{{ $t('palette.title') }}</span>
+    <Icon name="lucide:search" size="1.25rem" aria-hidden="true" />
     <kbd>{{ formatForDisplay(HOTKEY, { platform }) }}</kbd>
   </button>
 
@@ -320,6 +321,11 @@ function simplify(text: string) {
   cursor: pointer;
 }
 
+/* Only on a phone, where the field in the header has no room. */
+.hint > :deep(svg) {
+  display: none;
+}
+
 kbd {
   padding: 0.125rem 0.5rem;
   border: 1px solid var(--color-line);
@@ -413,9 +419,37 @@ small {
   background: var(--color-raised);
 }
 
-@media (width < 48rem) {
+@media (width < 48rem), (height < 30rem) {
   .hint {
+    position: static;
+    display: grid;
+    width: 2.75rem;
+    padding: 0;
+    color: inherit;
+    place-items: center;
+  }
+
+  .hint > :deep(svg) {
+    display: block;
+  }
+
+  kbd {
     display: none;
+  }
+
+  /* The keyboard takes the lower half. */
+  dialog {
+    margin-top: calc(0.5rem + env(safe-area-inset-top));
+    max-height: calc(100dvh - 1rem);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [role='listbox'] {
+    max-height: none;
   }
 }
 </style>

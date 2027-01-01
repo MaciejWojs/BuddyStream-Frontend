@@ -59,4 +59,11 @@ input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
 }
+
+/* The palette searches too. */
+@media (width < 48rem), (height < 30rem) {
+  form {
+    display: none;
+  }
+}
 </style>

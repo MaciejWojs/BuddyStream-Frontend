@@ -48,9 +48,15 @@ async function toggle(name: 'chatTimes' | 'chatLarge', { target }: Event) {
   accent-color: var(--color-brand);
 }
 
-@media (width < 60rem) {
+@media (width < 60rem), (height < 30rem) {
   [popover] {
-    inset: auto 1rem 1rem auto;
+    inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)) auto;
+  }
+}
+
+@media (hover: none) {
+  [popover] label {
+    min-height: 2.75rem;
   }
 }
 </style>

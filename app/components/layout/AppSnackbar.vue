@@ -23,7 +23,7 @@ function undo() {
 .snackbar {
   position: fixed;
   z-index: 2;
-  bottom: var(--snackbar-bottom, 1.5rem);
+  bottom: calc(var(--snackbar-bottom, 1.5rem) + env(safe-area-inset-bottom));
   left: 50%;
   display: flex;
   align-items: center;
@@ -53,5 +53,13 @@ function undo() {
 
 .snackbar > :deep(button:hover) {
   background: rgb(128 128 128 / 30%);
+}
+
+/* Above the bar with the links. */
+@media (width < 48rem) and (height >= 30rem) {
+  .snackbar {
+    bottom: calc(var(--snackbar-bottom, 5rem) + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 1rem);
+  }
 }
 </style>

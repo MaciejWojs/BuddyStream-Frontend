@@ -113,5 +113,14 @@ p {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
   }
+
+  article > :first-child {
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
 }
 </style>

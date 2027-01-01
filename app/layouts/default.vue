@@ -1,16 +1,14 @@
 <template>
-  <div class="shell" :class="{ compact: $route.meta.compactNav }">
+  <div class="shell" :class="{ compact: $route.meta.compactNav, immersive: $route.meta.immersive }">
     <a href="#main" class="skip">{{ $t('app.skip') }}</a>
 
     <header>
       <AppLogo />
       <SearchBox />
       <div class="account">
-        <LanguageSelect />
+        <LanguageSelect class="language" />
         <template v-if="user">
-          <BaseButton to="/studio" icon="lucide:radio"
-            ><span class="label">{{ $t('common.goLive') }}</span></BaseButton
-          >
+          <BaseButton to="/studio" icon="lucide:radio" class="go-live">{{ $t('common.goLive') }}</BaseButton>
           <NotificationsMenu />
           <NuxtLink
             :to="`/channels/${user.username}`"
@@ -22,8 +20,8 @@
           </NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink to="/login">{{ $t('common.signIn') }}</NuxtLink>
-          <BaseButton to="/register">{{ $t('common.signUp') }}</BaseButton>
+          <NuxtLink to="/login" class="sign-in">{{ $t('common.signIn') }}</NuxtLink>
+          <BaseButton to="/register" class="sign-up">{{ $t('common.signUp') }}</BaseButton>
         </template>
       </div>
     </header>
@@ -32,6 +30,11 @@
       <NuxtLink v-for="link in links" :key="link.to" :to="link.to" :title="link.label">
         <Icon :name="link.icon" size="1.5rem" aria-hidden="true" />
         <span>{{ link.label }}</span>
+      </NuxtLink>
+      <!-- On a phone in place of the button in the header. -->
+      <NuxtLink v-if="user" to="/studio" class="go-live-tab">
+        <Icon name="lucide:radio" size="1.5rem" aria-hidden="true" />
+        <span>{{ $t('common.goLive') }}</span>
       </NuxtLink>
 
       <section v-if="user">
@@ -75,10 +78,13 @@ const links = computed(() => [
 .shell {
   --header-height: 4.5rem;
   --nav-width: 16rem;
+  --page-padding: 2rem;
+  /* What is left for a page that fills the window. */
+  --page-height: calc(100dvh - var(--header-height));
 
   display: grid;
   grid-template: var(--header-height) 1fr / var(--nav-width) minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .compact {
@@ -141,7 +147,7 @@ nav {
   flex-direction: column;
   align-self: start;
   gap: 0.25rem;
-  height: calc(100vh - var(--header-height));
+  height: var(--page-height);
   overflow-y: auto;
   padding: 1rem 0.75rem;
   container: nav / inline-size;
@@ -168,6 +174,10 @@ nav > .router-link-exact-active {
 
 nav > .router-link-exact-active :deep(svg) {
   color: var(--color-brand-text);
+}
+
+nav > .go-live-tab {
+  display: none;
 }
 
 nav section {
@@ -225,7 +235,8 @@ nav section p {
 }
 
 main {
-  padding: 2rem;
+  min-width: 0;
+  padding: var(--page-padding);
 }
 
 main:focus {
@@ -238,17 +249,131 @@ main:focus {
   }
 }
 
-@media (width < 48rem) {
+@media (width < 48rem), (height < 30rem) {
+  .shell {
+    --page-padding: 1rem;
+  }
+
   header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 1rem;
+    grid-template-columns: 1fr auto auto;
+    gap: 0;
+    padding: 0 max(0.5rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   }
 
   .account {
-    gap: 0.5rem;
+    gap: 0;
   }
 
-  .label,
+  .language,
+  .go-live,
+  .sign-up {
+    display: none;
+  }
+
+  .sign-in,
+  .profile {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+  }
+}
+
+/* A phone on its side is as wide as a small window, but has no height to spare. */
+@media (height < 30rem) {
+  .shell {
+    --header-height: 3.5rem;
+    --nav-width: calc(4.5rem + env(safe-area-inset-left));
+  }
+
+  nav {
+    padding-left: calc(0.75rem + env(safe-area-inset-left));
+  }
+
+  main {
+    padding-right: max(var(--page-padding), env(safe-area-inset-right));
+  }
+
+  nav > .go-live-tab {
+    display: flex;
+  }
+}
+
+@media (width < 48rem) and (height >= 30rem) {
+  .shell {
+    --header-height: 4rem;
+    --bar-height: calc(4rem + env(safe-area-inset-bottom));
+    --page-height: calc(100dvh - var(--header-height) - var(--bar-height));
+
+    grid-template: calc(var(--header-height) + env(safe-area-inset-top)) 1fr var(--bar-height) / minmax(0, 1fr);
+  }
+
+  header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  nav {
+    z-index: 1;
+    grid-row: 3;
+    inset: auto 0 0;
+    flex-direction: row;
+    gap: 0;
+    height: auto;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: visible;
+    border-top: 1px solid var(--color-line);
+    border-right: 0;
+    background: var(--color-surface);
+  }
+
+  nav > a,
+  nav > .go-live-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0;
+    border-radius: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  nav > a:hover,
+  nav > .router-link-exact-active {
+    background: none;
+  }
+
+  nav > .router-link-exact-active {
+    color: var(--color-brand-text);
+  }
+
+  nav section {
+    display: none;
+  }
+}
+
+/* A page that shows one video gets the whole window, also under the notch. */
+@media (width < 48rem), (height < 30rem) {
+  .shell.immersive {
+    --page-height: 100dvh;
+
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .immersive > header,
+  .immersive > nav {
+    display: none;
+  }
+
+  .immersive > main {
+    padding-right: var(--page-padding);
+  }
+}
+
+/* The smallest phones. */
+@media (width < 21.5rem) {
   header :deep(.logo span) {
     position: absolute;
     width: 1px;

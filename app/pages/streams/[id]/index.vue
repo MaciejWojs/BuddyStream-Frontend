@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ compactNav: true, key: route => route.fullPath })
+definePageMeta({ compactNav: true, immersive: true, key: route => route.fullPath })
 const { t } = useI18n()
 
 const id = useRoute().params.id as string
@@ -108,5 +108,20 @@ h2 {
 
 .notice p {
   max-width: 28rem;
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .notice {
+    gap: 0.5rem;
+    padding: 1rem 3rem;
+  }
+
+  .notice > :deep(svg) {
+    display: none;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+  }
 }
 </style>

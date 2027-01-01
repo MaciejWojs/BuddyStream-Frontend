@@ -43,6 +43,12 @@ div {
   margin: -0.5rem 0 0.5rem;
 }
 
+@media (width < 48rem), (height < 30rem) {
+  div {
+    margin: 0 0 0.25rem;
+  }
+}
+
 .flying {
   position: absolute;
   bottom: 2rem;

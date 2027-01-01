@@ -124,4 +124,22 @@ const { stream, live, isPublic, ingest, ingestFailure, publishing, save, uploadT
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (width < 60rem), (height < 30rem) {
+  .heading {
+    flex-wrap: wrap;
+  }
+
+  .links {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (36rem <= width < 60rem) {
+  .links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 </style>

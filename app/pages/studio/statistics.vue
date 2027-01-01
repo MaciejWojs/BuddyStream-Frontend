@@ -128,6 +128,7 @@ dd {
 
 ol {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -149,6 +150,48 @@ li > span {
 @media (width < 60rem) {
   .panels {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .page {
+    gap: 1rem;
+  }
+
+  dl {
+    gap: 0.5rem;
+  }
+
+  dl > div {
+    padding: 0.75rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  dd {
+    font-size: min(1.5rem, 6.5vw);
+  }
+
+  .heading {
+    flex-wrap: wrap;
+  }
+}
+
+@media (width < 48rem) {
+  li {
+    flex-wrap: wrap;
+  }
+
+  li > :first-child {
+    overflow-wrap: anywhere;
+  }
+
+  li :deep(a) {
+    white-space: normal;
   }
 }
 </style>

@@ -40,4 +40,32 @@ p {
   color: var(--color-text-muted);
   font-size: 0.8125rem;
 }
+
+@media (width < 48rem), (height < 30rem) {
+  /* The whole card opens the channel. */
+  li {
+    position: relative;
+    flex-wrap: wrap;
+  }
+
+  li > .user {
+    flex: 1 1 11rem;
+  }
+
+  li :deep(.user a) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  li :deep(.user a)::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    content: '';
+  }
+
+  li > .button {
+    position: relative;
+  }
+}
 </style>
