@@ -62,5 +62,5 @@
     "vue-tsc": "^3.4.5"
   },
   "trustedDependencies": [],
-  "version": "0.12.1"
+  "version": "0.13.0"
 }
