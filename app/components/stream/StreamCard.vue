@@ -1,6 +1,11 @@
 <template>
   <article>
-    <StreamThumbnail :thumbnail-key="item.thumbnail_key" :placeholder="item.thumbnail_placeholder" :loading>
+    <StreamThumbnail
+      :thumbnail-key="item.thumbnail_key"
+      :placeholder="item.thumbnail_placeholder"
+      :loading
+      :live="'viewers' in item ? item : undefined"
+    >
       <StatusBadge v-if="'viewers' in item" live />
       <StatusBadge v-else :label="formatDuration(item.durationMs / 1000)" />
     </StreamThumbnail>

@@ -5,6 +5,7 @@
       :placeholder="stream.thumbnail_placeholder"
       sizes="(width < 48rem) 100vw, 60vw"
       fetchpriority="high"
+      :live="stream"
     >
       <StatusBadge live />
     </StreamThumbnail>

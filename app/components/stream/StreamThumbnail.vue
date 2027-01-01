@@ -9,6 +9,7 @@
       :placeholder
     />
     <Icon v-else name="lucide:radio" size="2.5rem" aria-hidden="true" />
+    <StreamPreview v-if="live && hovered && canPreview" :stream="live" />
     <div v-if="$slots.default" class="badge"><slot /></div>
   </div>
 </template>
@@ -21,7 +22,13 @@ const { sizes = '(width < 48rem) 100vw, 24rem' } = defineProps<{
   placeholder?: string | null
   /** The default is for a card or a column. */
   sizes?: string
+  /** Plays while the pointer is over the element around the thumbnail. */
+  live?: Pick<LiveStream, 'id' | 'viewers'>
 }>()
+
+// Not when the pointer only passes by.
+const hovered = useElementHover(useParentElement(), { delayEnter: 300 })
+const canPreview = useMediaQuery('(hover: hover) and (prefers-reduced-motion: no-preference)')
 </script>
 
 <style scoped>
