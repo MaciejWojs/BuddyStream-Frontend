@@ -33,7 +33,12 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   app: {
     head: {
-      meta: [{ name: 'color-scheme', content: 'light dark' }]
+      meta: [{ name: 'color-scheme', content: 'light dark' }],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+      ]
     }
   },
   // The same addresses in every language. The cookie keeps the choice, and before it the browser says what it prefers.
