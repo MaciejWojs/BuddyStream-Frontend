@@ -23,9 +23,24 @@ export async function useStudio() {
       await channels.createStream(id, body)
     }
     channel.value = await channels.getOwn()
+    if (!chosenThumbnail.value) return
+    try {
+      await uploadThumbnail(chosenThumbnail.value)
+    } catch {
+      show(translate('image.unreadable'))
+    }
   }
 
+  /** Waits here until there is a stream to send it to. */
+  const chosenThumbnail = shallowRef<File>()
+
   async function uploadThumbnail(image: File) {
+    if (!stream.value) {
+      chosenThumbnail.value = image
+      return
+    }
+    // A picture that cannot be read would fail every time.
+    chosenThumbnail.value = undefined
     await uploadImage({ kind: 'thumbnail' }, () => streams.changeThumbnail(stream.value!.id, image))
     channel.value = await channels.getOwn()
   }
@@ -70,6 +85,7 @@ export async function useStudio() {
     live,
     isPublic,
     publishing,
+    chosenThumbnail,
     ingest,
     ingestFailure,
     save,
