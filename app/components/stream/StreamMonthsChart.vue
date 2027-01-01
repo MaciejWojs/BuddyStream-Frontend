@@ -22,7 +22,7 @@ const points = computed(() => {
   return Array.from({ length: 12 }, (_, index) => {
     const date = new Date(today.getFullYear(), today.getMonth() - 11 + index)
     return {
-      name: date.toLocaleDateString(getLanguage(), { month: 'short', year: '2-digit' }),
+      name: date.toLocaleDateString(getLanguage(), { month: 'short', year: 'numeric' }),
       value: (find(date)?.averageMs ?? 0) / HOUR_MS
     }
   })
