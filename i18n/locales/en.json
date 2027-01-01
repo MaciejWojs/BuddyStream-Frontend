@@ -317,6 +317,7 @@
     "changeThumbnail": "Change the thumbnail",
     "moderators": "Moderators of the chat",
     "private": "Private",
+    "broadcasting": "Live, but private",
     "onlyYou": "Only you can see this stream",
     "publish": "Make it public",
     "limit": "Make it public by {end}. After that we will interrupt it and replace the key, so you will have to paste the new one into your program.",

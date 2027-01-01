@@ -317,6 +317,7 @@
     "changeThumbnail": "Zmień miniaturę",
     "moderators": "Moderatorzy czatu",
     "private": "Niepubliczna",
+    "broadcasting": "Nadajesz niepublicznie",
     "onlyYou": "Tylko ty widzisz tę transmisję",
     "publish": "Udostępnij publicznie",
     "limit": "Udostępnij ją do {end}. Potem ją przerwiemy i zmienimy klucz, więc trzeba będzie wkleić do programu nowy.",

@@ -64,13 +64,15 @@ test('shows a live stream to others only after its owner publishes it', async ({
   await quiet.getByLabel('Powiadomienia o transmisjach').uncheck()
   await expect(quiet.getByText('Zapisano.')).toBeVisible()
 
-  await streamer.getByRole('link', { name: 'Otwórz panel transmisji' }).click()
+  await open(streamer, '/recordings')
+  await streamer.getByRole('link', { name: 'Nadajesz niepublicznie' }).click()
   await expect(streamer.getByRole('heading', { name: 'Tylko ty widzisz tę transmisję' })).toBeVisible()
   await expect(streamer.getByText('Potem ją przerwiemy i zmienimy klucz')).toBeVisible()
   await expect(streamer.getByText('Czat otworzy się, gdy transmisja będzie publiczna.')).toBeVisible()
   await streamer.getByRole('button', { name: 'Udostępnij publicznie' }).click()
 
   await expect(streamer.getByRole('heading', { name: 'Na antenie' })).toBeVisible()
+  await expect(streamer.getByRole('link', { name: 'Jesteś na antenie' })).toBeVisible()
   await expect(streamer.getByRole('textbox', { name: 'Wiadomość' })).toBeEnabled()
   await expect(viewer.getByRole('button', { name: 'Powiadomienia, nowe: 1' })).toBeVisible()
   await open(viewer, channel)

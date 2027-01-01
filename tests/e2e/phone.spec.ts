@@ -52,7 +52,8 @@ test('the bar at the bottom leads to the pages', async ({ page }) => {
   await signIn(page, owner)
   const navigation = page.getByRole('navigation')
   for (const [name, path] of [
-    ['Nadawaj', '/studio'],
+    // The owner is live.
+    ['Na żywo', '/studio/live'],
     ['Nagrania', '/recordings'],
     ['Główna', '/']
   ] as const) {
