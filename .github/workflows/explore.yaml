@@ -1,0 +1,45 @@
+# Bombadil uses the app at random. Too slow and too random for every pull request.
+name: Explore
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes for each of the four users
+        type: number
+        default: 5
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Explore
+        env:
+          # The runner has it already.
+          CHROME: /usr/bin/google-chrome
+          MINUTES: ${{ inputs.minutes || 5 }}
+        run: bun run test:explore
+
+      # Open them with `bunx bombadil browser inspect <trace>`.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: traces
+          path: test-results/exploration
+          retention-days: 14
