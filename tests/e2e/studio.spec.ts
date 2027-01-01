@@ -19,6 +19,22 @@ test('prepares the first stream and changes it', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Otwórz stronę transmisji' })).toBeHidden()
 })
 
+test('takes the thumbnail before the stream is there', async ({ page }) => {
+  await signUp(page, 'marta')
+  await open(page, '/studio')
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Wgraj miniaturę' }).click()
+  const buffer = await page.screenshot()
+  await (await chooser).setFiles({ name: 'forest.png', mimeType: 'image/png', buffer })
+  await expect(page.locator('img.chosen')).toBeVisible()
+
+  await page.getByLabel('Tytuł').fill('Noc w lesie')
+  await page.getByLabel('Opis').fill('Gramy do rana')
+  await page.getByRole('button', { name: 'Utwórz transmisję' }).click()
+  await expect(page.locator('main .thumbnail img')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('img.chosen')).toBeHidden()
+})
+
 test('chooses what is public at once, also before the first stream', async ({ page }) => {
   await signUp(page, 'marta')
   await open(page, '/studio')

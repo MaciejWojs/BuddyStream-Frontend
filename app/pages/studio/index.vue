@@ -24,19 +24,25 @@
     <div class="columns">
       <BasePanel :title="$t('studio.willSee')">
         <StreamForm :stream :save />
-        <div v-if="stream" class="picker">
+        <div class="picker">
           <BaseImagePicker :upload="uploadThumbnail">
-            {{ stream.thumbnail_key ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
+            {{ stream?.thumbnail_key || chosenThumbnail ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
           </BaseImagePicker>
-          <BaseButton v-if="isPublic" :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">
+          <BaseButton
+            v-if="stream && isPublic"
+            :to="`/streams/${stream.id}`"
+            variant="outline"
+            icon="lucide:message-square"
+          >
             {{ $t('studio.openStream') }}
           </BaseButton>
         </div>
       </BasePanel>
 
       <div class="column">
+        <img v-if="chosenUrl" class="chosen" :src="chosenUrl" alt="" />
         <StreamThumbnail
-          v-if="stream?.thumbnail_key || !stream"
+          v-else-if="stream?.thumbnail_key || !stream"
           :thumbnail-key="stream?.thumbnail_key"
           :placeholder="stream?.thumbnail_placeholder"
         />
@@ -76,7 +82,9 @@ definePageMeta({ middleware: 'auth', compactNav: true })
 const { t } = useI18n()
 useHead({ title: () => t('common.goLive') })
 
-const { stream, live, isPublic, ingest, ingestFailure, publishing, save, uploadThumbnail } = await useStudio()
+const { stream, live, isPublic, ingest, ingestFailure, publishing, chosenThumbnail, save, uploadThumbnail } =
+  await useStudio()
+const chosenUrl = useObjectUrl(chosenThumbnail)
 </script>
 
 <style scoped>
@@ -104,6 +112,13 @@ const { stream, live, isPublic, ingest, ingestFailure, publishing, save, uploadT
 .fields {
   display: grid;
   gap: 1.5rem;
+}
+
+.chosen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  object-fit: cover;
 }
 
 .description {
