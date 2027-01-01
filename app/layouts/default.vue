@@ -8,7 +8,9 @@
       <div class="account">
         <LanguageSelect class="language" />
         <template v-if="user">
-          <BaseButton to="/studio" icon="lucide:radio" class="go-live">{{ $t('common.goLive') }}</BaseButton>
+          <BaseButton :to="studio.to" :icon="studio.icon" class="go-live" :class="{ 'on-air': broadcast }">{{
+            studio.label
+          }}</BaseButton>
           <NotificationsMenu />
           <NuxtLink
             :to="`/channels/${user.username}`"
@@ -32,9 +34,9 @@
         <span>{{ link.label }}</span>
       </NuxtLink>
       <!-- On a phone in place of the button in the header. -->
-      <NuxtLink v-if="user" to="/studio" class="go-live-tab">
-        <Icon name="lucide:radio" size="1.5rem" aria-hidden="true" />
-        <span>{{ $t('common.goLive') }}</span>
+      <NuxtLink v-if="user" :to="studio.to" class="go-live-tab" :class="{ 'on-air': broadcast }">
+        <Icon :name="studio.icon" size="1.5rem" aria-hidden="true" />
+        <span>{{ studio.short }}</span>
       </NuxtLink>
 
       <section v-if="user">
@@ -66,6 +68,16 @@ useIntervalFn(liveStreams.load, 30_000)
 function getStream(owner: UserSummary) {
   return streams.value.find(stream => stream.owner.id === owner.id)
 }
+
+const broadcast = useOwnBroadcast()
+/** Says from every page that the user is live, above all while they are the only one who knows. */
+const studio = computed(() => {
+  if (!broadcast.value)
+    return { to: '/studio', icon: 'lucide:radio', label: t('common.goLive'), short: t('common.goLive') }
+  return broadcast.value.publishedAt
+    ? { to: '/studio/live', icon: 'lucide:radio', label: t('studio.youAreLive'), short: t('common.live') }
+    : { to: '/studio/live', icon: 'lucide:eye-off', label: t('live.broadcasting'), short: t('live.private') }
+})
 
 const links = computed(() => [
   { to: '/', label: t('common.home'), icon: 'lucide:house' },
@@ -129,6 +141,19 @@ header {
 /* Not on .account, because the notifications would inherit it. */
 .account > a {
   white-space: nowrap;
+}
+
+header .on-air {
+  background: var(--color-live);
+  color: var(--color-on-live);
+}
+
+header .on-air:hover {
+  filter: brightness(1.05);
+}
+
+nav > .on-air :deep(svg) {
+  color: var(--color-live-text);
 }
 
 .profile {
