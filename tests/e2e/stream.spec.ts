@@ -69,7 +69,7 @@ test('a viewer sees a new title at once', async ({ page: owner, browser }) => {
   await expect(viewer).toHaveTitle(new RegExp(title))
 })
 
-test('a guest finds the stream', async ({ page: owner, browser }) => {
+test('a guest finds the stream and watches it', async ({ page: owner, browser }) => {
   await open(owner, path)
   const title = await owner.getByRole('heading', { level: 1 }).innerText()
   const channel = (await owner.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
@@ -80,6 +80,11 @@ test('a guest finds the stream', async ({ page: owner, browser }) => {
     await open(guest, address)
     await expect(guest.getByRole('main').getByText(title)).toBeVisible()
   }
+  await open(guest, path)
+  await expect(guest).toHaveURL(new RegExp(`${path}$`))
+  await expect(guest.getByRole('heading', { name: title })).toBeVisible()
+  await expect(guest.getByText('Czat widzą tylko zalogowani.')).toBeVisible()
+  await expect(guest.getByRole('textbox', { name: 'Wiadomość' })).toBeHidden()
   // Only Amazon IVS makes recordings. After a failure the text is different.
   await open(guest, '/recordings')
   await expect(guest.getByText('Nie ma jeszcze nagrań')).toBeVisible()

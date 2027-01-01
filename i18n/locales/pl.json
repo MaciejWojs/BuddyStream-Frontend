@@ -348,6 +348,7 @@
     "check": "Sprawdź ponownie",
     "signIn": "{signIn}, żeby pisać na czacie.",
     "blockedUntil": "Moderator zablokował ci pisanie do {end}. Czat możesz dalej czytać.",
+    "signed_out": "Czat widzą tylko zalogowani.",
     "connecting": "Łączymy z czatem…",
     "joined": "Nikt jeszcze nic nie napisał.",
     "not_live": "Czat otworzy się, gdy transmisja będzie publiczna.",

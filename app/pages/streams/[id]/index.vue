@@ -19,7 +19,12 @@
     </template>
 
     <template #actions>
-      <StreamReactions v-if="stream?.status === 'live'" :reactions :react :disabled="status !== 'joined'" />
+      <StreamReactions
+        v-if="isLoggedIn && stream?.status === 'live'"
+        :reactions
+        :react
+        :disabled="status !== 'joined'"
+      />
       <span v-if="stream?.status === 'live'">
         {{ $t('watch.onAir') }} <BaseElapsedTime :since="stream.startedAt" />
       </span>
@@ -28,7 +33,7 @@
 
     <template #chat>
       <ChatPanel
-        :popout="stream?.status === 'live' ? id : undefined"
+        :popout="isLoggedIn && stream?.status === 'live' ? id : undefined"
         :messages
         :status
         :send
@@ -51,9 +56,7 @@ const id = useRoute().params.id as string
 const streams = useStreamsApi()
 const { data: stream, refresh } = await useAsyncData(`stream-${id}`, () => streams.get(id))
 
-// The chat is only for signed-in users.
 const { user, isLoggedIn } = storeToRefs(useUserStore())
-if (!isLoggedIn.value) await navigateTo('/login')
 
 useHead({ title: () => stream.value?.title ?? t('common.stream') })
 useSeoMeta({ description: () => stream.value?.description })
