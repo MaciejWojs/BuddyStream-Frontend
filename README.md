@@ -82,6 +82,16 @@ docker build --tag media-worker:branch ../backend/media-worker
 BACKEND_IMAGE=backend:branch WORKER_IMAGE=media-worker:branch bun run test:e2e
 ```
 
+[Bombadil](https://github.com/antithesishq/bombadil) uses the same app at random, as a guest, a viewer, a viewer on a
+phone and a streamer. `tests/exploration/specification.ts` says what must never happen. It runs every night and by hand
+in GitHub Actions, and a broken rule leaves a trace there:
+
+```bash
+bunx playwright install chromium
+MINUTES=1 bun run test:explore
+bunx bombadil browser inspect test-results/exploration/<test>/trace
+```
+
 Husky runs all but these before a commit and checks that its message is a conventional one.
 
 ## Production
