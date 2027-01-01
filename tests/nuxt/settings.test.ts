@@ -43,6 +43,19 @@ it('leaves the settings of the next user alone', async () => {
   expect(store.settings.chatTimes).toBe(false)
 })
 
+it('keeps the settings of a guest without the account', async () => {
+  const store = useSettingsStore()
+  useUserStore().user = null
+  await store.change('chatLarge', true)
+  expect(store.settings.chatLarge).toBe(true)
+  expect(api).not.toHaveBeenCalled()
+
+  useUserStore().user = createUser()
+  expect(store.settings.chatLarge).toBe(false)
+  useUserStore().user = null
+  await store.change('chatLarge', false)
+})
+
 it('says in the panel whether a setting is saved', async () => {
   const panel = await mountSuspended(PreferencesPanel)
   const input = panel.get<HTMLInputElement>('#notifiesStreams')
