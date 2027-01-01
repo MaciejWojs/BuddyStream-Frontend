@@ -1,7 +1,8 @@
 import { io, type Socket } from 'socket.io-client'
 
-/** The connection to the chat, open for as long as the component is mounted. Renews the session when it expires. */
+/** The connection of a signed-in user to the chat, for as long as the component is mounted. Renews the session. */
 export function useChatSocket(streamId: string, { onLost, onFailed }: { onLost: () => void; onFailed: () => void }) {
+  const { isLoggedIn } = storeToRefs(useUserStore())
   const refresh = useRefresh()
 
   const socket: Socket = io(new URL(useRuntimeConfig().public.apiBase).origin, {
@@ -38,7 +39,9 @@ export function useChatSocket(streamId: string, { onLost, onFailed }: { onLost: 
     }
   })
 
-  onMounted(() => socket.connect())
+  onMounted(() => {
+    if (isLoggedIn.value) socket.connect()
+  })
   onBeforeUnmount(() => socket.disconnect())
 
   return { socket, ask, listen }

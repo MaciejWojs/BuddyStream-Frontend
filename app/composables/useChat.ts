@@ -1,6 +1,6 @@
 import { v7 as createId } from 'uuid'
 
-type ChatStatus = 'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'
+type ChatStatus = 'signed_out' | 'connecting' | 'joined' | 'not_live' | 'not_found' | 'failed'
 
 const joinFailures: Record<string, ChatStatus> = {
   'chat.stream.not_live': 'not_live',
@@ -15,11 +15,11 @@ interface StreamListeners {
 
 /** The chat of one stream, connected for as long as the component is mounted. */
 export function useChat(streamId: string, { onEnded, onChanged }: StreamListeners = {}) {
-  const { user } = storeToRefs(useUserStore())
+  const { user, isLoggedIn } = storeToRefs(useUserStore())
 
   const messages = ref<ChatMessage[]>([])
   const permissions = ref<ChatPermissions>()
-  const status = ref<ChatStatus>('connecting')
+  const status = ref<ChatStatus>(isLoggedIn.value ? 'connecting' : 'signed_out')
   /** Until then the user can only read. */
   const blockedUntil = ref<string | null>(null)
   const reactions = ref<StreamReactions>({ likes: 0, dislikes: 0, own: null })

@@ -348,6 +348,7 @@
     "check": "Check again",
     "signIn": "{signIn} to write in the chat.",
     "blockedUntil": "A moderator has blocked you from writing until {end}. You can still read the chat.",
+    "signed_out": "Only signed-in users can see the chat.",
     "connecting": "Connecting to the chat…",
     "joined": "Nobody has written anything yet.",
     "not_live": "The chat opens once the stream is public.",

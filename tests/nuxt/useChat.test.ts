@@ -69,6 +69,20 @@ describe('useChat', () => {
     expect(chat.messages.value).toEqual([message])
   })
 
+  it('does not connect a guest', async () => {
+    useUserStore().user = null
+    let status!: ReturnType<typeof useChat>['status']
+    wrapper = await mountSuspended({
+      setup() {
+        status = useChat('stream').status
+        return () => null
+      }
+    })
+
+    expect(status.value).toBe('signed_out')
+    expect(socket.connect).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['chat.stream.not_live', 'not_live'],
     ['chat.stream.not_found', 'not_found'],
