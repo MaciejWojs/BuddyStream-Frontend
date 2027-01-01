@@ -173,9 +173,16 @@
     "channels": "Channels",
     "placeholder": "Search streamers and streams"
   },
+  "cropper": {
+    "title": "Adjust the picture",
+    "hint": "Move the picture so that the circle shows what you want.",
+    "zoom": "Zoom",
+    "rotate": "Rotate"
+  },
   "settings": {
     "picture": "Profile picture",
     "pictureText": "It is shown in the chat, on the channel and on the cards of streams.",
+    "pictureDrop": "You can also drop a file here.",
     "uploadPicture": "Upload a picture",
     "account": "Account details",
     "usernameHint": "3 to 30 characters: letters without accents, digits, _ and -. Start with a letter.",

@@ -173,9 +173,16 @@
     "channels": "Kanały",
     "placeholder": "Szukaj nadawców i transmisji"
   },
+  "cropper": {
+    "title": "Dopasuj zdjęcie",
+    "hint": "Przesuń zdjęcie, żeby w kole było to, co ma być widać.",
+    "zoom": "Powiększenie",
+    "rotate": "Obróć"
+  },
   "settings": {
     "picture": "Zdjęcie profilowe",
     "pictureText": "Widać je na czacie, na kanale i w kartach transmisji.",
+    "pictureDrop": "Możesz też przeciągnąć tu plik.",
     "uploadPicture": "Wgraj zdjęcie",
     "account": "Dane konta",
     "usernameHint": "Od 3 do 30 znaków: litery bez polskich znaków, cyfry, _ i -. Zacznij od litery.",

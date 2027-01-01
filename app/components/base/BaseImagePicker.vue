@@ -1,5 +1,5 @@
 <template>
-  <BaseFilePicker accept="image/*" :messages :upload><slot /></BaseFilePicker>
+  <BaseFilePicker ref="picker" accept="image/*" :messages :upload><slot /></BaseFilePicker>
 </template>
 
 <script setup lang="ts">
@@ -12,4 +12,7 @@ const messages = computed(() => ({
   'image.late': t('image.late'),
   422: t('image.unreadable')
 }))
+
+const picker = useTemplateRef('picker')
+defineExpose({ send: (file?: File) => picker.value?.send(file) })
 </script>

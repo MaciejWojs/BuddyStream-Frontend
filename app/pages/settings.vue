@@ -5,18 +5,7 @@
     <div class="columns">
       <div class="column">
         <BasePanel :title="$t('settings.picture')">
-          <div class="picture">
-            <UserAvatar
-              :name="user.username"
-              :avatar-key="user.avatar_key"
-              :placeholder="user.avatar_placeholder"
-              :size="6"
-            />
-            <div>
-              <p>{{ $t('settings.pictureText') }}</p>
-              <BaseImagePicker :upload="uploadAvatar">{{ $t('settings.uploadPicture') }}</BaseImagePicker>
-            </div>
-          </div>
+          <AvatarPicker :user :upload="uploadAvatar" />
         </BasePanel>
 
         <BasePanel :title="$t('settings.account')">
@@ -101,13 +90,6 @@ h1 {
   gap: 1.5rem;
 }
 
-.picture {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.picture p,
 .note {
   margin-bottom: 0.75rem;
   color: var(--color-text-muted);
@@ -116,16 +98,6 @@ h1 {
 @media (width < 48rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (width < 48rem), (height < 30rem) {
-  .picture {
-    flex-wrap: wrap;
-  }
-
-  .picture > div {
-    flex: 1 1 12rem;
   }
 }
 </style>

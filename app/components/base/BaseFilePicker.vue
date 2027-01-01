@@ -20,9 +20,10 @@ const { open, onChange } = useFileDialog({ accept, multiple: false, reset: true 
 const pending = ref(false)
 const failure = ref('')
 
-onChange(async files => {
-  const file = files?.[0]
-  if (!file) return
+onChange(files => send(files?.[0]))
+
+async function send(file?: File) {
+  if (!file || pending.value) return
 
   failure.value = ''
   pending.value = true
@@ -33,7 +34,10 @@ onChange(async files => {
   } finally {
     pending.value = false
   }
-})
+}
+
+/** For a file that came another way, such as a dropped one. */
+defineExpose({ send })
 </script>
 
 <style scoped>
