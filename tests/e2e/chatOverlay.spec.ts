@@ -29,6 +29,9 @@ test('the pages for OBS are in the language of the site', async ({ page }) => {
     await page.getByLabel('Język').selectOption('English')
     await expect(page.locator('input[readonly]').first()).toHaveValue(/\?lang=en$/)
     await expect(preview).toHaveAttribute('lang', 'en')
+    // Otherwise the next page may still open in English.
+    const saved = page.waitForResponse('**/users/me/settings')
     await page.getByLabel('Language').selectOption('Polski')
+    await saved
   }
 })
