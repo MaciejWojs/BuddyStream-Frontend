@@ -19,4 +19,10 @@ defineProps<{ title: string }>()
 h2 {
   margin-bottom: 1.25rem;
 }
+
+@media (width < 48rem), (height < 30rem) {
+  .panel {
+    padding: 1rem;
+  }
+}
 </style>

@@ -33,7 +33,20 @@ defineProps<{
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: 2rem 1.5rem;
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .heading {
+    gap: 0.5rem;
+  }
+
+  /* A hit area of 44px that takes no room. */
+  .heading a {
+    flex: none;
+    margin: -0.75rem -0.5rem;
+    padding: 0.75rem 0.5rem;
+  }
 }
 </style>

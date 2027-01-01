@@ -55,6 +55,15 @@ onMounted(async () => {
   await nextTick()
   virtualizer.value.scrollToEnd()
 })
+
+// The keyboard of a phone makes the list lower, which must not hide the newest messages.
+let atEnd = true
+useEventListener(scroller, 'scroll', () => {
+  atEnd = virtualizer.value.isAtEnd()
+})
+useResizeObserver(scroller, () => {
+  if (atEnd) virtualizer.value.scrollToEnd()
+})
 </script>
 
 <style scoped>

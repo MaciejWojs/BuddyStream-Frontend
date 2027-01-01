@@ -36,3 +36,9 @@ const { messages, status, permissions, blockedUntil, join, send, remove, moderat
   }
 })
 </script>
+
+<style scoped>
+.chat {
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+</style>

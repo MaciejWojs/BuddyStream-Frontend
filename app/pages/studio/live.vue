@@ -91,9 +91,9 @@ async function show() {
 .studio {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 21.5rem;
-  height: calc(100vh - var(--header-height));
+  height: var(--page-height);
   /* Without the padding of the page. */
-  margin: -2rem;
+  margin: calc(-1 * var(--page-padding));
 }
 
 .content {
@@ -174,9 +174,9 @@ dd {
   margin-bottom: 0.75rem;
 }
 
-@media (width < 60rem) {
+@media (width < 60rem), (height < 30rem) {
   .studio {
-    grid-template: auto 36rem / minmax(0, 1fr);
+    grid-template: auto min(36rem, var(--page-height)) / minmax(0, 1fr);
     height: auto;
   }
 
@@ -186,6 +186,57 @@ dd {
 
   .overview,
   .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .content {
+    gap: 1rem;
+    padding: var(--page-padding);
+  }
+
+  h1 {
+    font-size: 1.375rem;
+  }
+
+  dl {
+    gap: 0.5rem;
+  }
+
+  dl > div {
+    justify-content: flex-end;
+    padding: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  dd {
+    font-size: min(1.5rem, 6.5vw);
+  }
+}
+
+@media (width < 48rem) and (height >= 30rem) {
+  dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* On its side the numbers stay beside the picture, which would otherwise be taller than the window. */
+@media (height < 30rem) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    align-items: start;
+    gap: 1rem;
+  }
+}
+
+@media (width < 30rem) {
+  .picture {
     grid-template-columns: minmax(0, 1fr);
   }
 }

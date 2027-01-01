@@ -52,4 +52,20 @@ a:focus-visible {
   outline-color: var(--color-on-brand);
   outline-offset: 2px;
 }
+
+@media (width < 48rem) {
+  .banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-left: 0;
+  }
+}
 </style>

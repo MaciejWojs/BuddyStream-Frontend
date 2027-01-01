@@ -2,6 +2,8 @@
   <div class="home">
     <h1 class="visually-hidden">{{ $t('home.title') }}</h1>
 
+    <FollowedLive />
+
     <FeaturedStream v-if="featured" :stream="featured" :action="$t('home.watch')">
       <UserLink :owner="featured.owner">
         <ViewerCount :count="featured.viewers" />
@@ -41,6 +43,7 @@ const others = computed(() => streams.value.slice(1))
 <style scoped>
 .home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
 }
 
@@ -51,5 +54,15 @@ const others = computed(() => streams.value.slice(1))
 
 .description {
   color: var(--color-text-muted);
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .home {
+    gap: 1.5rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
 }
 </style>

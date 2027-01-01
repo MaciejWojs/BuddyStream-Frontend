@@ -31,4 +31,17 @@ a {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The whole row with the picture, at least 2.75rem high. */
+@media (hover: none) {
+  .user {
+    position: relative;
+  }
+
+  a::after {
+    position: absolute;
+    inset: min(0px, 50% - 1.375rem) 0;
+    content: '';
+  }
+}
 </style>

@@ -31,6 +31,7 @@ const live = computed(() => streams.value.filter(({ owner }) => ids.value.includ
 <style scoped>
 .following {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 </style>

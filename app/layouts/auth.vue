@@ -45,4 +45,27 @@ main {
   margin: 1.5rem 0;
   font-size: 2.25rem;
 }
+
+/* No picture on a phone: the form starts at the top, so the keyboard covers as little of it as possible. */
+@media (width < 48rem), (height < 30rem) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  img {
+    display: none;
+  }
+
+  main {
+    place-items: start center;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+
+  .content :deep(h1) {
+    margin: 1rem 0;
+    font-size: 1.75rem;
+  }
+}
 </style>

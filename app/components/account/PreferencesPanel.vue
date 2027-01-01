@@ -1,5 +1,6 @@
 <template>
   <BasePanel :title="$t('preferences.title')">
+    <LanguageSelect class="language" />
     <BaseCheckboxes :options :values="settings" :save="change" />
   </BasePanel>
 </template>
@@ -17,3 +18,17 @@ const options = computed(() =>
   }))
 )
 </script>
+
+<style scoped>
+/* Only on a phone, where the header has no room for it. */
+.language {
+  display: none;
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .language {
+    display: block;
+    margin-bottom: 1rem;
+  }
+}
+</style>

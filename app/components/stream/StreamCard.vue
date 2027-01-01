@@ -86,4 +86,11 @@ article {
 .note.live {
   color: var(--color-live-text);
 }
+
+@media (width < 48rem), (height < 30rem) {
+  .username {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
 </style>

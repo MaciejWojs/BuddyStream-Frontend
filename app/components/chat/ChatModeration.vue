@@ -99,6 +99,14 @@ function onToggle(event: ToggleEvent) {
   color: var(--color-text);
 }
 
+@media (width < 48rem), (height < 30rem) {
+  [popover] {
+    inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)) auto;
+    width: min(24rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
 h3 {
   margin: 0;
   font: 600 1rem/1.4 var(--font-heading);

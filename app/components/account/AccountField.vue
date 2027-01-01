@@ -79,4 +79,16 @@ form {
 .failed {
   color: var(--color-error-text);
 }
+
+/* The button goes under the field, which gets the whole width. */
+@media (width < 30rem) {
+  form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .button {
+    justify-self: start;
+    height: auto;
+  }
+}
 </style>

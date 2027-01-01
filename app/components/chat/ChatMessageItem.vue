@@ -1,5 +1,6 @@
 <template>
-  <div class="message">
+  <!-- The focus lets a tap show the buttons, because on a phone nothing hovers. -->
+  <div class="message" :tabindex="removable || blockable ? -1 : undefined">
     <UserAvatar
       :name="message.author.username"
       :avatar-key="message.author.avatar_key"
@@ -60,8 +61,12 @@ const time = computed(() =>
 }
 
 .message:hover,
-.message:focus-within {
+.message:has(:focus) {
   background: var(--color-raised);
+}
+
+.message:focus {
+  outline: none;
 }
 
 .content {
@@ -113,5 +118,26 @@ button {
 .message:hover .tools,
 .tools:focus-within {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .message:focus-within {
+    background: var(--color-raised);
+  }
+
+  /* The first tap only shows the buttons. */
+  .tools {
+    pointer-events: none;
+  }
+
+  .message:focus-within .tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 </style>

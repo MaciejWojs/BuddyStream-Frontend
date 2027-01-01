@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ compactNav: true, key: route => route.fullPath })
+definePageMeta({ compactNav: true, immersive: true, key: route => route.fullPath })
 const { t } = useI18n()
 
 const id = useRoute().params.id as string

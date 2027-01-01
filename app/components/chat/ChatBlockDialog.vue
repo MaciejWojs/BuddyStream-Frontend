@@ -87,6 +87,17 @@ input {
   accent-color: var(--color-brand);
 }
 
+@media (width < 48rem), (height < 30rem) {
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+
+  label {
+    min-height: 2.75rem;
+  }
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

@@ -33,6 +33,8 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   app: {
     head: {
+      // Under the notch too, and above the keyboard of Android. Safari keeps the field in view by itself.
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
       meta: [{ name: 'color-scheme', content: 'light dark' }],
       link: [
         { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },

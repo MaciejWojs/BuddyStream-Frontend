@@ -39,4 +39,11 @@ p {
   margin-bottom: 0.5rem;
   text-wrap: balance;
 }
+
+@media (width < 48rem), (height < 30rem) {
+  .empty {
+    padding: 2rem 1rem;
+    overflow-wrap: anywhere;
+  }
+}
 </style>

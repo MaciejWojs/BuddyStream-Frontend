@@ -114,4 +114,18 @@ const submit = handleSubmit(async values => {
 .failure {
   color: var(--color-error-text);
 }
+
+@media (width < 48rem), (height < 30rem) {
+  /* The place of the reactions before they appear. */
+  .control:first-child {
+    margin-top: 3rem;
+  }
+}
+
+/* No room for the number of characters. An error still shows. */
+@media (width < 48rem) and (height < 40rem), (height < 30rem) {
+  .note:has(.failure:empty) {
+    display: none;
+  }
+}
 </style>

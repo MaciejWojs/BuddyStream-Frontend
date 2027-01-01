@@ -9,7 +9,7 @@ test('keeps the settings and the language in the account', async ({ page, browse
   await page.getByLabel('Większy tekst czatu').check()
   await expect(page.getByText('Zapisano.')).toBeVisible()
   const saved = page.waitForResponse('**/users/me/settings')
-  await page.getByLabel('Język').selectOption('English')
+  await page.getByRole('banner').getByLabel('Język').selectOption('English')
   await saved
   await expect(page.getByRole('heading', { name: 'Notifications and chat' })).toBeVisible()
 
@@ -31,7 +31,7 @@ test('keeps the settings and the language in the account', async ({ page, browse
   expect(await response!.text()).toContain('Notifications and chat')
   await elsewhere.waitForFunction('window.useNuxtApp?.().isHydrating === false')
   await expect(elsewhere.getByLabel('Larger chat text')).toBeChecked()
-  await expect(elsewhere.getByLabel('Language')).toHaveValue('en')
+  await expect(elsewhere.getByRole('banner').getByLabel('Language')).toHaveValue('en')
   expect(problems).toEqual([])
 })
 

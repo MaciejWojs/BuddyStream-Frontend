@@ -60,6 +60,7 @@ h1 {
 
 .column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1.5rem;
 }
@@ -90,6 +91,12 @@ iframe + p {
 @media (width < 48rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (height < 30rem) {
+  .live {
+    position: static;
   }
 }
 </style>

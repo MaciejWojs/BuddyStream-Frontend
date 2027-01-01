@@ -1,7 +1,7 @@
 <template>
   <section
     class="chat"
-    :class="{ large: settings.chatLarge, timeless: !settings.chatTimes }"
+    :class="{ large: settings.chatLarge, timeless: !settings.chatTimes, titled: title }"
     :aria-label="title ?? $t('chat.title')"
   >
     <div class="heading">
@@ -190,6 +190,41 @@ p.footer {
   .chat {
     border-top: 1px solid var(--color-line);
     border-left: 0;
+  }
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .footer {
+    order: 2;
+    padding: 0.5rem 1rem;
+  }
+
+  p.footer {
+    min-height: 3.75rem;
+    align-content: center;
+  }
+
+  /* The buttons move down to the right corner of the footer, so that the messages get the height of the heading. */
+  .chat:not(.titled) {
+    .heading {
+      z-index: 1;
+      order: 1;
+      align-self: flex-end;
+      min-height: 0;
+      margin: 0.5rem 0 -3.25rem;
+      border: 0;
+    }
+
+    h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    p.footer {
+      padding-right: 7rem;
+    }
   }
 }
 </style>

@@ -62,6 +62,7 @@ useHead({ title: username })
 <style scoped>
 .channel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
 }
 
@@ -93,10 +94,34 @@ p {
 @media (width < 48rem) {
   header {
     flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  header > .avatar {
+    width: 5rem;
+    height: 5rem;
   }
 
   header > div {
-    flex-basis: 14rem;
+    flex-basis: 10rem;
+  }
+
+  header > .button {
+    flex-basis: 100%;
+  }
+}
+
+@media (width < 48rem), (height < 30rem) {
+  .channel {
+    gap: 1.5rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
   }
 }
 </style>

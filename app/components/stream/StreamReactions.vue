@@ -97,4 +97,11 @@ button:disabled {
   font-size: 0.8125rem;
   white-space: nowrap;
 }
+
+@media (width < 48rem) {
+  .failure {
+    right: auto;
+    left: 0;
+  }
+}
 </style>
