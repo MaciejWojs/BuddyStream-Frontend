@@ -68,6 +68,8 @@ const { messages, status, permissions, blockedUntil, reactions, join, send, remo
   }
 })
 
+useGuestViewer(id)
+
 // For the number of viewers. The chat tells the page about the changes and the end.
 usePolling(stream, () => streams.get(id))
 
