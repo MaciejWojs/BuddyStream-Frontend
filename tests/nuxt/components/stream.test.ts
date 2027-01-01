@@ -1,8 +1,8 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { EndStream, StreamForm, StreamReactions, VideoPlayer } from '#components'
+import { EndStream, StreamCard, StreamForm, StreamReactions, VideoPlayer } from '#components'
 
 import { confirm } from '../confirm'
 
@@ -15,6 +15,7 @@ const player = vi.hoisted(() => ({
   play: vi.fn(),
   seekTo: vi.fn(),
   setMuted: vi.fn(),
+  setRebufferToLive: vi.fn(),
   setVolume: vi.fn()
 }))
 vi.mock('amazon-ivs-player', () => ({
@@ -23,6 +24,9 @@ vi.mock('amazon-ivs-player', () => ({
   PlayerEventType: {},
   PlayerState: {}
 }))
+
+const { get } = vi.hoisted(() => ({ get: vi.fn() }))
+mockNuxtImport('useStreamsApi', () => () => ({ get }))
 
 const recording: RecordingDetails = {
   id: 'recording',
@@ -39,6 +43,28 @@ const recording: RecordingDetails = {
 
 const openReactions = (own: StreamReaction | null, react = vi.fn(async () => {})) =>
   mountSuspended(StreamReactions, { props: { reactions: { likes: 12, dislikes: 3, own }, react } })
+
+describe('StreamCard', () => {
+  it('plays a live stream without sound only while the pointer is over it', async () => {
+    const { owner, playbackUrl } = recording
+    const item = { id: 'live', title: 'Noc w lesie', owner, viewers: 7 } as LiveStream
+    get.mockResolvedValue({ playbackUrl })
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    const card = await mountSuspended(StreamCard, { props: { item } })
+    expect(card.find('video').exists()).toBe(false)
+
+    await card.trigger('mouseenter')
+    await vi.waitFor(() => expect(card.find('video').exists()).toBe(true))
+    expect(card.get('.preview').text()).toContain('7')
+    await vi.waitFor(() => expect(player.load).toHaveBeenCalledWith(playbackUrl))
+    expect(player.setMuted).toHaveBeenCalledWith(true)
+
+    await card.trigger('mouseleave')
+    expect(card.find('video').exists()).toBe(false)
+    expect(player.delete).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('EndStream', () => {
   const open = async (end: () => Promise<unknown>) => {
