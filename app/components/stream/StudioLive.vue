@@ -40,7 +40,7 @@
             <StreamThumbnail :thumbnail-key="stream.thumbnail_key" :placeholder="stream.thumbnail_placeholder" />
             <div>
               <p>{{ $t('live.homeThumbnail') }}</p>
-              <BaseImagePicker :upload="uploadThumbnail">{{ $t('live.changeThumbnail') }}</BaseImagePicker>
+              <ThumbnailPicker :upload="uploadThumbnail">{{ $t('live.changeThumbnail') }}</ThumbnailPicker>
             </div>
           </div>
         </BasePanel>

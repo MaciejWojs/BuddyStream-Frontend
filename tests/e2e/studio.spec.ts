@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { newUser, open, publisher, signIn, signUp } from './helpers'
+import { newUser, open, owner, publisher, signIn, signUp } from './helpers'
 
 test('prepares the first stream and changes it', async ({ page }) => {
   await signUp(page, 'marta')
@@ -33,6 +33,36 @@ test('takes the thumbnail before the stream is there', async ({ page }) => {
   await page.getByRole('button', { name: 'Utwórz transmisję' }).click()
   await expect(page.locator('main .thumbnail img')).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('img.chosen')).toBeHidden()
+})
+
+test('takes a thumbnail dropped anywhere on the page', async ({ page }) => {
+  await signIn(page, owner)
+  await open(page, '/studio')
+  const drag = (name: string, type: string) =>
+    page.evaluateHandle(
+      async ([name, type]) => {
+        const transfer = new DataTransfer()
+        const canvas = new OffscreenCanvas(640, 360)
+        canvas.getContext('2d')!.fillRect(0, 0, 640, 360)
+        const picture = await canvas.convertToBlob()
+        transfer.items.add(new File([picture], name!, { type }))
+        return transfer
+      },
+      [name, type]
+    )
+  const body = page.locator('body')
+
+  const notes = { dataTransfer: await drag('notes.txt', 'text/plain') }
+  await body.dispatchEvent('dragenter', notes)
+  await expect(page.getByText('Upuść, żeby ustawić miniaturę')).toBeVisible()
+  await body.dispatchEvent('drop', notes)
+  await expect(page.getByText('Upuść, żeby ustawić miniaturę')).toBeHidden()
+  await expect(page.getByText('Nie udało się odczytać tego zdjęcia.')).toBeVisible()
+
+  const thumbnail = page.locator('.picture .thumbnail img')
+  const before = (await thumbnail.count()) ? await thumbnail.getAttribute('src') : ''
+  await body.dispatchEvent('drop', { dataTransfer: await drag('forest.png', 'image/png') })
+  await expect(thumbnail).not.toHaveAttribute('src', before!, { timeout: 15_000 })
 })
 
 test('chooses what is public at once, also before the first stream', async ({ page }) => {
