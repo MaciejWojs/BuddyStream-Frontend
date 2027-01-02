@@ -266,6 +266,8 @@
     "willSee": "Co zobaczą widzowie",
     "otherThumbnail": "Wgraj inną miniaturę",
     "thumbnail": "Wgraj miniaturę",
+    "dropHint": "Możesz też przeciągnąć obraz w dowolne miejsce tej strony.",
+    "drop": "Upuść, żeby ustawić miniaturę",
     "openStream": "Otwórz stronę transmisji",
     "youAreLive": "Jesteś na antenie",
     "waitingLong": "Czekamy na obraz z programu nadawczego",

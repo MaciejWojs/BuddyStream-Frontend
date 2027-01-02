@@ -266,6 +266,8 @@
     "willSee": "What viewers will see",
     "otherThumbnail": "Upload another thumbnail",
     "thumbnail": "Upload a thumbnail",
+    "dropHint": "You can also drag an image anywhere onto this page.",
+    "drop": "Drop it to set the thumbnail",
     "openStream": "Open the page of the stream",
     "youAreLive": "You are on the air",
     "waitingLong": "Waiting for the video from your broadcasting program",

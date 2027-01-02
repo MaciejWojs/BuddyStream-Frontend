@@ -13,9 +13,9 @@
       <BasePanel :title="$t('studio.willSee')">
         <StreamForm :stream :save />
         <div class="picker">
-          <BaseImagePicker :upload="uploadThumbnail">
+          <ThumbnailPicker :upload="uploadThumbnail">
             {{ stream?.thumbnail_key || chosenThumbnail ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
-          </BaseImagePicker>
+          </ThumbnailPicker>
         </div>
       </BasePanel>
 
