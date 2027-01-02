@@ -1,18 +1,11 @@
-const CHECK_MS = 5000
-
-/** The channel of the signed-in user with the stream they prepare, and what the broadcasting program needs. */
+/** Changes the stream of the signed-in user, and reads what the broadcasting program needs. */
 export async function useStudio() {
   const channels = useChannelsApi()
   const streams = useStreamsApi()
   const uploadImage = useImageUpload()
-  const own = useAsyncData('own-channel', channels.getOwn)
-  const { data: channel, error } = own
-  const stream = computed(() => channel.value?.stream)
-  const live = computed(() => stream.value?.status === 'live')
-  const publishing = computed(() => channel.value?.publishing ?? { streams: false, recordings: false })
-  const isPublic = computed(() => !!stream.value?.publishedAt)
-  // Nothing tells the page that the stream has started or ended.
-  usePolling(channel, channels.getOwn, CHECK_MS)
+  const store = useOwnChannelStore()
+  const { channel, stream, live, publishing } = storeToRefs(store)
+  const own = useAsyncData('own-channel', () => store.load().then(() => true))
 
   /** Creates the stream, or changes the one that is there. */
   async function save(body: StreamBody) {
@@ -22,7 +15,7 @@ export async function useStudio() {
       const { id } = channel.value ?? (await channels.create())
       await channels.createStream(id, body)
     }
-    channel.value = await channels.getOwn()
+    await store.load()
     if (!chosenThumbnail.value) return
     try {
       await uploadThumbnail(chosenThumbnail.value)
@@ -42,12 +35,12 @@ export async function useStudio() {
     // A picture that cannot be read would fail every time.
     chosenThumbnail.value = undefined
     await uploadImage({ kind: 'thumbnail' }, () => streams.changeThumbnail(stream.value!.id, image))
-    channel.value = await channels.getOwn()
+    await store.load()
   }
 
   async function publish() {
     await streams.publish(stream.value!.id)
-    channel.value = await channels.getOwn()
+    await store.load()
   }
 
   const ingest = ref<ChannelIngest>()
@@ -77,13 +70,12 @@ export async function useStudio() {
     if (!now && before?.privateUntil && new Date(before.privateUntil) <= new Date()) show(translate('studio.expired'))
   })
 
-  await own
+  const { error } = await own
   // Otherwise it would look as if there were no channel yet.
   if (error.value) throw createError({ status: 500, message: translate('channel.failed'), fatal: true })
   return {
     stream,
     live,
-    isPublic,
     publishing,
     chosenThumbnail,
     ingest,

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PublishingSettings } from '#components'
 
+import { createUser } from '../createUser'
+
 const { create, getOwn, changePublishing } = vi.hoisted(() => ({
   create: vi.fn(),
   getOwn: vi.fn(),
@@ -13,6 +15,8 @@ mockNuxtImport('useChannelsApi', () => () => ({ create, getOwn, changePublishing
 let channel: { publishing: Publishing } | null
 
 beforeEach(() => {
+  useUserStore().user = null
+  useUserStore().user = createUser()
   channel = { publishing: { streams: false, recordings: true } }
   clearNuxtData('own-channel')
   create.mockReset()
