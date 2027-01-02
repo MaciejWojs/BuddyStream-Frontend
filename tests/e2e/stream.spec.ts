@@ -237,12 +237,24 @@ test('OBS shows the chat of a live stream', async ({ page: owner, browser }) => 
   await expect(obs.getByText(`Przed OBS ${username}`)).toBeVisible()
 })
 
+test('the owner gets to the overlays while live', async ({ page: owner }) => {
+  for (const [name, path] of [
+    ['Alerty', '/studio/alerts'],
+    ['Czat w OBS', '/studio/chat']
+  ] as const) {
+    await open(owner, '/')
+    await owner.getByRole('link', { name: 'Jesteś na antenie' }).click()
+    await owner.getByRole('main').getByRole('link', { name }).click()
+    await expect(owner).toHaveURL(path)
+  }
+})
+
 // The last one, because afterwards the owner is not live.
 test('an administrator interrupts the stream', async ({ page: owner, browser }) => {
   const { page: viewer } = await newUser(browser, 'olek')
   await open(viewer, path)
   await expect(viewer.getByRole('button', { name: 'Przerwij transmisję' })).toBeHidden()
-  await open(owner, '/studio/live')
+  await open(owner, '/studio')
   await expect(owner.getByText('zatrzymaj nadawanie w programie')).toBeVisible()
   const admin = await (await browser.newContext()).newPage()
   await signIn(admin, adminEmail)
@@ -252,5 +264,5 @@ test('an administrator interrupts the stream', async ({ page: owner, browser }) 
   await admin.getByRole('dialog').getByRole('button', { name: 'Przerwij transmisję' }).click({ delay: 2500 })
 
   await expect(viewer.getByRole('heading', { name: 'Transmisja się skończyła' })).toBeVisible()
-  await owner.waitForURL('/studio')
+  await expect(owner.getByRole('heading', { name: 'Przygotuj transmisję' })).toBeVisible()
 })

@@ -75,8 +75,8 @@ const studio = computed(() => {
   if (!broadcast.value)
     return { to: '/studio', icon: 'lucide:radio', label: t('common.goLive'), short: t('common.goLive') }
   return broadcast.value.publishedAt
-    ? { to: '/studio/live', icon: 'lucide:radio', label: t('studio.youAreLive'), short: t('common.live') }
-    : { to: '/studio/live', icon: 'lucide:eye-off', label: t('live.broadcasting'), short: t('live.private') }
+    ? { to: '/studio', icon: 'lucide:radio', label: t('studio.youAreLive'), short: t('common.live') }
+    : { to: '/studio', icon: 'lucide:eye-off', label: t('live.broadcasting'), short: t('live.private') }
 })
 
 const links = computed(() => [

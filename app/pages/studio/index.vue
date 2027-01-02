@@ -1,22 +1,10 @@
 <template>
-  <div>
+  <StudioLive v-if="stream && live" :key="stream.id" :stream :save :upload-thumbnail :publish />
+  <div v-else>
     <div class="heading">
       <h1>{{ stream ? $t('studio.yours') : $t('channel.prepare') }}</h1>
-      <StatusBadge v-if="stream" :live="isPublic" :label="live ? $t('live.private') : $t('studio.waiting')" />
-      <div class="links">
-        <BaseButton to="/studio/alerts" variant="secondary" icon="lucide:bell-ring">{{
-          $t('common.alerts')
-        }}</BaseButton>
-        <BaseButton to="/studio/chat" variant="secondary" icon="lucide:message-square-text">{{
-          $t('common.chatOverlay')
-        }}</BaseButton>
-        <BaseButton to="/studio/recordings" variant="secondary" icon="lucide:film">{{
-          $t('ownRecordings.title')
-        }}</BaseButton>
-        <BaseButton to="/studio/statistics" variant="secondary" icon="lucide:chart-column">{{
-          $t('common.statistics')
-        }}</BaseButton>
-      </div>
+      <StatusBadge v-if="stream" :label="$t('studio.waiting')" />
+      <StudioLinks class="links" />
     </div>
 
     <PublishingBanner :publishing />
@@ -28,14 +16,6 @@
           <BaseImagePicker :upload="uploadThumbnail">
             {{ stream?.thumbnail_key || chosenThumbnail ? $t('studio.otherThumbnail') : $t('studio.thumbnail') }}
           </BaseImagePicker>
-          <BaseButton
-            v-if="stream && isPublic"
-            :to="`/streams/${stream.id}`"
-            variant="outline"
-            icon="lucide:message-square"
-          >
-            {{ $t('studio.openStream') }}
-          </BaseButton>
         </div>
       </BasePanel>
 
@@ -49,19 +29,9 @@
         <BaseEmptyState
           v-if="stream"
           icon="lucide:radio"
-          :title="isPublic ? $t('studio.youAreLive') : live ? $t('live.onlyYou') : $t('studio.waitingLong')"
-          :text="
-            isPublic
-              ? $t('live.howToEnd')
-              : live
-                ? $t('studio.privateText')
-                : publishing.streams
-                  ? $t('studio.waitingPublicText')
-                  : $t('studio.waitingText')
-          "
-        >
-          <BaseButton v-if="live" to="/studio/live" variant="secondary">{{ $t('studio.openLive') }}</BaseButton>
-        </BaseEmptyState>
+          :title="$t('studio.waitingLong')"
+          :text="publishing.streams ? $t('studio.waitingPublicText') : $t('studio.waitingText')"
+        />
         <BasePanel :title="$t('studio.connect')">
           <div v-if="ingest" class="fields">
             <BaseCopyField :label="$t('studio.server')" :value="ingest.server" />
@@ -80,10 +50,9 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', compactNav: true })
 const { t } = useI18n()
-useHead({ title: () => t('common.goLive') })
-
-const { stream, live, isPublic, ingest, ingestFailure, publishing, chosenThumbnail, save, uploadThumbnail } =
+const { stream, live, ingest, ingestFailure, publishing, chosenThumbnail, save, uploadThumbnail, publish } =
   await useStudio()
+useHead({ title: () => (live.value ? t('live.title') : t('common.goLive')) })
 const chosenUrl = useObjectUrl(chosenThumbnail)
 </script>
 
@@ -96,8 +65,6 @@ const chosenUrl = useObjectUrl(chosenThumbnail)
 }
 
 .links {
-  display: flex;
-  gap: 0.75rem;
   margin-left: auto;
 }
 
@@ -143,18 +110,6 @@ const chosenUrl = useObjectUrl(chosenThumbnail)
 @media (width < 60rem), (height < 30rem) {
   .heading {
     flex-wrap: wrap;
-  }
-
-  .links {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (36rem <= width < 60rem) {
-  .links {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 </style>
