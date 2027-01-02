@@ -271,7 +271,6 @@
     "waitingLong": "Czekamy na obraz z programu nadawczego",
     "waitingText": "Zacznij nadawać w programie. Najpierw zobaczysz podgląd tylko dla siebie, a widzom pokażesz go, kiedy zechcesz.",
     "waitingPublicText": "Zacznij nadawać w programie. Widzowie zobaczą transmisję od razu.",
-    "openLive": "Otwórz panel transmisji",
     "connect": "Połącz program nadawczy",
     "server": "Adres serwera",
     "key": "Klucz transmisji",
@@ -283,7 +282,6 @@
     "descriptionField": "Opis",
     "create": "Utwórz transmisję",
     "alreadyActive": "Masz już przygotowaną transmisję. Nową utworzysz, gdy tamta się skończy.",
-    "privateText": "W panelu transmisji zobaczysz podgląd i udostępnisz ją widzom.",
     "expired": "Niepubliczna transmisja trwała za długo, więc ją przerwaliśmy. Żeby nadawać dalej, skopiuj ze studia nowy klucz."
   },
   "preferences": {

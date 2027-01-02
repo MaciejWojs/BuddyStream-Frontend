@@ -1,14 +1,18 @@
 <template>
-  <div v-if="stream" class="studio">
+  <div class="studio">
     <div class="content">
       <header>
         <StatusBadge :live="isPublic" :label="$t('live.private')" />
         <h1 v-if="stream.publishedAt">{{ $t('watch.onAir') }} <BaseElapsedTime :since="stream.publishedAt" /></h1>
         <h1 v-else>{{ $t('live.onlyYou') }}</h1>
-        <BaseButton v-if="!isPublic" icon="lucide:globe" :pending @click="show">{{ $t('live.publish') }}</BaseButton>
+        <BaseButton v-if="isPublic" :to="`/streams/${stream.id}`" variant="outline" icon="lucide:message-square">{{
+          $t('studio.openStream')
+        }}</BaseButton>
+        <BaseButton v-else icon="lucide:globe" :pending @click="show">{{ $t('live.publish') }}</BaseButton>
       </header>
       <p v-if="stream.privateUntil" class="hint">{{ $t('live.limit', { end: formatEnd(stream.privateUntil) }) }}</p>
       <p v-else class="hint">{{ $t('live.howToEnd') }}</p>
+      <StudioLinks />
 
       <div class="overview">
         <VideoPlayer v-if="stream.playbackUrl" preview :item="stream" />
@@ -45,7 +49,7 @@
     </div>
 
     <ChatPanel
-      :popout="isPublic ? id : undefined"
+      :popout="isPublic ? stream.id : undefined"
       :messages
       :status
       :send
@@ -58,18 +62,18 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: 'auth', compactNav: true })
+/** What the studio shows during a stream. */
+const { stream, publish } = defineProps<{
+  stream: NonNullable<OwnChannel['stream']>
+  save: (body: StreamBody) => Promise<void>
+  uploadThumbnail: (image: File) => Promise<void>
+  publish: () => Promise<void>
+}>()
 const { t } = useI18n()
-useHead({ title: () => t('live.title') })
 
-const { stream, live, isPublic, save, uploadThumbnail, publish } = await useStudio()
-if (!live.value) await navigateTo('/studio')
-watch(live, () => navigateTo('/studio'))
-
+const isPublic = computed(() => !!stream.publishedAt)
 const { statistics } = useLiveStatistics()
-
-const id = stream.value?.id ?? ''
-const { messages, status, permissions, join, send, remove, moderation } = useChat(id)
+const { messages, status, permissions, join, send, remove, moderation } = useChat(stream.id)
 // The chat opens together with the stream.
 watch(isPublic, () => join())
 

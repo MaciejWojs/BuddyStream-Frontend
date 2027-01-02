@@ -44,7 +44,6 @@ test('a blocked streamer goes off the air and leaves the chat', async ({ page: a
   await open(streamer, '/studio')
   const path = (await streamer.getByRole('link', { name: 'Otwórz stronę transmisji' }).getAttribute('href'))!
   const channel = (await streamer.getByRole('link', { name: 'Twój kanał' }).getAttribute('href'))!
-  await open(streamer, '/studio/live')
   await expect(streamer.getByRole('textbox', { name: 'Wiadomość' })).toBeEnabled()
   const { page: viewer } = await newUser(browser, 'marta')
   await open(viewer, path)

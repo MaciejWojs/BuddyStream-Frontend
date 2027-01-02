@@ -8,7 +8,7 @@
       <div class="account">
         <LanguageSelect class="language" />
         <template v-if="user">
-          <BaseButton :to="studio.to" :icon="studio.icon" class="go-live" :class="{ 'on-air': broadcast }">{{
+          <BaseButton :to="studio.to" :icon="studio.icon" class="go-live" :class="{ 'on-air': live }">{{
             studio.label
           }}</BaseButton>
           <NotificationsMenu />
@@ -34,7 +34,7 @@
         <span>{{ link.label }}</span>
       </NuxtLink>
       <!-- On a phone in place of the button in the header. -->
-      <NuxtLink v-if="user" :to="studio.to" class="go-live-tab" :class="{ 'on-air': broadcast }">
+      <NuxtLink v-if="user" :to="studio.to" class="go-live-tab" :class="{ 'on-air': live }">
         <Icon :name="studio.icon" size="1.5rem" aria-hidden="true" />
         <span>{{ studio.short }}</span>
       </NuxtLink>
@@ -63,20 +63,25 @@ const liveStreams = useLiveStreamsStore()
 const { items: streams } = storeToRefs(liveStreams)
 // Also after coming back from the pages without this layout.
 await callOnce('live-streams', liveStreams.load, { mode: 'navigation' })
-useIntervalFn(liveStreams.load, 30_000)
+useRefreshing(liveStreams.load)
 
 function getStream(owner: UserSummary) {
   return streams.value.find(stream => stream.owner.id === owner.id)
 }
 
-const broadcast = useOwnBroadcast()
+const ownChannel = useOwnChannelStore()
+const { stream: ownStream, live } = storeToRefs(ownChannel)
+// After a failure the old one stays.
+const loadOwnChannel = () => ownChannel.load().catch(() => {})
+// The pages do not wait for it.
+onMounted(loadOwnChannel)
+useRefreshing(loadOwnChannel)
 /** Says from every page that the user is live, above all while they are the only one who knows. */
 const studio = computed(() => {
-  if (!broadcast.value)
-    return { to: '/studio', icon: 'lucide:radio', label: t('common.goLive'), short: t('common.goLive') }
-  return broadcast.value.publishedAt
-    ? { to: '/studio/live', icon: 'lucide:radio', label: t('studio.youAreLive'), short: t('common.live') }
-    : { to: '/studio/live', icon: 'lucide:eye-off', label: t('live.broadcasting'), short: t('live.private') }
+  if (!live.value) return { to: '/studio', icon: 'lucide:radio', label: t('common.goLive'), short: t('common.goLive') }
+  return ownStream.value?.publishedAt
+    ? { to: '/studio', icon: 'lucide:radio', label: t('studio.youAreLive'), short: t('common.live') }
+    : { to: '/studio', icon: 'lucide:eye-off', label: t('live.broadcasting'), short: t('live.private') }
 })
 
 const links = computed(() => [

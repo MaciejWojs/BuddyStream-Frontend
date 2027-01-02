@@ -1,5 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
+
+import { createUser } from './createUser'
 
 const { getOwnChannel, getIngest } = vi.hoisted(() => ({ getOwnChannel: vi.fn(), getIngest: vi.fn() }))
 mockNuxtImport('useChannelsApi', () => () => ({ getOwn: getOwnChannel, getIngest }))
@@ -11,6 +13,11 @@ const channel = {
   publishing: { streams: false, recordings: false },
   stream: { id: 'stream', status: 'live', privateUntil: null }
 }
+
+beforeEach(() => {
+  useUserStore().user = null
+  useUserStore().user = createUser()
+})
 
 async function openStudio() {
   let studio!: Awaited<ReturnType<typeof useStudio>>
@@ -49,7 +56,7 @@ it.each([
   getIngest.mockResolvedValue({ server: 'rtmps://ingest.example', streamKey: 'key' })
   getOwnChannel.mockResolvedValue({ ...channel, stream: { ...channel.stream, privateUntil } })
   const studio = await openStudio()
-  expect(studio.isPublic.value).toBe(false)
+  expect(studio.stream.value?.publishedAt).toBeFalsy()
 
   getOwnChannel.mockResolvedValue({ ...channel, stream: null })
   await studio.publish()

@@ -271,7 +271,6 @@
     "waitingLong": "Waiting for the video from your broadcasting program",
     "waitingText": "Start the broadcast in your program. At first only you will see a preview, and you decide when to show it to viewers.",
     "waitingPublicText": "Start broadcasting in your program. Viewers will see the stream at once.",
-    "openLive": "Open the live panel",
     "connect": "Connect your broadcasting program",
     "server": "Server address",
     "key": "Stream key",
@@ -283,7 +282,6 @@
     "descriptionField": "Description",
     "create": "Create stream",
     "alreadyActive": "You already have a stream prepared. You can create a new one when that one ends.",
-    "privateText": "The live panel shows you a preview and lets you publish the stream.",
     "expired": "The stream stayed private for too long, so we have interrupted it. To go live again, copy the new key from the studio."
   },
   "preferences": {
